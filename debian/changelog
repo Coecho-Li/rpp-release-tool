@@ -1,3 +1,20 @@
+rpp-release-tool (0.3.0) trixie; urgency=medium
+
+  * 新增可选的浏览器界面 `--web`：同一个二进制，基于 libmicrohttpd 与
+    libarchive，支持上传归档（tar/tar.gz/tgz/tar.xz/tar.zst/zip）、安全
+    解包与限层嵌套展开、自动扫描与目标推断、检查/差异预览、确认后发布，
+    以及已发布包的浏览、下载和删除。
+  * Web 只写入独立的 uploads 目录，仓库保持只读浏览；上传目录支持保留
+    时间与总大小清理，解包拒绝路径穿越、符号链接、硬链接、设备文件和
+    重复条目。
+  * 新增 `--print-systemd` / `--print-nginx` 部署样例，支持 TCP 与 Unix
+    socket；无内置认证，默认只监听 localhost，并提示部署者按需加反代。
+  * 智能修复只在上传目录内整理重复的 .dsc，逐项确认后移入 rejected/。
+  * 构建时缺少 libmicrohttpd/libarchive 会自动退化为纯 TUI；可用
+    `-DRPP_WEB=OFF` 显式关闭。
+
+ -- Jianyin Li <jianyin@sparkorg.dpdns.org>  Sat, 12 Dec 2026 22:00:00 +0800
+
 rpp-release-tool (0.2.2) trixie; urgency=medium
 
   * TUI 统一成「标题栏 / 固定的标题与目标 / 可滚动正文 / 状态区 / 底栏」：

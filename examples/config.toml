@@ -23,6 +23,21 @@ detail = "normal"         # summary | normal | full
 unchanged_fold = 15       # fold unchanged entries; -1 never, 0 hide
 language = "auto"         # auto | zh-CN | en-US
 
+# Optional browser UI (`--web`).  Omit this table to use the defaults.
+[web]
+# Only directory the browser may write.  Defaults to
+# ${XDG_DATA_HOME:-~/.local/share}/rpp-release-tool/uploads and can be
+# overridden with RPP_RELEASE_UPLOAD.
+upload_dir = "/var/lib/rpp-release-tool/uploads"
+# host:port or unix:/run/rpp-release-tool/web.sock
+listen = "127.0.0.1:8787"
+max_upload_mb = 2048      # total size of one upload request
+max_extract_mb = 8192     # total size after unpacking one upload
+max_files = 100000        # number of extracted files
+nested_depth = 1          # extra nested archive levels (0 disables)
+retention_days = 7        # 0 keeps uploads forever
+max_total_mb = 20480      # 0 disables the total-size limit
+
 [[repo]]
 name = "local"
 base = "/srv/reprepro"

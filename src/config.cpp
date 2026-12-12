@@ -91,6 +91,13 @@ fs::path default_config_path() {
   return base / "rpp-release-tool" / "config.toml";
 }
 
+fs::path default_upload_dir() {
+  if (auto e = env("RPP_RELEASE_UPLOAD"); !e.empty()) return expand_user(e);
+  std::string xdg = env("XDG_DATA_HOME");
+  fs::path base = xdg.empty() ? expand_user("~/.local/share") : fs::path(xdg);
+  return base / "rpp-release-tool" / "uploads";
+}
+
 fs::path repo_conf_path(const Repo& repo) {
   fs::path conf = repo.conf.empty() ? fs::path("conf/distributions") : repo.conf;
   if (conf.is_absolute() || repo.base.empty()) return conf;
@@ -116,6 +123,7 @@ Config default_config() {
   std::error_code ec;
   c.artifacts = fs::current_path(ec);
   c.ui.language = "auto";
+  c.web.upload_dir = default_upload_dir();
   return c;
 }
 
@@ -175,6 +183,17 @@ ConfigLoad load_config(const fs::path& explicit_path) {
       c.ui.unchanged_fold = integer(*ui, "unchanged_fold", c.ui.unchanged_fold);
       c.ui.language = str(*ui, "language", c.ui.language);
       c.ui.show_unchanged = boolean(*ui, "show_unchanged", c.ui.show_unchanged);
+    }
+
+    if (const toml::table* web = t["web"].as_table()) {
+      if (auto v = (*web)["upload_dir"].value<std::string>()) c.web.upload_dir = expand_user(*v);
+      c.web.max_upload_mb = std::max(1, integer(*web, "max_upload_mb", c.web.max_upload_mb));
+      c.web.max_extract_mb = std::max(1, integer(*web, "max_extract_mb", c.web.max_extract_mb));
+      c.web.max_files = std::max(1, integer(*web, "max_files", c.web.max_files));
+      c.web.retention_days = std::max(0, integer(*web, "retention_days", c.web.retention_days));
+      c.web.max_total_mb = std::max(0, integer(*web, "max_total_mb", c.web.max_total_mb));
+      c.web.nested_depth = std::max(0, integer(*web, "nested_depth", c.web.nested_depth));
+      c.web.listen = str(*web, "listen", c.web.listen);
     }
 
     if (const toml::array* repos = t["repo"].as_array()) {
@@ -302,6 +321,16 @@ std::string config_to_string(const Config& cfg) {
   os << "unchanged_fold = " << cfg.ui.unchanged_fold << "\n";
   os << "language = " << quote(cfg.ui.language) << "\n";
   os << "show_unchanged = " << (cfg.ui.show_unchanged ? "true" : "false") << "\n";
+
+  os << "\n[web]\n";
+  os << "upload_dir = " << quote(cfg.web.upload_dir.string()) << "\n";
+  os << "max_upload_mb = " << cfg.web.max_upload_mb << "\n";
+  os << "max_extract_mb = " << cfg.web.max_extract_mb << "\n";
+  os << "max_files = " << cfg.web.max_files << "\n";
+  os << "retention_days = " << cfg.web.retention_days << "\n";
+  os << "max_total_mb = " << cfg.web.max_total_mb << "\n";
+  os << "nested_depth = " << cfg.web.nested_depth << "\n";
+  os << "listen = " << quote(cfg.web.listen) << "\n";
 
   for (const auto& r : cfg.repos) {
     os << "\n[[repo]]\n";

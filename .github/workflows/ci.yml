@@ -53,6 +53,7 @@ jobs:
               apt-get update
               apt-get install -y --no-install-recommends \
                 build-essential cmake libftxui-dev libtomlplusplus-dev \
+                libmicrohttpd-dev libarchive-dev \
                 dpkg-dev debhelper fakeroot file xz-utils ccache
               # ccache masquerade mode: debhelper calls plain gcc/g++ from PATH.
               mkdir -p /tmp/ccache-bin

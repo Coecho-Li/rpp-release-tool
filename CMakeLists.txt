@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(rpp-release-tool VERSION 0.2.2 LANGUAGES CXX)
+project(rpp-release-tool VERSION 0.3.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -46,9 +46,52 @@ add_library(rpp_core STATIC
   src/diff.cpp
   src/exec.cpp
   src/publish.cpp
+  src/smart.cpp
 )
 target_include_directories(rpp_core PUBLIC src)
 target_link_libraries(rpp_core PUBLIC tomlplusplus::tomlplusplus)
+
+# --- optional browser UI ----------------------------------------------------
+# libmicrohttpd provides the HTTP server, libarchive does safe tar/zip
+# extraction.  Both are optional: without them the TUI and the batch mode still
+# build and run.
+option(RPP_WEB "Build the optional browser UI (needs libmicrohttpd and libarchive)" ON)
+
+set(RPP_HAVE_WEB FALSE)
+if(RPP_WEB)
+  find_path(MICROHTTPD_INCLUDE_DIR microhttpd.h)
+  find_library(MICROHTTPD_LIBRARY NAMES microhttpd)
+  find_path(LIBARCHIVE_INCLUDE_DIR archive.h)
+  find_library(LIBARCHIVE_LIBRARY NAMES archive)
+  find_package(Threads QUIET)
+  if(MICROHTTPD_INCLUDE_DIR AND MICROHTTPD_LIBRARY AND
+     LIBARCHIVE_INCLUDE_DIR AND LIBARCHIVE_LIBRARY AND Threads_FOUND)
+    set(RPP_HAVE_WEB TRUE)
+  else()
+    message(STATUS "libmicrohttpd and/or libarchive not found: building without the browser UI")
+  endif()
+endif()
+
+if(RPP_HAVE_WEB)
+  add_library(rpp_web STATIC
+    src/archive_util.cpp
+    src/web/util.cpp
+    src/web/uploads.cpp
+    src/web/assets.cpp
+    src/web/pages.cpp
+    src/web/server.cpp
+  )
+  target_include_directories(rpp_web PUBLIC
+    src
+    ${MICROHTTPD_INCLUDE_DIR}
+    ${LIBARCHIVE_INCLUDE_DIR})
+  target_link_libraries(rpp_web PUBLIC
+    rpp_core
+    ${MICROHTTPD_LIBRARY}
+    ${LIBARCHIVE_LIBRARY}
+    Threads::Threads)
+  target_compile_definitions(rpp_web PUBLIC RPP_HAS_WEB=1)
+endif()
 
 add_executable(rpp-release-tool
   src/main.cpp
@@ -60,12 +103,23 @@ target_link_libraries(rpp-release-tool PRIVATE
   ftxui::dom
   ftxui::screen
 )
+if(RPP_HAVE_WEB)
+  target_link_libraries(rpp-release-tool PRIVATE rpp_web)
+endif()
+target_compile_definitions(rpp-release-tool PRIVATE RPP_VERSION="${PROJECT_VERSION}")
 
 enable_testing()
 add_executable(rpp_tests tests/unit_tests.cpp)
 target_link_libraries(rpp_tests PRIVATE rpp_core)
+if(RPP_HAVE_WEB)
+  target_link_libraries(rpp_tests PRIVATE rpp_web)
+endif()
 add_test(NAME unit COMMAND rpp_tests)
 add_test(NAME integration COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/integration.sh $<TARGET_FILE:rpp-release-tool>)
+if(RPP_HAVE_WEB)
+  add_test(NAME web_smoke COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/web_smoke.sh $<TARGET_FILE:rpp-release-tool>)
+  set_tests_properties(web_smoke PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
+endif()
 
 # --- install / packaging ----------------------------------------------------
 include(GNUInstallDirs)
@@ -74,6 +128,13 @@ install(FILES README.md LICENSE
         DESTINATION ${CMAKE_INSTALL_DOCDIR})
 install(FILES examples/config.toml
         DESTINATION ${CMAKE_INSTALL_DOCDIR}/examples)
+install(FILES examples/nginx.conf
+        DESTINATION ${CMAKE_INSTALL_DOCDIR}/examples)
+install(FILES
+        examples/systemd/rpp-release-tool-web.service
+        examples/systemd/rpp-release-tool-web.socket
+        examples/systemd/rpp-release-tool-web-unix.socket
+        DESTINATION ${CMAKE_INSTALL_DOCDIR}/examples/systemd)
 
 set(CPACK_PACKAGE_NAME "rpp-release-tool")
 set(CPACK_PACKAGE_VENDOR "Jianyin Li")
@@ -94,7 +155,18 @@ set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Jianyin Li <lixiaotumail@163.com>")
 set(CPACK_DEBIAN_PACKAGE_SECTION "utils")
 set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
 set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "${CPACK_PACKAGE_HOMEPAGE_URL}")
-set(CPACK_DEBIAN_PACKAGE_DEPENDS "reprepro, dpkg, gnupg")
+if(RPP_HAVE_WEB)
+  set(CPACK_DEBIAN_PACKAGE_DEPENDS "reprepro, dpkg, gnupg, libmicrohttpd12 | libmicrohttpd12t64, libarchive13 | libarchive13t64")
+  # When libmicrohttpd/libarchive live outside the standard loader path (for
+  # example a local dependency prefix), dpkg-shlibdeps needs to be told where
+  # they are.  On a normal system build these are /usr/lib/... and harmless.
+  get_filename_component(_mhd_lib_dir "${MICROHTTPD_LIBRARY}" DIRECTORY)
+  get_filename_component(_archive_lib_dir "${LIBARCHIVE_LIBRARY}" DIRECTORY)
+  set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS_PRIVATE_DIRS
+      "${_mhd_lib_dir};${_archive_lib_dir}")
+else()
+  set(CPACK_DEBIAN_PACKAGE_DEPENDS "reprepro, dpkg, gnupg")
+endif()
 set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
 find_program(DPKG_SHLIBDEPS_EXECUTABLE dpkg-shlibdeps)
 find_program(FILE_EXECUTABLE file)

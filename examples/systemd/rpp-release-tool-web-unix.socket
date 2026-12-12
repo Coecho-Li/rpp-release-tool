@@ -1,0 +1,15 @@
+# Unix socket variant.  Install as
+# /etc/systemd/system/rpp-release-tool-web.socket (instead of the TCP unit).
+#
+# Run the web service (and nginx, if used) in the group that owns this socket.
+
+[Unit]
+Description=rpp release gate web socket (Unix)
+
+[Socket]
+ListenStream=/run/rpp-release-tool/web.sock
+SocketMode=0660
+DirectoryMode=0750
+
+[Install]
+WantedBy=sockets.target

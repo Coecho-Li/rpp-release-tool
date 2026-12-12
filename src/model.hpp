@@ -100,6 +100,20 @@ struct UiConfig {
   bool show_unchanged = true;
 };
 
+// Settings for the optional browser UI (`--web`).  The upload directory is the
+// only place the browser can write; repository operations are restricted to
+// each repo's base directory.
+struct WebConfig {
+  fs::path upload_dir;
+  int max_upload_mb = 2048;
+  int max_extract_mb = 8192;
+  int max_files = 100000;
+  int retention_days = 7;
+  int max_total_mb = 20480;
+  int nested_depth = 1;  // how many nested archive levels are unpacked
+  std::string listen = "127.0.0.1:8787";  // used when not socket-activated
+};
+
 struct Config {
   int version = 1;
   std::string default_repo;
@@ -110,6 +124,7 @@ struct Config {
   int scan_depth = 3;
   Policy policy;
   UiConfig ui;
+  WebConfig web;
 };
 
 enum class Change { Unchanged, Added, Modified, Deleted };

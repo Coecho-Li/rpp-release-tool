@@ -14,7 +14,15 @@
 #include "repo_state.hpp"
 #include "reprepro_conf.hpp"
 #include "scan.hpp"
+#include "smart.hpp"
 #include "ui/app.hpp"
+
+#ifndef RPP_HAS_WEB
+#define RPP_HAS_WEB 0
+#endif
+#if RPP_HAS_WEB
+#include "web/server.hpp"
+#endif
 
 namespace rpp {
 namespace {
@@ -34,6 +42,10 @@ struct Cli {
   std::string component;
   fs::path dir;
   bool no_tui = false;
+  bool web = false;
+  bool print_systemd = false;
+  bool print_nginx = false;
+  std::string listen;
   bool check_only = false;
   bool show_config = false;
   bool print_cmd = false;
@@ -60,6 +72,10 @@ Cli parse_cli(int argc, char** argv) {
       return argv[++i];
     };
     if (a == "--config") c.config = expand_user(next("--config"));
+    else if (a == "--listen") c.listen = next("--listen");
+    else if (a == "--web") c.web = true;
+    else if (a == "--print-systemd") c.print_systemd = true;
+    else if (a == "--print-nginx") c.print_nginx = true;
     else if (a == "--repo") c.repo = next("--repo");
     else if (a == "--codename") c.codename = next("--codename");
     else if (a == "--component") c.component = next("--component");
@@ -95,7 +111,7 @@ Cli parse_cli(int argc, char** argv) {
 
 void print_usage(std::ostream& os) {
   os << tr("cli.usage") << ": rpp-release-tool [options] [dir]\n";
-  for (int i = 1; i <= 17; ++i) os << tr("cli.help." + std::to_string(i)) << "\n";
+  for (int i = 1; i <= 21; ++i) os << tr("cli.help." + std::to_string(i)) << "\n";
 }
 
 const char* sev_mark(Severity s) {
@@ -119,13 +135,6 @@ std::string pick_repo_name(const Config& cfg, const std::string& cli_repo) {
   if (!cfg.default_repo.empty()) return cfg.default_repo;
   if (!cfg.repos.empty()) return cfg.repos.front().name;
   return {};
-}
-
-std::vector<std::string> target_archs_for(const Repo& repo, const Distribution* dist) {
-  std::vector<std::string> out;
-  if (dist) out = dist->architectures;
-  if (out.empty()) out = repo.architectures;
-  return out;
 }
 
 int run_batch(const Cli& cli, const ConfigLoad& load) {
@@ -287,7 +296,7 @@ int main(int argc, char** argv) {
     return kExitOk;
   }
   if (cli.version) {
-    std::cout << "rpp-release-tool 0.2.0\n";
+    std::cout << "rpp-release-tool " RPP_VERSION "\n";
     return kExitOk;
   }
   if (cli.show_config) {
@@ -298,6 +307,29 @@ int main(int argc, char** argv) {
     std::cout << config_to_string(early.cfg);
     return kExitOk;
   }
+#if RPP_HAS_WEB
+  if (cli.print_systemd) {
+    print_systemd(std::cout, early.ok ? early.cfg : default_config(), early.path);
+    return kExitOk;
+  }
+  if (cli.print_nginx) {
+    print_nginx(std::cout, early.ok ? early.cfg : default_config());
+    return kExitOk;
+  }
+  if (cli.web) {
+    if (!early.ok) {
+      std::cerr << (early.exists ? trf("config.conf_bad", early.error) : trf("config.conf_missing", early.path.string())) << "\n";
+      return kExitConfig;
+    }
+    Config cfg = early.cfg;
+    return run_web(cfg, early.path, cli.listen);
+  }
+#else
+  if (cli.web || cli.print_systemd || cli.print_nginx) {
+    std::cerr << "this build has no browser UI support (libmicrohttpd/libarchive missing)\n";
+    return kExitUsage;
+  }
+#endif
 
   bool tui = !cli.no_tui && isatty(STDOUT_FILENO) && isatty(STDIN_FILENO);
   if (!tui) {

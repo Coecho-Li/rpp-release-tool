@@ -1,0 +1,15 @@
+# TCP variant, localhost only.  Install as
+# /etc/systemd/system/rpp-release-tool-web.socket.
+#
+# Use 0.0.0.0:8787 only on a trusted network: there is no authentication.
+# For a Unix socket, use rpp-release-tool-web-unix.socket instead.
+
+[Unit]
+Description=rpp release gate web socket (TCP)
+
+[Socket]
+ListenStream=127.0.0.1:8787
+NoDelay=true
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,44 @@
+# rpp-release-tool browser UI.
+#
+# Install this file as /etc/systemd/system/rpp-release-tool-web.service, install
+# ONE of the matching socket units, then enable the socket:
+#
+#   systemctl daemon-reload
+#   systemctl enable --now rpp-release-tool-web.socket
+#
+# Run the service as the owner of the reprepro repository and its GPG key.
+# There is no authentication: keep the socket on localhost, a Unix socket, or a
+# trusted network, optionally behind an authenticating reverse proxy.
+
+[Unit]
+Description=rpp release gate web UI
+After=network.target
+Requires=rpp-release-tool-web.socket
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/rpp-release-tool --web --config /etc/rpp-release-tool/config.toml
+
+# CHANGE ME: account that owns the repository and its signing key.
+User=rpp
+Group=rpp
+
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+# GPG may need to write ~/.gnupg, so home is not made read-only.  For stronger
+# isolation use ProtectSystem=strict plus:
+#   ReadWritePaths=-/var/lib/rpp-release-tool -/srv/reprepro
+# (the leading '-' tolerates missing paths; create the upload directory first).
+
+# The service user needs write access to the upload directory and to the
+# repository (pool/, db/, dists/) while publishing.
+StateDirectory=rpp-release-tool
+StateDirectoryMode=0700
+
+RuntimeDirectory=rpp-release-tool
+RuntimeDirectoryMode=0750
+
+[Install]
+WantedBy=multi-user.target

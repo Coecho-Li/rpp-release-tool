@@ -1,6 +1,6 @@
 # rpp-release-tool
 
-版本：**0.2.1**
+版本：**0.3.0**
 
 reprepro 的**发布前置闸门**：扫描产物目录（默认向下 3 级，可识别按扩展名分目录的发布包；扫描结果按 `Source`/`Version` 自动归类成多个包） → 校验 `.deb` / `.dsc` → 预检目标仓库 → 预览变更树 → 确认 → 真正执行 reprepro → 发布后核对。
 
@@ -72,12 +72,12 @@ bash scripts/make-repo-tar.sh build-out dist
 
 输出：
 
-- `rpp-release-tool_0.2.1_<arch>.deb`：安装到 `/usr/bin/rpp-release-tool`，文档在 `/usr/share/doc/rpp-release-tool/`。
-- `rpp-release-tool-0.2.1-linux-<arch>`：原始二进制（dh_strip 已 strip）。
-- `rpp-release-tool_0.2.1_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
-- `rpp-release-tool-0.2.1-repo.tar`：**不压缩**，包含：
+- `rpp-release-tool_0.3.0_<arch>.deb`：安装到 `/usr/bin/rpp-release-tool`，文档在 `/usr/share/doc/rpp-release-tool/`。
+- `rpp-release-tool-0.3.0-linux-<arch>`：原始二进制（dh_strip 已 strip）。
+- `rpp-release-tool_0.3.0_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
+- `rpp-release-tool-0.3.0-repo.tar`：**不压缩**，包含：
   - 全部架构的 `.deb`
-  - `rpp-release-tool_0.2.1.dsc` + 源码 `rpp-release-tool_0.2.1.tar.xz`
+  - `rpp-release-tool_0.3.0.dsc` + 源码 `rpp-release-tool_0.3.0.tar.xz`
   - 每个架构的 `.buildinfo`
   
   解包后直接指向该目录，本工具会看到完整源码 + 两个二进制 + buildinfo，不再有 “only .deb / missing .buildinfo” 警告。
@@ -90,7 +90,7 @@ CI（`.github/workflows/ci.yml`）用 matrix 在 Debian trixie 里构建两种�
 | amd64 | `linux/amd64` |
 | arm64 | `linux/arm64`（QEMU） |
 
-每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.2.1-repo.tar`、`rpp-release-tool_0.2.1_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：两个 `.deb`、两个原始二进制、repo tar、all tar、校验和文件。
+每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.3.0-repo.tar`、`rpp-release-tool_0.3.0_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：两个 `.deb`、两个原始二进制、repo tar、all tar、校验和文件。
 
 ---
 
@@ -120,6 +120,16 @@ allow_replace  = false               # 允许同版本覆盖（remove + include�
 detail         = "normal"            # summary | normal | full
 unchanged_fold = 15                  # 未变更折叠阈值；-1 不折叠；0 不显示
 language       = "auto"              # auto | zh-CN | en-US
+
+[web]                                # 仅 --web 使用；可整段省略
+upload_dir     = "~/.local/share/rpp-release-tool/uploads"
+listen         = "127.0.0.1:8787"    # 也可写 unix:/run/rpp-release-tool/web.sock
+max_upload_mb  = 2048                # 单次上传总大小
+max_extract_mb = 8192                # 单个上传解包后的总大小
+max_files      = 100000              # 解包后的文件数上限
+nested_depth   = 1                   # 嵌套归档最多再展开几层（0 不展开）
+retention_days = 7                   # 上传目录保留天数（0 不按时间清理）
+max_total_mb   = 20480               # 上传目录总大小上限（0 不限制）
 
 [[repo]]
 base = "/srv/reprepro"
@@ -171,6 +181,8 @@ spark  /srv/reprepro
 - `name`、`conf`、`codename`、`component`、`architectures` 都是可选的；`conf` 读不到时保存配置会直接报错。
 - 每个 codename 的架构、组件、SignWith 都以 `conf/distributions` 为准。
 - `[ui].detail`：`summary` 只到包节点、`normal` 显示文件、`full` 额外显示 `[index]` 行。
+- `[web].upload_dir` 默认是 `${XDG_DATA_HOME:-~/.local/share}/rpp-release-tool/uploads`，可用环境变量 `RPP_RELEASE_UPLOAD` 覆盖；这是浏览器唯一可写的目录，仓库目录只读浏览/下载。
+- `[web]` 的所有限制都可以调大或设为 0 关闭，不写死。
 
 ---
 
@@ -340,11 +352,33 @@ trixie/
 
 - `+` 绿：新增；`*` 黄：覆盖（同名文件校验和不同）
 - `-` 预留：当前流程不产生（reprepro 发新版会自动清掉旧版本）
-- 首列符号，目录/包节点不带符号
-- 每个架构单独成组（`amd64` / `arm64` / `all` / `source`），component 分开
-- **未变更的目录自动折叠成一行**；展开的目录里未变更项超过 `unchanged_fold` 就折叠成 `… 未更改 N 项`
 
-含 `*`（覆盖）时必须手输 codename 才能发布；缺 `.deb`/`.dsc` 时先弹一次确认，两次确认分开。
+### 浏览器界面（可选）
+
+同一个二进制，加 `--web` 即启动浏览器界面（默认 `http://127.0.0.1:8787`）。构建时如果找不到 `libmicrohttpd` / `libarchive`，程序会自动退化为纯 TUI/命令行；也可以显式 `-DRPP_WEB=OFF`。
+
+```bash
+rpp-release-tool --web --config ~/.config/rpp-release-tool/config.toml
+rpp-release-tool --web --listen unix:/run/rpp-release-tool/web.sock
+rpp-release-tool --print-systemd     # 打印 service + TCP/Unix 两种 socket 样例
+rpp-release-tool --print-nginx       # 打印可选的反向代理样例
+```
+
+同样的样例也装在 `/usr/share/doc/rpp-release-tool/examples/`（`systemd/` 与 `nginx.conf`）。
+
+能力：
+
+- 上传归档（`tar` / `tar.gz` / `tgz` / `tar.xz` / `tar.zst` / `zip`），每个上传一个独立目录；安全解包（拒绝绝对路径、`..`、符号链接/硬链接、设备文件、稀疏文件、重复条目），可有限层解嵌套归档。
+- 也可以直接上传 `.deb` / `.udeb` / `.dsc` / `.changes` / `.buildinfo`，以及 `.orig.tar.*` / `.debian.tar.*` 源码 tarball：这些文件不做解包，原样放进上传目录一起扫描（源码包可一次拖入 `.dsc` + 它的 tarball）。
+- 上传后自动解包、扫描 `.deb` / `.dsc` / `.changes`，按 `Source`/`Version` 分组，并结合 `.changes` 的 `Distribution`、目标架构和上次选择**自动推断**发布目标；多个同分候选会标为“需要确认”，不瞎猜。
+- 预览：检查项、变更树、将执行的 reprepro 命令、覆盖/警告确认；确认后发布并自动核对。
+- 智能修复：只在**上传目录内**整理（目前是重复 `.dsc` 移入 `rejected/`），逐项勾选确认；可从预览页把缺失的 `Priority` 追加进仓库的 `conf/overrides`。
+- 已发布包管理：浏览仓库目录、下载 pool 文件、删除包 / 重新导出索引 / `deleteunreferenced`。
+- 危险操作（覆盖同版本、删除包、`removesrc`、`deleteunreferenced`）都要求在页面里手输 codename；普通发布只需要一次确认。
+
+**没有认证**。默认只监听 `127.0.0.1` 或 Unix socket；如果要暴露到内网/公网，请放在带认证的反向代理后面。服务进程应以仓库和 GPG key 的属主身份运行（systemd 样例里的 `User=` 由部署者修改）。
+
+上传目录清理：服务启动时和每小时按 `retention_days` / `max_total_mb` 清理，正在解包的上传不会被删；`.incoming` 下超过 24 小时的半截上传会被删除。也可以直接用 systemd socket activation（`--print-systemd` 里的 `.socket` 单元），程序会自动接管 `LISTEN_FDS`。
 
 ### 非交互（CI）
 
@@ -391,6 +425,9 @@ rpp-release-tool --no-tui --check-only --no-cache --config cfg.toml /tmp/pub  # 
 
 - 数据来源全部本地：`dists/<cod>/<comp>/{binary-<arch>/Packages,source/Sources}` + `pool/` 文件校验和
 - 同名文件校验和一致 → 未变更；不同 → `*`；仓库里没有 → `+`
+- 首列符号，目录/包节点不带符号
+- 每个架构单独成组（`amd64` / `arm64` / `all` / `source`），component 分开
+- **未变更的目录自动折叠成一行**；展开的目录里未变更项超过 `unchanged_fold` 就折叠成 `… 未更改 N 项`
 - 同一版本已存在且内容一致 → 提示"无变更"，**不执行 reprepro**（避免 `already exists`）
 - 覆盖流程：按变更范围精确 `remove`，再 `includedsc` / `includedeb`
   - 源码：`reprepro -C <comp> -T dsc remove <codename> <source>`
@@ -407,8 +444,9 @@ rpp-release-tool --no-tui --check-only --no-cache --config cfg.toml /tmp/pub  # 
 ctest --test-dir build --output-on-failure
 ```
 
-- `tests/unit_tests.cpp`：dsc 解析（clearsign）、配置往返、diff、折叠阈值、检查规则、i18n
+- `tests/unit_tests.cpp`：dsc 解析（clearsign）、配置往返、diff、折叠阈值、检查规则、i18n、目标推断/状态分类、上传目录修复，以及（启用浏览器界面时）归档安全解包（路径穿越、绝对路径、符号链接、大小限制）
 - `tests/integration.sh`：用真实 `dpkg-source` / `dpkg-deb` 造包，跑 `--check-only` 的各种场景（含多源码包目录、重复 `.dsc`、嵌套目录、`.changes`）
+- `tests/web_smoke.sh`：启动真实 HTTP 服务，上传 tar.gz、解包扫描、生成预览、浏览/下载仓库，并验证路径穿越被拒绝（缺少 curl/tar/dpkg-deb/python3 时自动跳过）
 - `tests/make_pkg.sh`：可复用的小包生成器
 - `tests/make_fixtures.sh`：生成完整测试矩阵（见下）
 

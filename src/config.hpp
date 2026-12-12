@@ -18,6 +18,7 @@ struct ConfigLoad {
 
 fs::path expand_user(const std::string& p);
 fs::path default_config_path();
+fs::path default_upload_dir();
 std::vector<fs::path> config_candidates();
 
 // Repo.conf may be empty ("use base/conf/distributions") or relative to base.

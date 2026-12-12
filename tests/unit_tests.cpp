@@ -12,10 +12,19 @@
 #include "diff.hpp"
 #include "exec.hpp"
 #include "i18n.hpp"
+#include "overrides.hpp"
 #include "reprepro_conf.hpp"
 #include "scan.hpp"
+#include "smart.hpp"
 #include "stage.hpp"
 #include "version.hpp"
+
+#if RPP_HAS_WEB
+#include <archive.h>
+#include <archive_entry.h>
+
+#include "archive_util.hpp"
+#endif
 
 namespace fs = std::filesystem;
 
@@ -771,6 +780,255 @@ static void test_i18n() {
   CHECK(rpp::strip_source_version("ccid (1.0-1)") == "ccid");
 }
 
+static void test_smart_status() {
+  rpp::Artifacts art;
+  rpp::DebInfo deb;
+  deb.package = "hello";
+  deb.version = "1.1-1";
+  deb.arch = "amd64";
+  art.debs.push_back(deb);
+  rpp::PackageSet set;
+  set.source = "hello";
+  set.version = "1.1-1";
+  set.debs = {0};
+
+  rpp::RepoState st;
+  st.ok = true;
+  st.index["hello|amd64"] = "1.0-1";
+  std::string repo_version;
+  CHECK(rpp::classify_set(st, art, set, {"amd64"}, &repo_version) ==
+        rpp::SetStatus::Upgrade);
+  CHECK(repo_version == "1.0-1");
+  st.index["hello|amd64"] = "1.1-1";
+  CHECK(rpp::classify_set(st, art, set, {"amd64"}) == rpp::SetStatus::Same);
+  st.index["hello|amd64"] = "1.2-1";
+  CHECK(rpp::classify_set(st, art, set, {"amd64"}) == rpp::SetStatus::Downgrade);
+  st.index.clear();
+  CHECK(rpp::classify_set(st, art, set, {"amd64"}) == rpp::SetStatus::New);
+  st.ok = false;
+  CHECK(rpp::classify_set(st, art, set, {"amd64"}) == rpp::SetStatus::New);
+
+  // Architecture-independent packages match any enabled binary architecture.
+  art.debs[0].arch = "all";
+  st.ok = true;
+  st.index["hello|arm64"] = "1.0-1";
+  CHECK(rpp::classify_set(st, art, set, {"amd64", "arm64"}) == rpp::SetStatus::Upgrade);
+
+  CHECK(rpp::set_status_key(rpp::SetStatus::Upgrade) == "upgrade");
+  CHECK(rpp::set_status_key(rpp::SetStatus::New) == "new");
+
+  rpp::Repo repo;
+  repo.architectures = {"amd64"};
+  rpp::Distribution dist;
+  CHECK(rpp::target_archs_for(repo, nullptr) == std::vector<std::string>{"amd64"});
+  dist.architectures = {"arm64", "source"};
+  CHECK(rpp::target_archs_for(repo, &dist) ==
+        (std::vector<std::string>{"arm64", "source"}));
+}
+
+static void test_target_inference() {
+  fs::path dir = make_tmp();
+  write_file(dir / "repo" / "conf" / "distributions",
+             "Codename: trixie\n"
+             "Suite: stable\n"
+             "Components: main\n"
+             "Architectures: amd64 source\n"
+             "\n"
+             "Codename: bookworm\n"
+             "Components: main\n"
+             "Architectures: amd64 source\n");
+
+  rpp::Config cfg;
+  rpp::Repo repo;
+  repo.name = "r";
+  repo.base = dir / "repo";
+  repo.component = "main";
+  cfg.repos.push_back(repo);
+  cfg.default_repo = "r";
+  rpp::Artifacts art;
+
+  // Two equally plausible codenames: do not silently pick one.
+  auto inf = rpp::infer_targets(cfg, art);
+  CHECK(inf.candidates.size() == 2);
+  CHECK(inf.best == 0);
+  CHECK(inf.ambiguous);
+
+  // The previous selection breaks the tie.
+  rpp::UiState prev;
+  prev.repo = "r";
+  prev.codename = "bookworm";
+  prev.component = "main";
+  inf = rpp::infer_targets(cfg, art, &prev);
+  CHECK(!inf.ambiguous);
+  CHECK(inf.candidates.front().codename == "bookworm");
+
+  // Distribution: in .changes overrides the previous selection.
+  auto changes = dir / "hello_1.0-1_amd64.changes";
+  write_file(changes,
+             "Format: 1.8\n"
+             "Source: hello\n"
+             "Distribution: trixie\n");
+  art.changes.push_back(changes);
+  inf = rpp::infer_targets(cfg, art, &prev);
+  CHECK(!inf.ambiguous);
+  CHECK(inf.candidates.front().codename == "trixie");
+
+  fs::remove_all(dir);
+}
+
+static void test_smart_fixes() {
+  fs::path dir = make_tmp();
+  fs::create_directories(dir / "a");
+  fs::create_directories(dir / "b");
+  write_file(dir / "a" / "hello_1.0-1.dsc", "Source: hello\nVersion: 1.0-1\n");
+  write_file(dir / "b" / "hello_1.0-1.dsc", "Source: hello\nVersion: 1.0-1\n");
+
+  rpp::Artifacts art;
+  rpp::DscInfo d1;
+  d1.path = dir / "a" / "hello_1.0-1.dsc";
+  d1.fields["Source"] = "hello";
+  d1.fields["Version"] = "1.0-1";
+  rpp::DscInfo d2 = d1;
+  d2.path = dir / "b" / "hello_1.0-1.dsc";
+  art.dscs = {d1, d2};
+
+  rpp::Overrides overrides;
+  auto fixes = rpp::suggest_fixes(art, overrides, dir);
+  CHECK(fixes.size() == 1);
+  CHECK(fixes.front().kind == "dedup_dsc");
+  CHECK(fixes.front().path == d1.path || fixes.front().path == d2.path);
+
+  std::string log = rpp::apply_fixes(fixes, dir);
+  CHECK(log.find("moved") != std::string::npos);
+  CHECK(!fs::exists(fixes.front().path));
+  CHECK(fs::exists(dir / "rejected" / "hello_1.0-1.dsc"));
+
+  // A suggestion pointing outside the upload root is refused.
+  fs::path outside = dir.parent_path() / (dir.filename().string() + "-outside.dsc");
+  write_file(outside, "Source: hello\nVersion: 2.0-1\n");
+  rpp::FixSuggestion bad;
+  bad.kind = "dedup_dsc";
+  bad.path = outside;
+  log = rpp::apply_fixes({bad}, dir);
+  CHECK(log.find("outside upload directory") != std::string::npos);
+  CHECK(fs::exists(outside));
+  fs::remove(outside);
+
+  fs::remove_all(dir);
+}
+
+#if RPP_HAS_WEB
+static void make_tar(const fs::path& path, const std::string& name,
+                     const std::string& content, mode_t type = AE_IFREG,
+                     const std::string& link = "") {
+  struct archive* a = archive_write_new();
+  archive_write_set_format_pax_restricted(a);
+  archive_write_open_filename(a, path.c_str());
+  struct archive_entry* e = archive_entry_new();
+  archive_entry_set_pathname(e, name.c_str());
+  archive_entry_set_filetype(e, type);
+  archive_entry_set_perm(e, 0644);
+  if (!link.empty()) archive_entry_set_symlink(e, link.c_str());
+  if (type == AE_IFREG) {
+    archive_entry_set_size(e, static_cast<la_int64_t>(content.size()));
+    archive_write_header(a, e);
+    archive_write_data(a, content.data(), content.size());
+  } else {
+    archive_write_header(a, e);
+  }
+  archive_entry_free(e);
+  archive_write_close(a);
+  archive_write_free(a);
+}
+
+static std::string read_all(const fs::path& p) {
+  std::ifstream in(p, std::ios::binary);
+  return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+}
+
+static void test_archive_extract() {
+  fs::path dir = make_tmp();
+  rpp::ExtractLimits limits;
+
+  // Nested archives are expanded one level when requested, and left alone when
+  // nested_depth is zero.
+  auto inner = dir / "inner.tar";
+  make_tar(inner, "nested.txt", "nested\n");
+  auto outer = dir / "outer.tar";
+  make_tar(outer, "inner.tar", read_all(inner));
+  auto u = rpp::unpack_archives({outer}, dir / "unpack", limits, 1);
+  CHECK(u.ok);
+  CHECK(fs::exists(dir / "unpack" / "archive-1" / "inner.tar.d" / "nested.txt"));
+  auto u0 = rpp::unpack_archives({outer}, dir / "unpack0", limits, 0);
+  CHECK(u0.ok);
+  CHECK(fs::exists(dir / "unpack0" / "archive-1" / "inner.tar"));
+  CHECK(!fs::exists(dir / "unpack0" / "archive-1" / "inner.tar.d"));
+
+  auto good = dir / "good.tar";
+  make_tar(good, "pkg-1.0/README", "hello\n");
+  CHECK(rpp::is_supported_archive(good));
+  auto dest = dir / "out";
+  auto r = rpp::extract_archive(good, dest, limits);
+  CHECK(r.ok);
+  CHECK(r.files == 1);
+  CHECK(fs::exists(dest / "pkg-1.0" / "README"));
+
+  // Path traversal is rejected and nothing is written outside `dest`.
+  auto evil = dir / "evil.tar";
+  make_tar(evil, "../evil.txt", "x");
+  auto out2 = dir / "out2";
+  r = rpp::extract_archive(evil, out2, limits);
+  CHECK(!r.ok);
+  CHECK(!fs::exists(dir / "evil.txt"));
+
+  // Absolute paths are rejected too.
+  auto abs = dir / "abs.tar";
+  std::string abs_target = (dir / "absolute-target").string();
+  make_tar(abs, abs_target, "x");
+  r = rpp::extract_archive(abs, dir / "out3", limits);
+  CHECK(!r.ok);
+  CHECK(!fs::exists(abs_target));
+
+  // Symlinks are never materialized (they could point outside the sandbox).
+  auto link = dir / "link.tar";
+  make_tar(link, "passwd", "", AE_IFLNK, "/etc/passwd");
+  r = rpp::extract_archive(link, dir / "out4", limits);
+  CHECK(!r.ok);
+  CHECK(!fs::exists(dir / "out4" / "passwd"));
+
+  // Size limit is enforced.
+  auto big = dir / "big.tar";
+  make_tar(big, "big.bin", std::string(4096, 'x'));
+  rpp::ExtractLimits tiny;
+  tiny.max_bytes = 100;
+  r = rpp::extract_archive(big, dir / "out5", tiny);
+  CHECK(!r.ok);
+
+  // Loose Debian artifacts are copied as-is instead of being unpacked, and an
+  // unknown non-archive file is still rejected.
+  auto bundle = dir / "bundle";
+  fs::create_directories(bundle);
+  write_file(bundle / "hello_1.0-1.dsc", "dsc\n");
+  write_file(bundle / "hello_1.0.orig.tar.xz", "not really an archive\n");
+  auto lu = rpp::unpack_archives({bundle / "hello_1.0-1.dsc", bundle / "hello_1.0.orig.tar.xz"},
+                                 dir / "loose", limits, 0);
+  CHECK(lu.ok);
+  CHECK(read_all(dir / "loose" / "hello_1.0-1.dsc") == "dsc\n");
+  CHECK(fs::exists(dir / "loose" / "hello_1.0.orig.tar.xz"));
+  auto bad = bundle / "not-an-archive.bin";
+  write_file(bad, "x");
+  auto bu = rpp::unpack_archives({bad}, dir / "bad", limits, 0);
+  CHECK(!bu.ok);
+
+  // Debian source tarballs are not treated as upload containers.
+  CHECK(rpp::is_debian_source_tarball("hello_1.0.orig.tar.xz"));
+  CHECK(rpp::is_debian_source_tarball("hello_1.0-1.debian.tar.xz"));
+  CHECK(!rpp::is_debian_source_tarball("upload.tar.gz"));
+
+  fs::remove_all(dir);
+}
+#endif
+
 int main() {
   // Keep the metadata cache out of the user's real cache directory.
   std::string cache = std::string("/tmp/rpp-test-cache-") + std::to_string(::getpid());
@@ -790,6 +1048,12 @@ int main() {
   test_stage_snapshot();
   test_version_compare();
   test_i18n();
+  test_smart_status();
+  test_target_inference();
+  test_smart_fixes();
+#if RPP_HAS_WEB
+  test_archive_extract();
+#endif
   std::error_code ec;
   fs::remove_all(cache, ec);
   if (g_fail) {
