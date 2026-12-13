@@ -34,6 +34,9 @@ Repo* find_repo(Config& cfg, const std::string& name);
 const Repo* find_repo(const Config& cfg, const std::string& name);
 Repo& ensure_repo(Config& cfg, const std::string& name);
 
+SyncJob* find_sync(Config& cfg, const std::string& name);
+const SyncJob* find_sync(const Config& cfg, const std::string& name);
+
 std::string config_to_string(const Config& cfg);
 
 // Lightweight UI state cache (selection + view settings), separate from config.

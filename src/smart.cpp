@@ -4,7 +4,9 @@
 #include <map>
 #include <set>
 #include <sstream>
+#include <tuple>
 
+#include "exec.hpp"
 #include "reprepro_conf.hpp"
 #include "version.hpp"
 
@@ -53,6 +55,27 @@ std::string set_status_key(SetStatus s) {
 std::vector<std::string> target_archs_for(const Repo& repo, const Distribution* dist) {
   if (dist && !dist->architectures.empty()) return dist->architectures;
   return repo.architectures;
+}
+
+std::vector<bool> default_set_selection(const std::vector<PackageSet>& sets,
+                                        const std::vector<SetStatus>& status) {
+  std::vector<bool> selected(sets.size(), false);
+  for (std::size_t i = 0; i < sets.size(); ++i) {
+    SetStatus s = i < status.size() ? status[i] : SetStatus::Same;
+    selected[i] = s == SetStatus::Upgrade || s == SetStatus::New;
+  }
+  for (std::size_t i = 0; i < sets.size(); ++i) {
+    if (!selected[i]) continue;
+    for (std::size_t j = 0; j < sets.size(); ++j) {
+      if (i == j || !selected[j]) continue;
+      if (sets[i].source != sets[j].source) continue;
+      if (deb_version_compare(sets[j].version, sets[i].version) > 0) {
+        selected[i] = false;
+        break;
+      }
+    }
+  }
+  return selected;
 }
 
 SetStatus classify_set(const RepoState& st, const Artifacts& art, const PackageSet& set,
@@ -215,6 +238,20 @@ std::vector<FixSuggestion> suggest_fixes(const Artifacts& art, const Overrides& 
                                          const fs::path& root) {
   (void)root;  // paths are checked again in apply_fixes()
   std::vector<FixSuggestion> out;
+
+  auto mtime_of = [](const fs::path& p) {
+    std::error_code ec;
+    auto t = fs::last_write_time(p, ec);
+    return ec ? fs::file_time_type{} : t;
+  };
+  auto same_content = [](const fs::path& a, const fs::path& b) {
+    std::uint64_t sa = file_size_of(a);
+    if (sa == 0 || sa != file_size_of(b)) return false;
+    auto ha = md5_file(a);
+    return !ha.empty() && ha == md5_file(b);
+  };
+
+  // ---- duplicate source packages ----------------------------------------
   std::map<std::pair<std::string, std::string>, std::vector<const DscInfo*>> groups;
   for (const auto& d : art.dscs) {
     auto name = dsc_source_name(d);
@@ -225,11 +262,6 @@ std::vector<FixSuggestion> suggest_fixes(const Artifacts& art, const Overrides& 
   for (const auto& [key, dscs] : groups) {
     if (dscs.size() < 2) continue;
     const DscInfo* keep = dscs.front();
-    auto mtime_of = [](const fs::path& p) {
-      std::error_code ec;
-      auto t = fs::last_write_time(p, ec);
-      return ec ? fs::file_time_type{} : t;
-    };
     for (const auto* d : dscs) {
       if (mtime_of(d->path) > mtime_of(keep->path)) keep = d;
     }
@@ -246,6 +278,45 @@ std::vector<FixSuggestion> suggest_fixes(const Artifacts& art, const Overrides& 
       out.push_back(std::move(f));
     }
   }
+
+  // ---- duplicate binaries ------------------------------------------------
+  // Only when there is no .changes: `reprepro include` resolves every file the
+  // build record lists, so quarantining a .deb out of an include-based upload
+  // could break publishing.  Identical rebuild copies are safe to drop, while
+  // differing content is offered unchecked so the operator decides.
+  if (art.changes.empty()) {
+    std::map<std::tuple<std::string, std::string, std::string>, std::vector<const DebInfo*>>
+        deb_groups;
+    for (const auto& d : art.debs) {
+      if (d.package.empty() || d.version.empty() || d.arch.empty()) continue;
+      deb_groups[{d.package, d.version, d.arch}].push_back(&d);
+    }
+    for (const auto& [key, debs] : deb_groups) {
+      if (debs.size() < 2) continue;
+      const DebInfo* keep = debs.front();
+      for (const auto* d : debs) {
+        if (mtime_of(d->path) > mtime_of(keep->path)) keep = d;
+      }
+      for (const auto* d : debs) {
+        if (d == keep) continue;
+        const bool identical = same_content(keep->path, d->path);
+        FixSuggestion f;
+        f.id = "dedup:" + d->path.string();
+        f.kind = "dedup_deb";
+        f.title = std::get<0>(key) + " " + std::get<1>(key) + " (" + std::get<2>(key) + ")";
+        f.detail = "keep " + keep->path.filename().string() + ", move " +
+                   d->path.filename().string() + " to rejected/";
+        if (!identical) {
+          f.detail += " (contents differ: review which build to keep)";
+          f.selected = false;
+        }
+        f.path = d->path;
+        f.package = std::get<0>(key);
+        out.push_back(std::move(f));
+      }
+    }
+  }
+
   (void)overrides;
   return out;
 }
@@ -260,7 +331,7 @@ std::string apply_fixes(const std::vector<FixSuggestion>& fixes, const fs::path&
   }
   fs::path rejected = canonical_root / "rejected";
   for (const auto& f : fixes) {
-    if (f.kind != "dedup_dsc") continue;
+    if (f.kind != "dedup_dsc" && f.kind != "dedup_deb") continue;
     fs::path target = fs::weakly_canonical(f.path, ec);
     if (ec) {
       log << f.path.string() << ": " << ec.message() << "\n";

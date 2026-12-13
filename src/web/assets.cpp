@@ -74,6 +74,7 @@ tr:last-child td { border-bottom:0; }
 .field > span { color:var(--muted); font-size:13px; }
 input[type=text], select { padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:var(--card); color:var(--fg); font:inherit; }
 input[type=text] { max-width:420px; }
+textarea { padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:var(--card); color:var(--fg); font:inherit; width:100%; min-height:120px; resize:vertical; }
 select { max-width:100%; }
 .check { display:flex; gap:9px; align-items:flex-start; margin:9px 0; }
 .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }

@@ -17,6 +17,7 @@
 #include "scan.hpp"
 #include "smart.hpp"
 #include "stage.hpp"
+#include "sync.hpp"
 #include "version.hpp"
 
 #if RPP_HAS_WEB
@@ -708,6 +709,27 @@ static void test_nested_scan() {
   fs::remove_all(dir);
 }
 
+static void test_scan_skips_rejected() {
+  fs::path dir = make_tmp();
+  write_file(dir / "hello_1.0-1.dsc", "Source: hello\nVersion: 1.0-1\n");
+  fs::create_directories(dir / "rejected");
+  write_file(dir / "rejected" / "hello_1.0-1.dsc", "Source: hello\nVersion: 1.0-1\n");
+
+  // The quarantine directory created by apply_fixes() must not be rescanned.
+  auto art = rpp::scan_dir(dir, 3);
+  CHECK(art.dscs.size() == 1);
+  CHECK(art.dscs.front().path.parent_path() == dir);
+
+  // A directory that merely happens to be called rejected deeper down is a
+  // normal package directory and must still be scanned.
+  fs::create_directories(dir / "nested" / "rejected");
+  write_file(dir / "nested" / "rejected" / "hello_2.0-1.dsc", "Source: hello\nVersion: 2.0-1\n");
+  art = rpp::scan_dir(dir, 3);
+  CHECK(art.dscs.size() == 2);
+
+  fs::remove_all(dir);
+}
+
 static void test_stage_snapshot() {
   fs::path dir = make_tmp();
   write_file(dir / "foo_1.0-1.dsc", "Source: foo\nVersion: 1.0-1\n");
@@ -748,6 +770,59 @@ static void test_stage_snapshot() {
 
   rpp::cleanup_stage(st.dir);
   CHECK(!fs::exists(st.dir));
+  fs::remove_all(dir);
+}
+
+static void test_stage_changes_ignores_unrelated_names() {
+  fs::path dir = make_tmp();
+  fs::create_directories(dir / "archive-1" / "sq_1.5.1-1_amd64");
+  fs::create_directories(dir / "archive-2" / "sq_1.5.1-1_arm64");
+  // Release bundles may carry one helper file per package directory.  These
+  // are not referenced by the .changes and must not be flattened into the
+  // staging directory (they used to trigger a bogus name conflict).
+  write_file(dir / "archive-1" / "sq_1.5.1-1_amd64" / "changelog", "log\n");
+  write_file(dir / "archive-2" / "sq_1.5.1-1_arm64" / "changelog", "log\n");
+  auto deb1 = dir / "archive-1" / "sq_1.5.1-1_amd64" / "sq_1.5.1-1_amd64.deb";
+  auto deb2 = dir / "archive-2" / "sq_1.5.1-1_arm64" / "sq_1.5.1-1_arm64.deb";
+  write_file(deb1, "deb1");
+  write_file(deb2, "deb2");
+  auto changes = dir / "sq_1.5.1-1_multi.changes";
+  write_file(changes,
+             "Format: 1.8\n"
+             "Source: sq\n"
+             "Version: 1.5.1-1\n"
+             "Distribution: unstable\n"
+             "Files:\n"
+             " 0123456789abcdef 4 misc optional sq_1.5.1-1_amd64.deb\n"
+             " 0123456789abcdef 4 misc optional sq_1.5.1-1_arm64.deb\n");
+
+  rpp::Artifacts a;
+  a.dir = dir;
+  a.changes = {changes};
+  // .changes Files lines carry section/priority before the filename; both
+  // formats must resolve to the real basename.
+  auto parsed = rpp::parse_dsc(changes);
+  CHECK(parsed.files.size() == 2);
+  CHECK(parsed.files[0].name == "sq_1.5.1-1_amd64.deb");
+  CHECK(parsed.files[1].name == "sq_1.5.1-1_arm64.deb");
+  rpp::DebInfo one;
+  one.path = deb1;
+  one.package = "sq";
+  one.version = "1.5.1-1";
+  one.arch = "amd64";
+  rpp::DebInfo two = one;
+  two.path = deb2;
+  two.arch = "arm64";
+  a.debs = {one, two};
+
+  auto st = rpp::stage_artifacts(a, dir / "stage");
+  CHECK(st.ok);
+  CHECK(fs::exists(st.dir / "sq_1.5.1-1_multi.changes"));
+  CHECK(fs::exists(st.dir / "sq_1.5.1-1_amd64.deb"));
+  CHECK(fs::exists(st.dir / "sq_1.5.1-1_arm64.deb"));
+  CHECK(!fs::exists(st.dir / "changelog"));
+
+  rpp::cleanup_stage(st.dir);
   fs::remove_all(dir);
 }
 
@@ -876,6 +951,42 @@ static void test_target_inference() {
   fs::remove_all(dir);
 }
 
+static void test_default_set_selection() {
+  auto set = [](const std::string& src, const std::string& ver) {
+    rpp::PackageSet s;
+    s.source = src;
+    s.version = ver;
+    return s;
+  };
+  std::vector<rpp::PackageSet> sets = {
+      set("alpha", "1.0-1"),
+      set("alpha", "2.0-1"),
+      set("beta", "1.0-1"),
+      set("alpha", "1:0.9-1"),
+  };
+  std::vector<rpp::SetStatus> status = {
+      rpp::SetStatus::New, rpp::SetStatus::New, rpp::SetStatus::Upgrade, rpp::SetStatus::New};
+  auto sel = rpp::default_set_selection(sets, status);
+  CHECK(sel.size() == 4);
+  CHECK(!sel[0]);  // superseded by alpha 1:0.9-1 (epoch wins)
+  CHECK(!sel[1]);  // superseded by alpha 1:0.9-1
+  CHECK(sel[2]);
+  CHECK(sel[3]);  // epoch 1: sorts after 2.0-1
+
+  // Existing/downgrade sets are never selected by default.
+  status = {rpp::SetStatus::Same, rpp::SetStatus::Downgrade, rpp::SetStatus::Downgrade,
+            rpp::SetStatus::Same};
+  sel = rpp::default_set_selection(sets, status);
+  for (bool s : sel) CHECK(!s);
+
+  // A single new version is selected without touching unrelated sources.
+  sets = {set("alpha", "1.0-1"), set("beta", "1.0-1")};
+  status = {rpp::SetStatus::New, rpp::SetStatus::Same};
+  sel = rpp::default_set_selection(sets, status);
+  CHECK(sel[0]);
+  CHECK(!sel[1]);
+}
+
 static void test_smart_fixes() {
   fs::path dir = make_tmp();
   fs::create_directories(dir / "a");
@@ -914,7 +1025,88 @@ static void test_smart_fixes() {
   CHECK(fs::exists(outside));
   fs::remove(outside);
 
+  // Duplicate binaries are only offered when no .changes drives the upload.
+  fs::create_directories(dir / "x");
+  fs::create_directories(dir / "y");
+  auto deb1 = dir / "x" / "hello_1.0-1_amd64.deb";
+  auto deb2 = dir / "y" / "hello_1.0-1_amd64.deb";
+  write_file(deb1, "different build");
+  write_file(deb2, "another build");
+  rpp::DebInfo i1;
+  i1.path = deb1;
+  i1.package = "hello";
+  i1.version = "1.0-1";
+  i1.arch = "amd64";
+  rpp::DebInfo i2 = i1;
+  i2.path = deb2;
+  art = rpp::Artifacts{};
+  art.debs = {i1, i2};
+  art.dir = dir;
+  fixes = rpp::suggest_fixes(art, overrides, dir);
+  std::size_t dedup_bin = 0;
+  for (const auto& f : fixes) {
+    if (f.kind != "dedup_deb") continue;
+    ++dedup_bin;
+    // Different contents: the operator must choose, so leave it unchecked.
+    CHECK(!f.selected);
+  }
+  CHECK(dedup_bin == 1);
+
+  // Identical copies are unambiguously safe and pre-checked.
+  write_file(deb2, "different build");
+  fixes = rpp::suggest_fixes(art, overrides, dir);
+  dedup_bin = 0;
+  for (const auto& f : fixes) {
+    if (f.kind != "dedup_deb") continue;
+    ++dedup_bin;
+    CHECK(f.selected);
+  }
+  CHECK(dedup_bin == 1);
+  log = rpp::apply_fixes(fixes, dir);
+  CHECK(log.find("moved") != std::string::npos);
+
+  // A .changes upload must never be split by binary de-duplication.
+  write_file(dir / "hello_1.0-1_amd64.changes", "Format: 1.8\n");
+  art.changes.push_back(dir / "hello_1.0-1_amd64.changes");
+  fixes = rpp::suggest_fixes(art, overrides, dir);
+  for (const auto& f : fixes) CHECK(f.kind != "dedup_deb");
+
   fs::remove_all(dir);
+}
+
+static void test_sync_source_lines() {
+  rpp::SyncJob job;
+  job.uri = "http://mirror.example/debian/";
+  job.suite = "sid";
+  job.components = {"main", "contrib"};
+
+  auto lines = rpp::sync_source_lines(job, false);
+  CHECK(lines.size() == 1);
+  CHECK(lines[0] == "deb http://mirror.example/debian sid main contrib");
+
+  lines = rpp::sync_source_lines(job, true);
+  CHECK(lines.size() == 2);
+  CHECK(lines[1] == "deb-src http://mirror.example/debian sid main contrib");
+
+  // A keyring restricts the source to that key.
+  job.keyring = "/etc/apt/keyrings/extra.gpg";
+  lines = rpp::sync_source_lines(job, false);
+  CHECK(lines.size() == 1);
+  CHECK(lines[0] ==
+        "deb [signed-by=/etc/apt/keyrings/extra.gpg] http://mirror.example/debian sid main contrib");
+
+  // trusted = true opts out of signature checking by explicit request.
+  job.keyring.clear();
+  job.trusted = true;
+  lines = rpp::sync_source_lines(job, false);
+  CHECK(lines.size() == 1);
+  CHECK(lines[0] == "deb [trusted=yes] http://mirror.example/debian sid main contrib");
+
+  // No trust attribute at all leaves apt's normal signature rules in place.
+  job.trusted = false;
+  lines = rpp::sync_source_lines(job, false);
+  CHECK(lines.size() == 1);
+  CHECK(lines[0].find('[') == std::string::npos);
 }
 
 #if RPP_HAS_WEB
@@ -1045,11 +1237,15 @@ int main() {
   test_state_roundtrip();
   test_package_sets();
   test_nested_scan();
+  test_scan_skips_rejected();
   test_stage_snapshot();
+  test_stage_changes_ignores_unrelated_names();
   test_version_compare();
   test_i18n();
   test_smart_status();
   test_target_inference();
+  test_default_set_selection();
+  test_sync_source_lines();
   test_smart_fixes();
 #if RPP_HAS_WEB
   test_archive_extract();

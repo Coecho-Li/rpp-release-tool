@@ -42,6 +42,7 @@
 #include "scan.hpp"
 #include "smart.hpp"
 #include "stage.hpp"
+#include "sync.hpp"
 #include "web/pages.hpp"
 #include "web/uploads.hpp"
 #include "web/util.hpp"
@@ -367,15 +368,52 @@ web::UploadView build_upload_view(Server& s, const web::UploadMeta& meta) {
     v.targets.push_back(std::move(o));
   }
 
+  // A selective sync pins the destination explicitly: its .dsc/.changes still
+  // carry the upstream suite, which must not override the local target.
+  int best = inf.best;
+  if (!meta.target.empty()) {
+    int found = -1;
+    for (std::size_t i = 0; i < v.targets.size(); ++i) {
+      const auto& o = v.targets[i];
+      if (o.repo + "|" + o.codename + "|" + o.component == meta.target) {
+        found = static_cast<int>(i);
+        break;
+      }
+    }
+    if (found < 0) {
+      Repo pr;
+      RepoConf pc;
+      const Distribution* pd = nullptr;
+      std::vector<std::string> pa;
+      std::string perr;
+      if (resolve_target(s, meta.target, &pr, &pc, &pd, &pa, &perr, s.default_lang)) {
+        web::TargetOption o;
+        o.repo = pr.name;
+        o.codename = pr.codename;
+        o.component = pr.component;
+        o.archs = pa;
+        o.score = v.targets.empty() ? 1000 : v.targets.front().score + 1;
+        v.targets.insert(v.targets.begin(), std::move(o));
+        found = 0;
+      }
+    }
+    if (found >= 0) {
+      best = found;
+      v.ambiguous = false;
+      v.infer_ok = true;
+    }
+  }
+  v.best = best;
+
   std::vector<PackageSet> sets = group_artifacts(art);
   Repo repo;
   RepoConf conf;
   const Distribution* dist = nullptr;
   std::vector<std::string> archs;
   RepoState st;
-  if (inf.best >= 0) {
-    const auto& best = inf.candidates[static_cast<std::size_t>(inf.best)];
-    std::string target = best.repo + "|" + best.codename + "|" + best.component;
+  if (best >= 0 && best < static_cast<int>(v.targets.size())) {
+    const auto& b = v.targets[static_cast<std::size_t>(best)];
+    std::string target = b.repo + "|" + b.codename + "|" + b.component;
     std::string err;
     if (resolve_target(s, target, &repo, &conf, &dist, &archs, &err, s.default_lang)) {
       st = load_repo_state(effective_base(repo, conf), repo.codename, repo.component, archs);
@@ -401,6 +439,23 @@ web::UploadView build_upload_view(Server& s, const web::UploadMeta& meta) {
     row.status = classify_set(st, art, sets[i], archs, &repo_ver);
     row.repo_version = repo_ver;
     v.sets.push_back(std::move(row));
+  }
+  std::vector<SetStatus> statuses;
+  statuses.reserve(v.sets.size());
+  for (const auto& row : v.sets) statuses.push_back(row.status);
+  std::vector<bool> selected = default_set_selection(sets, statuses);
+  for (std::size_t i = 0; i < v.sets.size(); ++i) {
+    v.sets[i].selected = selected[i];
+    if (selected[i]) continue;
+    if (v.sets[i].status != SetStatus::Upgrade && v.sets[i].status != SetStatus::New) continue;
+    // Newer version of the same source is in the default selection: show the
+    // old set as superseded instead of silently hiding it.
+    for (std::size_t j = 0; j < v.sets.size(); ++j) {
+      if (selected[j] && v.sets[j].source == v.sets[i].source) {
+        v.sets[i].superseded = true;
+        break;
+      }
+    }
   }
   return v;
 }
@@ -543,6 +598,9 @@ Resp handle_get(Server& s, Req& req, Lang lang, MHD_Connection* c) {
   }
   if (url == "/uploads") {
     return make_html(MHD_HTTP_OK, web::render_uploads(lang, upload_rows(s), s.csrf, flash(req)));
+  }
+  if (url == "/sync") {
+    return make_html(MHD_HTTP_OK, web::render_sync(lang, s.cfg, s.csrf, flash(req)));
   }
 
   if (url == "/repo/browse") {
@@ -826,6 +884,129 @@ Resp handle_upload(Server& s, Req& req, Lang lang) {
   return redirect(loc);
 }
 
+std::vector<std::string> split_form_list(const std::string& raw) {
+  std::vector<std::string> out;
+  std::istringstream is(raw);
+  std::string w;
+  while (is >> w) out.push_back(w);
+  return out;
+}
+
+// Save an edited package list back to config.toml.  The source itself stays
+// under version control/config management: the browser only touches the list
+// of packages a configured job should fetch.
+Resp handle_sync_save(Server& s, Req& req, Lang lang) {
+  std::string name = req.form.count("job") ? req.form["job"] : "";
+  SyncJob* job = find_sync(s.cfg, name);
+  if (!job) return error_page(lang, MHD_HTTP_NOT_FOUND, "404", tr_lang("web.sync.no_job", lang));
+  auto packages = split_form_list(req.form.count("packages") ? req.form["packages"] : "");
+  if (packages.empty())
+    return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.sync.empty_packages", lang));
+  job->packages = packages;
+  std::string err;
+  if (!save_config(s.cfg, s.cfg_path, &err))
+    return error_page(lang, MHD_HTTP_INTERNAL_SERVER_ERROR, "500",
+                      tr_lang("web.sync.save_failed", lang) + ": " + err);
+  return redirect("/sync?msg=" + url_encode(tr_lang("web.sync.saved", lang)));
+}
+
+Resp handle_sync_run(Server& s, Req& req, Lang lang) {
+  std::string name = req.form.count("job") ? req.form["job"] : "";
+  const SyncJob* found = find_sync(s.cfg, name);
+  if (!found) return error_page(lang, MHD_HTTP_NOT_FOUND, "404", tr_lang("web.sync.no_job", lang));
+  if (!has_command("apt-get"))
+    return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.sync.no_apt", lang));
+  if (found->packages.empty())
+    return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.sync.empty_packages", lang));
+
+  SyncJob job = *found;
+  SyncPlan plan = sync_plan(s.cfg, job);
+
+  std::string err;
+  std::string id = web::make_upload_dir(s.cfg.web, &err);
+  if (id.empty()) return error_page(lang, MHD_HTTP_INTERNAL_SERVER_ERROR, "500", err);
+  fs::path root = web::upload_root(s.cfg.web);
+  fs::path dir = root / id;
+
+  web::UploadMeta meta;
+  meta.id = id;
+  meta.root = root;
+  meta.created = std::time(nullptr);
+  meta.status = "syncing";
+  meta.sync = job.name;
+  if (!job.target_repo.empty()) {
+    // Fill the codename/component defaults from reprepro's config so the
+    // upload view can pin the exact target instead of trusting the upstream
+    // suite recorded in the downloaded control files.
+    std::string target_codename = job.target_codename;
+    std::string target_component = job.target_component;
+    if (const Repo* tr = find_repo(s.cfg, job.target_repo)) {
+      RepoConf tc = parse_repo_conf(repo_conf_path(*tr));
+      const Distribution* td = nullptr;
+      if (!target_codename.empty()) {
+        td = find_dist(tc, target_codename);
+      } else if (!tc.distributions.empty()) {
+        td = &tc.distributions.front();
+      }
+      if (td) {
+        if (target_codename.empty()) target_codename = td->codename;
+        if (target_component.empty())
+          target_component = td->components.empty() ? "main" : td->components.front();
+      }
+    }
+    if (!target_codename.empty())
+      meta.target = job.target_repo + "|" + target_codename + "|" + target_component;
+  }
+  if (!web::write_meta(meta)) {
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    return error_page(lang, MHD_HTTP_INTERNAL_SERVER_ERROR, "500", "cannot write meta.toml");
+  }
+
+  auto srv = s.shared_from_this();
+  std::string job_id = s.jobs.start("sync", [srv, meta, job, plan, lang](web::Job& j) mutable {
+    j.set_result_url("/uploads/" + meta.id);
+    j.set_progress(5);
+    j.append_log(trf_lang("web.sync.started", lang, job.name) + "\n");
+    SyncRequest sr;
+    sr.job = job;
+    sr.plan = plan;
+    sr.dest = meta.content_dir();
+    SyncResult r = sync_packages(sr, [&](std::string_view text) {
+      j.append_log(text);
+    });
+
+    web::UploadMeta m = web::read_meta(web::upload_root(srv->cfg.web) / meta.id);
+    if (m.id.empty()) return;
+    std::error_code ec;
+    m.files = 0;
+    m.bytes = 0;
+    m.archives.clear();
+    for (auto& e : fs::directory_iterator(m.content_dir(),
+                                          fs::directory_options::skip_permission_denied, ec)) {
+      if (!e.is_regular_file(ec)) continue;
+      ++m.files;
+      std::error_code se;
+      auto sz = e.file_size(se);
+      if (!se) m.bytes += sz;
+      m.archives.push_back({e.path().filename().string(), se ? 0 : sz});
+    }
+    if (r.ok) {
+      m.status = "ready";
+      m.error.clear();
+      web::write_meta(m);
+      j.append_log("\n" + trf_lang("web.sync.done", lang, m.files) + "\n");
+      j.finish("/uploads/" + m.id);
+    } else {
+      m.status = "failed";
+      m.error = r.error.empty() ? "sync failed" : r.error;
+      web::write_meta(m);
+      j.finish({}, m.error);
+    }
+  });
+  return redirect("/jobs/" + job_id + "?next=" + url_encode("/uploads/" + id));
+}
+
 Resp handle_fix(Server& s, Req& req, Lang lang, const std::string& id) {
   fs::path dir = upload_dir_for(s, id);
   if (dir.empty()) return error_page(lang, MHD_HTTP_NOT_FOUND, "404", tr_lang("web.not_found", lang));
@@ -900,13 +1081,15 @@ Resp handle_preview(Server& s, Req& req, Lang lang, const std::string& id) {
   const bool quick = !req.form.count("action") || req.form["action"] == "quick";
   RepoState st = load_repo_state(effective_base(repo, conf), repo.codename, repo.component, archs);
   if (quick || !any_selected) {
-    any_selected = false;
-    for (std::size_t i = 0; i < sets.size(); ++i) {
+    std::vector<SetStatus> statuses;
+    statuses.reserve(sets.size());
+    for (const auto& set : sets) {
       std::string rv;
-      SetStatus status = classify_set(st, art, sets[i], archs, &rv);
-      selected[i] = status == SetStatus::Upgrade || status == SetStatus::New;
-      any_selected = any_selected || selected[i];
+      statuses.push_back(classify_set(st, art, set, archs, &rv));
     }
+    selected = default_set_selection(sets, statuses);
+    any_selected = false;
+    for (bool s : selected) any_selected = any_selected || s;
   }
   if (!any_selected) {
     return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.no_sets_selected", lang));
@@ -1186,6 +1369,8 @@ Resp handle_post(Server& s, Req& req, Lang lang) {
   }
   const std::string& url = req.url;
   if (url == "/upload") return handle_upload(s, req, lang);
+  if (url == "/sync/run") return handle_sync_run(s, req, lang);
+  if (url == "/sync/save") return handle_sync_save(s, req, lang);
 
   static const std::string kUploads = "/uploads/";
   if (web::starts_with(url, kUploads)) {

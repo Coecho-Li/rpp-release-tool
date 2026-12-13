@@ -250,8 +250,16 @@ DscInfo parse_dsc(const fs::path& path) {
     std::getline(is, line);  // first line is inline after the colon (usually empty)
     while (std::getline(is, line)) {
       std::istringstream ls(line);
-      std::string a, sz, name;
-      if (!(ls >> a >> sz >> name)) continue;
+      std::string a, sz;
+      if (!(ls >> a >> sz)) continue;
+      // .dsc lines are "md5 size filename"; .changes lines add section and
+      // priority: "md5 size section priority filename".  The filename is
+      // always the last token, so this works for both control files.
+      std::vector<std::string> rest;
+      std::string tok;
+      while (ls >> tok) rest.push_back(tok);
+      if (rest.empty()) continue;
+      const std::string& name = rest.back();
       FileEntry* e = nullptr;
       for (auto& f : d.files) {
         if (f.name == name) e = &f;
@@ -329,6 +337,13 @@ Artifacts scan_dir(const fs::path& dir, int max_depth, bool use_cache) {
       }
       std::error_code de;
       if (it->is_directory(de)) {
+        // apply_fixes() quarantines duplicate/unsafe files in <root>/rejected/.
+        // Never scan that directory again, otherwise a fix would immediately be
+        // re-detected as a new duplicate.
+        if (it.depth() == 0 && it->path().filename() == "rejected") {
+          it.disable_recursion_pending();
+          continue;
+        }
         if (max_depth > 0 && it.depth() + 1 >= max_depth) it.disable_recursion_pending();
         continue;
       }

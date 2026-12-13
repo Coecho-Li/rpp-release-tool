@@ -27,6 +27,7 @@
 #include "reprepro_conf.hpp"
 #include "scan.hpp"
 #include "stage.hpp"
+#include "sync.hpp"
 #include "version.hpp"
 
 namespace rpp {
@@ -34,7 +35,7 @@ namespace {
 
 using namespace ftxui;
 
-enum class Screen { Home, Config, Repos, Sources, Browse, Maint, Report, Verify, Settings };
+enum class Screen { Home, Config, Repos, Sources, Browse, Maint, Report, Verify, Settings, Sync };
 enum class ReposPurpose { Upload, Maintain };
 
 struct Field {
@@ -87,6 +88,8 @@ struct App {
   Screen return_screen = Screen::Report;
   int home_sel = 0;
   ReposPurpose repos_purpose = ReposPurpose::Upload;
+  int sync_sel = 0;
+  std::string sync_note;
 
   int repo_idx = 0;
   std::string codename;
@@ -538,9 +541,9 @@ int current_set(App& a) {
   return r.type == SrcRow::Type::Set ? r.set : -1;
 }
 
-void reload_sources(App& a) {
+void reload_sources(App& a, const fs::path& dir = {}) {
   a.source_note.clear();
-  a.source_dir = a.cfg.artifacts;
+  a.source_dir = dir.empty() ? a.cfg.artifacts : dir;
   a.package_sets.clear();
   a.set_selected.clear();
   a.set_status.clear();
@@ -613,6 +616,48 @@ void open_sources(App& a) {
   reload_sources(a);
   a.screen = Screen::Sources;
   a.toast.clear();
+}
+
+void open_sync(App& a) {
+  a.screen = Screen::Sync;
+  a.sync_sel = 0;
+  a.sync_note.clear();
+  a.toast.clear();
+}
+
+void run_sync(App& a, ScreenInteractive& scr) {
+  if (a.sync_sel < 0 || a.sync_sel >= static_cast<int>(a.cfg.syncs.size())) return;
+  const SyncJob job = a.cfg.syncs[static_cast<std::size_t>(a.sync_sel)];
+  fs::path out = a.cfg.artifacts / ("sync-" + job.name);
+  std::error_code ec;
+  fs::create_directories(out, ec);
+
+  SyncRequest req;
+  req.job = job;
+  req.plan = sync_plan(a.cfg, job);
+  req.dest = out;
+  a.sync_note = trf("sync.running", job.uri);
+
+  SyncResult res;
+  scr.WithRestoredIO([&] {
+    std::cout << "\n";
+    res = sync_packages(req, [](std::string_view s) {
+      std::cout.write(s.data(), static_cast<std::streamsize>(s.size()));
+      std::cout.flush();
+    });
+    std::cout.flush();
+  })();
+
+  if (!res.ok) {
+    a.sync_note = trf("sync.failed", res.error.empty() ? tr("sync.download_failed") : res.error);
+    return;
+  }
+  a.sync_note.clear();
+  reload_sources(a, out);
+  a.sources_return = Screen::Sync;
+  a.screen = Screen::Sources;
+  a.toast = trf("sync.ok", static_cast<int>(res.files.size()));
+  scr.PostEvent(Event::Custom);
 }
 
 void load_browse(App& a) {
@@ -1228,6 +1273,9 @@ std::string footer_hint(App& a) {
     case Screen::Repos:
       parts = {tr("hint.enter_select"), tr("hint.details"), tr("hint.esc"), tr("hint.help")};
       break;
+    case Screen::Sync:
+      parts = {tr("hint.move"), tr("hint.enter_open"), tr("hint.esc"), tr("hint.help")};
+      break;
     case Screen::Sources:
       parts = {tr("hint.esc"), tr("hint.help")};
       break;
@@ -1384,10 +1432,11 @@ Element render_home(App& a) {
   if (a.cfg.repos.empty()) notes.push_back(text(tr("home.no_config")) | color(Color::Yellow));
 
   Elements lines;
-  std::string titles[3] = {tr("home.upload"), tr("home.manage"), tr("home.settings")};
-  std::string descs[3] = {tr("home.upload.desc"), tr("home.manage.desc"),
-                          tr("home.settings.desc")};
-  for (int i = 0; i < 3; ++i) {
+  std::string titles[4] = {tr("home.upload"), tr("home.manage"), tr("home.sync"),
+                           tr("home.settings")};
+  std::string descs[4] = {tr("home.upload.desc"), tr("home.manage.desc"),
+                          tr("home.sync.desc"), tr("home.settings.desc")};
+  for (int i = 0; i < 4; ++i) {
     Element title = text("  " + titles[i] + "  ");
     if (i == a.home_sel) title |= inverted;
     if (i == a.home_sel) title |= bold;
@@ -1398,6 +1447,59 @@ Element render_home(App& a) {
   if (!a.toast.empty()) status.push_back(text(a.toast) | color(Color::Yellow));
   return frame(a, header(a), std::move(notes), std::move(lines),
                std::move(status));
+}
+
+std::string sync_target_label(const SyncJob& job) {
+  std::string target = job.target_repo;
+  if (!job.target_codename.empty()) target += " / " + job.target_codename;
+  if (!job.target_component.empty()) target += " / " + job.target_component;
+  return target;
+}
+
+Element render_sync_screen(App& a) {
+  Elements notes;
+  notes.push_back(text(tr("sync.title")) | bold | color(Color::Cyan));
+  notes.push_back(text(tr("sync.hint")) | dim);
+
+  Elements lines;
+  if (a.cfg.syncs.empty()) {
+    lines.push_back(text(tr("sync.empty")) | color(Color::Yellow));
+  } else {
+    int total = static_cast<int>(a.cfg.syncs.size());
+    int start = std::max(0, a.sync_sel - kListWindow + 3);
+    start = std::min(start, std::max(0, total - kListWindow));
+    for (int i = start; i < total && i < start + kListWindow; ++i) {
+      const SyncJob& job = a.cfg.syncs[static_cast<std::size_t>(i)];
+      Element title = text("  " + job.name + "  ") | bold;
+      if (i == a.sync_sel) title |= inverted;
+      lines.push_back(hbox({text(i == a.sync_sel ? "▸" : " "), title}));
+
+      std::string comps;
+      for (const auto& c : job.components) {
+        if (!comps.empty()) comps += " ";
+        comps += c;
+      }
+      if (comps.empty()) comps = "main";
+      lines.push_back(text("    " + job.uri + " " + job.suite + " " + comps) | dim);
+
+      std::string archs;
+      for (const auto& ar : job.architectures) {
+        if (!archs.empty()) archs += " ";
+        archs += ar;
+      }
+      std::string target = sync_target_label(job);
+      std::string meta = trf("sync.count", static_cast<int>(job.packages.size())) + " · " +
+                         tr("sync.archs") + ": " +
+                         (archs.empty() ? tr("common.auto") : archs) + " · " +
+                         tr("sync.target") + ": " + (target.empty() ? tr("common.auto") : target);
+      lines.push_back(text("    " + meta) | dim);
+    }
+  }
+
+  Elements status;
+  if (!a.sync_note.empty()) status.push_back(text(a.sync_note) | color(Color::Yellow));
+  if (!a.toast.empty()) status.push_back(text(a.toast) | color(Color::Yellow));
+  return frame(a, header(a), std::move(notes), std::move(lines), std::move(status));
 }
 
 Element render_repos(App& a) {
@@ -1905,6 +2007,11 @@ std::pair<std::vector<HelpItem>, std::vector<HelpItem>> help_items(App& a) {
               {"r", tr("help.rescan")},
               {"esc", tr("help.home")}};
       break;
+    case Screen::Sync:
+      page = {{"↑/↓", tr("help.move")},
+              {"enter", tr("help.run")},
+              {"esc", tr("help.home")}};
+      break;
     case Screen::Maint:
       page = {{"↑/↓", tr("help.move")},
               {"- / +", tr("help.mark")},
@@ -2026,6 +2133,8 @@ Element render_screen(App& a) {
       return render_form(a);
     case Screen::Repos:
       return render_repos(a);
+    case Screen::Sync:
+      return render_sync_screen(a);
     case Screen::Sources:
       return render_sources(a);
     case Screen::Browse:
@@ -2503,17 +2612,17 @@ bool handle_event(App& a, const Event& e, ScreenInteractive& scr) {
     case Screen::Home: {
       if (e == Event::ArrowUp || e == Event::ArrowDown) {
         int dir = e == Event::ArrowUp ? -1 : 1;
-        a.home_sel = (a.home_sel + dir + 3) % 3;
+        a.home_sel = (a.home_sel + dir + 4) % 4;
         return true;
       }
       if (e == Event::Character('1') || e == Event::Character('2') ||
-          e == Event::Character('3')) {
+          e == Event::Character('3') || e == Event::Character('4')) {
         a.home_sel = e.character()[0] - '1';
         // fall through to open below
       }
       if (e == Event::Return ||
           (e.is_character() && e.character().size() == 1 &&
-           e.character()[0] >= '1' && e.character()[0] <= '3')) {
+           e.character()[0] >= '1' && e.character()[0] <= '4')) {
         switch (a.home_sel) {
           case 0:
             open_upload(a);
@@ -2524,6 +2633,9 @@ bool handle_event(App& a, const Event& e, ScreenInteractive& scr) {
             rebuild_repo_rows(a);
             break;
           case 2:
+            open_sync(a);
+            break;
+          case 3:
             a.return_screen = Screen::Home;
             a.screen = Screen::Settings;
             a.tab = 0;
@@ -2531,6 +2643,25 @@ bool handle_event(App& a, const Event& e, ScreenInteractive& scr) {
             build_fields(a);
             break;
         }
+        return true;
+      }
+      return false;
+    }
+    case Screen::Sync: {
+      int n = static_cast<int>(a.cfg.syncs.size());
+      if (e == Event::ArrowUp || e == Event::ArrowDown) {
+        if (n > 0) {
+          int dir = e == Event::ArrowUp ? -1 : 1;
+          a.sync_sel = (a.sync_sel + dir + n) % n;
+        }
+        return true;
+      }
+      if (e == Event::Return) {
+        if (n > 0) run_sync(a, scr);
+        return true;
+      }
+      if (e == Event::Escape) {
+        a.screen = Screen::Home;
         return true;
       }
       return false;

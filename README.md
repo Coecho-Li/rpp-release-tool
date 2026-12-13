@@ -1,6 +1,6 @@
 # rpp-release-tool
 
-版本：**0.3.0**
+版本：**0.4.0**
 
 reprepro 的**发布前置闸门**：扫描产物目录（默认向下 3 级，可识别按扩展名分目录的发布包；扫描结果按 `Source`/`Version` 自动归类成多个包） → 校验 `.deb` / `.dsc` → 预检目标仓库 → 预览变更树 → 确认 → 真正执行 reprepro → 发布后核对。
 
@@ -72,12 +72,12 @@ bash scripts/make-repo-tar.sh build-out dist
 
 输出：
 
-- `rpp-release-tool_0.3.0_<arch>.deb`：安装到 `/usr/bin/rpp-release-tool`，文档在 `/usr/share/doc/rpp-release-tool/`。
-- `rpp-release-tool-0.3.0-linux-<arch>`：原始二进制（dh_strip 已 strip）。
-- `rpp-release-tool_0.3.0_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
-- `rpp-release-tool-0.3.0-repo.tar`：**不压缩**，包含：
+- `rpp-release-tool_0.4.0_<arch>.deb`：安装到 `/usr/bin/rpp-release-tool`，文档在 `/usr/share/doc/rpp-release-tool/`。
+- `rpp-release-tool-0.4.0-linux-<arch>`：原始二进制（dh_strip 已 strip）。
+- `rpp-release-tool_0.4.0_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
+- `rpp-release-tool-0.4.0-repo.tar`：**不压缩**，包含：
   - 全部架构的 `.deb`
-  - `rpp-release-tool_0.3.0.dsc` + 源码 `rpp-release-tool_0.3.0.tar.xz`
+  - `rpp-release-tool_0.4.0.dsc` + 源码 `rpp-release-tool_0.4.0.tar.xz`
   - 每个架构的 `.buildinfo`
   
   解包后直接指向该目录，本工具会看到完整源码 + 两个二进制 + buildinfo，不再有 “only .deb / missing .buildinfo” 警告。
@@ -90,7 +90,7 @@ CI（`.github/workflows/ci.yml`）用 matrix 在 Debian trixie 里构建两种�
 | amd64 | `linux/amd64` |
 | arm64 | `linux/arm64`（QEMU） |
 
-每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.3.0-repo.tar`、`rpp-release-tool_0.3.0_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：两个 `.deb`、两个原始二进制、repo tar、all tar、校验和文件。
+每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.4.0-repo.tar`、`rpp-release-tool_0.4.0_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：两个 `.deb`、两个原始二进制、repo tar、all tar、校验和文件。
 
 ---
 
@@ -141,6 +141,33 @@ base = "/srv/reprepro"
 # architectures = ["amd64", "arm64", "source"]         # 默认读该 Codename 的 Architectures
 # incoming      = "/srv/reprepro/incoming"
 ```
+
+### 从外部源只同步指定包（可选）
+
+有时只需从 Debian/Ubuntu 等外部源取回少数几个包，而不是镜像整个归档。配置一个或多个 `[[sync]]` 任务即可，Web 界面和 TUI 都会列出它们：
+
+```toml
+[[sync]]
+name        = "sid-extra"                          # 任务名，Web/TUI 用它标识任务
+uri         = "http://mirrors6.tuna.tsinghua.edu.cn/debian"
+suite       = "sid"
+components  = ["main"]                             # 默认 main
+architectures = ["amd64", "arm64"]                 # 省略时读目标仓库的 Architectures
+packages    = ["hello", "newpkg=1.2-3"]            # 每项一个包；可用 name=version 固定版本
+include_source = true                              # 同时取回源码包（默认 true）
+# keyring   = "/etc/apt/keyrings/debian.gpg"        # 可选：signed-by
+# trusted   = false                                # true 时显式使用 [trusted=yes]
+target_repo      = "spark"                         # 可选：固定发布目标
+target_codename  = "trixie"
+target_component = "main"
+```
+
+同步使用独立的临时 apt 配置（自己的 `sources.list`、lists 和 cache），**不会读写系统 apt 状态**，也不会同步整个源。下载只针对目标仓库接受的二进制架构，以及 `include_source` 为真时的源码包；结果写入一个新的上传目录，随后走和手动上传完全相同的扫描、检查、预览、发布流程。
+
+- 命令行：`rpp-release-tool --sync sid-extra [--sync-dir /path/to/out]`
+- Web：导航栏「同步」→ 选择任务 → 「开始同步」；任务列表也可直接在页面里编辑。
+- TUI：主页「同步外部源」→ 选择任务 → 回车。
+- 未配置 `keyring` 且 `trusted = false` 时不加任何信任属性，仍按 apt 的正常签名规则校验；`uri`/`suite`/包名不得包含空白或前导 `-`。
 
 策略默认值偏向“只提醒，不硬拦”：
 
@@ -372,7 +399,8 @@ rpp-release-tool --print-nginx       # 打印可选的反向代理样例
 - 也可以直接上传 `.deb` / `.udeb` / `.dsc` / `.changes` / `.buildinfo`，以及 `.orig.tar.*` / `.debian.tar.*` 源码 tarball：这些文件不做解包，原样放进上传目录一起扫描（源码包可一次拖入 `.dsc` + 它的 tarball）。
 - 上传后自动解包、扫描 `.deb` / `.dsc` / `.changes`，按 `Source`/`Version` 分组，并结合 `.changes` 的 `Distribution`、目标架构和上次选择**自动推断**发布目标；多个同分候选会标为“需要确认”，不瞎猜。
 - 预览：检查项、变更树、将执行的 reprepro 命令、覆盖/警告确认；确认后发布并自动核对。
-- 智能修复：只在**上传目录内**整理（目前是重复 `.dsc` 移入 `rejected/`），逐项勾选确认；可从预览页把缺失的 `Priority` 追加进仓库的 `conf/overrides`。
+- 智能修复：只在**上传目录内**整理（重复 `.dsc`，以及没有 `.changes` 时重复的 `(package, version, arch)` `.deb`，移入 `rejected/`），逐项勾选确认；内容不同的 `.deb` 默认不勾选；可从预览页把缺失的 `Priority` 追加进仓库的 `conf/overrides`。
+- 从外部 apt 源只下载 `[[sync]]` 任务里列出的包（及其源码），结果作为普通上传进入上面的流程；页面里可编辑包列表并写回 `config.toml`。
 - 已发布包管理：浏览仓库目录、下载 pool 文件、删除包 / 重新导出索引 / `deleteunreferenced`。
 - 危险操作（覆盖同版本、删除包、`removesrc`、`deleteunreferenced`）都要求在页面里手输 codename；普通发布只需要一次确认。
 

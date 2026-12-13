@@ -24,6 +24,14 @@ SetStatus classify_set(const RepoState& st, const Artifacts& art, const PackageS
 
 std::vector<std::string> target_archs_for(const Repo& repo, const Distribution* dist);
 
+// Default checkbox state for the upload page and "smart publish".  Upgrades
+// and new packages are selected, but when one upload carries several versions
+// of the same source only the newest is checked: repositories should receive
+// the latest build, not a stale upload that happened to sit in the same
+// directory.  The older sets stay visible and can still be selected manually.
+std::vector<bool> default_set_selection(const std::vector<PackageSet>& sets,
+                                        const std::vector<SetStatus>& status);
+
 // A possible publish target.  The browser UI shows candidates when the choice
 // is genuinely ambiguous; otherwise `best` is selected automatically.
 struct TargetCandidate {

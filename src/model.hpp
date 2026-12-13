@@ -74,6 +74,26 @@ struct Repo {
   fs::path incoming;
 };
 
+// A selective sync job: fetch a handful of named packages (never the whole
+// archive) from an external apt repository into the normal upload flow.
+// `target_*` optionally pins the publish target so the downloaded .dsc files do
+// not have to use the local codename; architectures are derived from that
+// target when empty.
+struct SyncJob {
+  std::string name;
+  std::string uri;
+  std::string suite;
+  std::vector<std::string> components;
+  std::vector<std::string> architectures;
+  std::string keyring;  // signed-by=; empty + trusted => [trusted=yes]
+  bool trusted = false;
+  std::vector<std::string> packages;  // name or name=version
+  bool include_source = true;
+  std::string target_repo;
+  std::string target_codename;
+  std::string target_component;
+};
+
 struct Distribution {
   std::string codename;
   std::string suite;
@@ -118,6 +138,7 @@ struct Config {
   int version = 1;
   std::string default_repo;
   std::vector<Repo> repos;
+  std::vector<SyncJob> syncs;
   fs::path artifacts;
   // How many directory levels below `artifacts` are scanned.  0 means no
   // limit; 1 is the artifacts directory itself.

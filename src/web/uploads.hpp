@@ -25,6 +25,10 @@ struct UploadMeta {
   std::string error;
   std::uint64_t bytes = 0;
   std::size_t files = 0;
+  // Optional publish target pinned by a selective sync ("repo|codename|component")
+  // and the config job that produced the upload.
+  std::string target;
+  std::string sync;
 
   fs::path dir() const;
   fs::path content_dir() const;

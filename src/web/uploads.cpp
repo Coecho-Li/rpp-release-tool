@@ -99,6 +99,8 @@ UploadMeta read_meta(const fs::path& dir) {
     if (auto v = t["error"].value<std::string>()) m.error = *v;
     if (auto v = t["bytes"].value<int64_t>()) m.bytes = static_cast<std::uint64_t>(*v);
     if (auto v = t["files"].value<int64_t>()) m.files = static_cast<std::size_t>(*v);
+    if (auto v = t["target"].value<std::string>()) m.target = *v;
+    if (auto v = t["sync"].value<std::string>()) m.sync = *v;
     if (const toml::array* arr = t["archive"].as_array()) {
       for (auto&& node : *arr) {
         if (const toml::table* a = node.as_table()) {
@@ -131,6 +133,8 @@ bool write_meta(const UploadMeta& meta) {
   if (!meta.error.empty()) t.insert("error", meta.error);
   t.insert("bytes", static_cast<int64_t>(meta.bytes));
   t.insert("files", static_cast<int64_t>(meta.files));
+  if (!meta.target.empty()) t.insert("target", meta.target);
+  if (!meta.sync.empty()) t.insert("sync", meta.sync);
   toml::array arr;
   for (const auto& a : meta.archives) {
     toml::table at;
@@ -226,6 +230,10 @@ void cleanup_uploads(const WebConfig& web, const JobManager& jobs) {
       // instead of keeping it around forever.
       m.status = "failed";
       m.error = "extraction interrupted";
+      write_meta(m);
+    } else if (m.status == "syncing") {
+      m.status = "failed";
+      m.error = "sync interrupted";
       write_meta(m);
     }
     uploads.push_back(std::move(m));

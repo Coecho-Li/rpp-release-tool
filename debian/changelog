@@ -1,3 +1,25 @@
+rpp-release-tool (0.4.0) trixie; urgency=medium
+
+  * 新增选择性外部源同步：在 config.toml 中用 `[[sync]]` 声明外部 apt
+    源、发行版、组件、目标架构和少量包名，只下载这些包及其源码，不再
+    需要镜像整个归档。
+  * 同步使用独立的临时 sources.list、lists 与 cache，不读写系统 apt
+    状态；二进制按目标仓库接受的架构下载，源码按需使用
+    `apt-get source --download-only`。结果直接作为普通上传进入扫描、
+    检查、预览和发布流程。
+  * Web 新增「同步」页面，可查看、运行任务并把编辑后的包列表写回
+    config.toml；TUI 主页新增「同步外部源」入口；命令行新增
+    `--sync <job>`（可配合 `--sync-dir`）。
+  * 修复包含多个架构目录的上传（例如 `.changes` 旁每个架构各有一个
+    `changelog`）暂存时误报文件名冲突并返回 500 的问题：只暂存
+    `.changes`/`.dsc` 实际引用的文件。
+  * 智能选择：同一上传里有同一源码的多个版本时默认只勾选最新版本，
+    旧版本标记为“已被新版本取代”；没有 `.changes` 时对重复的
+    `(package, version, arch)` `.deb` 给出修复建议，内容不同则默认
+    不勾选。
+
+ -- Jianyin Li <jianyin@sparkorg.dpdns.org>  Sun, 13 Dec 2026 22:00:00 +0800
+
 rpp-release-tool (0.3.0) trixie; urgency=medium
 
   * 新增可选的浏览器界面 `--web`：同一个二进制，基于 libmicrohttpd 与

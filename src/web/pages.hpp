@@ -33,6 +33,8 @@ struct SetRow {
   int debs = 0;
   SetStatus status = SetStatus::Same;
   std::string repo_version;
+  bool selected = false;
+  bool superseded = false;
 };
 
 struct TargetOption {
@@ -117,6 +119,8 @@ std::string render_home(Lang lang, const Config& cfg, const std::vector<UploadRo
                         const std::string& csrf, const std::string& flash);
 std::string render_uploads(Lang lang, const std::vector<UploadRow>& uploads,
                            const std::string& csrf, const std::string& flash);
+std::string render_sync(Lang lang, const Config& cfg, const std::string& csrf,
+                        const std::string& flash);
 std::string render_upload(Lang lang, const UploadView& view, const std::string& csrf,
                           const std::string& flash);
 std::string render_preview(Lang lang, const PreviewView& view, const std::string& csrf,

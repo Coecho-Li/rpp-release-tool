@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <fstream>
+#include <set>
 #include <sstream>
 
 #include <toml++/toml.hpp>
@@ -212,6 +213,28 @@ ConfigLoad load_config(const fs::path& explicit_path) {
       }
     }
 
+    if (const toml::array* syncs = t["sync"].as_array()) {
+      for (auto&& node : *syncs) {
+        const toml::table* st = node.as_table();
+        if (!st) continue;
+        SyncJob s;
+        s.name = str(*st, "name");
+        s.uri = str(*st, "uri");
+        s.suite = str(*st, "suite");
+        s.components = str_array(st->get("components"));
+        s.architectures = str_array(st->get("architectures"));
+        s.keyring = expand_user(str(*st, "keyring"));
+        s.trusted = boolean(*st, "trusted", false);
+        s.packages = str_array(st->get("packages"));
+        s.include_source = boolean(*st, "include_source", true);
+        s.target_repo = str(*st, "target_repo");
+        s.target_codename = str(*st, "target_codename");
+        s.target_component = str(*st, "target_component");
+        if (s.name.empty()) s.name = s.suite.empty() ? s.uri : s.suite;
+        c.syncs.push_back(std::move(s));
+      }
+    }
+
     r.cfg = std::move(c);
     r.ok = true;
     return r;
@@ -262,6 +285,19 @@ bool save_config(const Config& cfg, const fs::path& path, std::string* err) {
 bool validate_config(const Config& cfg, std::vector<std::string>* errs) {
   std::vector<std::string> local;
   if (cfg.repos.empty()) local.push_back(tr("config.need_repo"));
+  std::set<std::string> sync_names;
+  for (const auto& s : cfg.syncs) {
+    if (s.name.empty()) {
+      local.push_back(trf("config.sync_need_field", tr("sync.name")));
+    } else if (!sync_names.insert(s.name).second) {
+      local.push_back(trf("config.sync_duplicate", s.name));
+    }
+    if (s.uri.empty()) local.push_back(trf("config.sync_need_field", tr("sync.uri")));
+    if (s.suite.empty()) local.push_back(trf("config.sync_need_field", tr("sync.suite")));
+    if (s.packages.empty()) local.push_back(trf("config.sync_need_packages", s.name));
+    if (!s.target_repo.empty() && !find_repo(cfg, s.target_repo))
+      local.push_back(trf("config.sync_unknown_repo", s.name, s.target_repo));
+  }
   for (const auto& r : cfg.repos) {
     if (r.base.empty()) local.push_back(trf("config.need_field", tr("field.base")));
     // name/codename/component/architectures are optional: they are derived
@@ -276,6 +312,20 @@ bool validate_config(const Config& cfg, std::vector<std::string>* errs) {
   }
   if (errs) *errs = local;
   return local.empty();
+}
+
+SyncJob* find_sync(Config& cfg, const std::string& name) {
+  for (auto& s : cfg.syncs) {
+    if (s.name == name) return &s;
+  }
+  return nullptr;
+}
+
+const SyncJob* find_sync(const Config& cfg, const std::string& name) {
+  for (const auto& s : cfg.syncs) {
+    if (s.name == name) return &s;
+  }
+  return nullptr;
 }
 
 Repo* find_repo(Config& cfg, const std::string& name) {
@@ -338,6 +388,23 @@ std::string config_to_string(const Config& cfg) {
     os << "base = " << quote(r.base.string()) << "\n";
     if (!r.conf.empty()) os << "conf = " << quote(r.conf.string()) << "\n";
     if (!r.incoming.empty()) os << "incoming = " << quote(r.incoming.string()) << "\n";
+  }
+  for (const auto& s : cfg.syncs) {
+    os << "\n[[sync]]\n";
+    os << "name = " << quote(s.name) << "\n";
+    os << "uri = " << quote(s.uri) << "\n";
+    os << "suite = " << quote(s.suite) << "\n";
+    os << "components = " << arr(s.components) << "\n";
+    os << "architectures = " << arr(s.architectures) << "\n";
+    os << "packages = " << arr(s.packages) << "\n";
+    os << "include_source = " << (s.include_source ? "true" : "false") << "\n";
+    if (!s.keyring.empty()) os << "keyring = " << quote(s.keyring) << "\n";
+    if (s.trusted) os << "trusted = true\n";
+    if (!s.target_repo.empty()) os << "target_repo = " << quote(s.target_repo) << "\n";
+    if (!s.target_codename.empty())
+      os << "target_codename = " << quote(s.target_codename) << "\n";
+    if (!s.target_component.empty())
+      os << "target_component = " << quote(s.target_component) << "\n";
   }
   return os.str();
 }

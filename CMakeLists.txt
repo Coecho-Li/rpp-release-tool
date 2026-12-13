@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(rpp-release-tool VERSION 0.3.0 LANGUAGES CXX)
+project(rpp-release-tool VERSION 0.4.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -47,6 +47,7 @@ add_library(rpp_core STATIC
   src/exec.cpp
   src/publish.cpp
   src/smart.cpp
+  src/sync.cpp
 )
 target_include_directories(rpp_core PUBLIC src)
 target_link_libraries(rpp_core PUBLIC tomlplusplus::tomlplusplus)

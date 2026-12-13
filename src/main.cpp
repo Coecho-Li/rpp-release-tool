@@ -15,6 +15,7 @@
 #include "reprepro_conf.hpp"
 #include "scan.hpp"
 #include "smart.hpp"
+#include "sync.hpp"
 #include "ui/app.hpp"
 
 #ifndef RPP_HAS_WEB
@@ -43,6 +44,8 @@ struct Cli {
   fs::path dir;
   bool no_tui = false;
   bool web = false;
+  std::string sync_job;
+  fs::path sync_dir;
   bool print_systemd = false;
   bool print_nginx = false;
   std::string listen;
@@ -74,6 +77,8 @@ Cli parse_cli(int argc, char** argv) {
     if (a == "--config") c.config = expand_user(next("--config"));
     else if (a == "--listen") c.listen = next("--listen");
     else if (a == "--web") c.web = true;
+    else if (a == "--sync") c.sync_job = next("--sync");
+    else if (a == "--sync-dir") c.sync_dir = expand_user(next("--sync-dir"));
     else if (a == "--print-systemd") c.print_systemd = true;
     else if (a == "--print-nginx") c.print_nginx = true;
     else if (a == "--repo") c.repo = next("--repo");
@@ -111,7 +116,7 @@ Cli parse_cli(int argc, char** argv) {
 
 void print_usage(std::ostream& os) {
   os << tr("cli.usage") << ": rpp-release-tool [options] [dir]\n";
-  for (int i = 1; i <= 21; ++i) os << tr("cli.help." + std::to_string(i)) << "\n";
+  for (int i = 1; i <= 22; ++i) os << tr("cli.help." + std::to_string(i)) << "\n";
 }
 
 const char* sev_mark(Severity s) {
@@ -261,6 +266,29 @@ int run_batch(const Cli& cli, const ConfigLoad& load) {
   return kExitOk;
 }
 
+int run_sync_cli(const Cli& cli, const ConfigLoad& load) {
+  const SyncJob* job = find_sync(load.cfg, cli.sync_job);
+  if (!job) {
+    std::cerr << trf("sync.no_job", cli.sync_job) << "\n";
+    return kExitConfig;
+  }
+  fs::path dest = cli.sync_dir;
+  if (dest.empty()) dest = load.cfg.artifacts / ("sync-" + job->name);
+  SyncRequest req;
+  req.job = *job;
+  req.plan = sync_plan(load.cfg, *job);
+  req.dest = dest;
+  SyncResult r = sync_packages(req, [](std::string_view s) {
+    std::cout.write(s.data(), static_cast<std::streamsize>(s.size()));
+    std::cout.flush();
+  });
+  if (!r.ok) {
+    if (!r.error.empty()) std::cerr << r.error << "\n";
+    return kExitExec;
+  }
+  return kExitOk;
+}
+
 }  // namespace
 }  // namespace rpp
 
@@ -306,6 +334,15 @@ int main(int argc, char** argv) {
     }
     std::cout << config_to_string(early.cfg);
     return kExitOk;
+  }
+  if (!cli.sync_job.empty()) {
+    if (!early.exists || !early.ok) {
+      std::cerr << (early.exists ? trf("config.conf_bad", early.error)
+                                 : trf("config.conf_missing", early.path.string()))
+                << "\n";
+      return kExitConfig;
+    }
+    return run_sync_cli(cli, early);
   }
 #if RPP_HAS_WEB
   if (cli.print_systemd) {

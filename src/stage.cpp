@@ -17,6 +17,7 @@
 
 #include "config.hpp"
 #include "i18n.hpp"
+#include "scan.hpp"
 
 namespace rpp {
 namespace {
@@ -98,11 +99,14 @@ StageResult stage_artifacts(const Artifacts& art, const fs::path& root) {
   std::vector<fs::path> files;
   std::set<std::string> seen;
 
-  // A .changes upload is all-or-nothing: stage every regular file from the
-  // directories that contain any of the upload's artifacts, since `reprepro
-  // include` resolves the listed files itself.  Recursive scans may have the
-  // .changes, .dsc and per-extension .debs in different subdirectories, so the
-  // snapshot is flattened into one directory.
+  // A .changes upload is all-or-nothing for `reprepro include`, but only the
+  // files the build record actually lists belong in the snapshot.  Copying
+  // every regular file from the artifact directories breaks release bundles
+  // that ship per-package helper files with identical names (e.g. two
+  // `changelog` files next to the amd64/arm64 .debs): flattening them would
+  // abort with a spurious name conflict.  Resolve each referenced basename
+  // against the .changes directory first, then against every scanned artifact
+  // directory, so recursive/bundled layouts keep working.
   if (!art.changes.empty()) {
     std::set<fs::path> dirs;
     for (const auto& d : art.dscs) dirs.insert(d.path.parent_path());
@@ -110,11 +114,60 @@ StageResult stage_artifacts(const Artifacts& art, const fs::path& root) {
     for (const auto& p : art.changes) dirs.insert(p.parent_path());
     for (const auto& p : art.buildinfos) dirs.insert(p.parent_path());
     for (const auto& p : art.detached_sigs) dirs.insert(p.parent_path());
+
+    std::map<std::string, std::vector<fs::path>> index;
     std::error_code ec;
     for (const auto& d : dirs) {
       for (auto& e : fs::directory_iterator(d, fs::directory_options::skip_permission_denied, ec)) {
-        if (e.is_regular_file(ec)) add_file(files, seen, e.path());
+        if (e.is_regular_file(ec)) index[e.path().filename().string()].push_back(e.path());
       }
+    }
+
+    // Returns the referenced file, an empty path on ambiguity.  A missing file
+    // falls back to `<control dir>/<name>` so the regular-file check below
+    // reports it with a path the user recognises.
+    auto resolve = [&](const fs::path& base_dir, const std::string& name) -> fs::path {
+      std::error_code le;
+      fs::path local = base_dir / name;
+      if (fs::is_regular_file(local, le)) return local;
+      auto it = index.find(name);
+      if (it == index.end() || it->second.empty()) return local;
+      if (it->second.size() == 1) return it->second.front();
+      return {};
+    };
+
+    auto add_control = [&](const fs::path& p, bool* ambiguous) {
+      add_file(files, seen, p);
+      for (const auto& f : parse_dsc(p).files) {
+        fs::path q = resolve(p.parent_path(), f.name);
+        if (q.empty()) {
+          r.error = trf("stage.duplicate", f.name, (p.parent_path() / f.name).string(),
+                        index[f.name].front().string());
+          *ambiguous = true;
+          return;
+        }
+        add_file(files, seen, q);
+      }
+    };
+
+    bool ambiguous = false;
+    for (const auto& c : art.changes) {
+      add_control(c, &ambiguous);
+      if (ambiguous) return r;
+    }
+    for (const auto& d : art.dscs) {
+      add_control(d.path, &ambiguous);
+      if (ambiguous) return r;
+    }
+    for (const auto& d : art.debs) add_file(files, seen, d.path);
+    for (const auto& p : art.buildinfos) add_file(files, seen, p);
+
+    // Detached signatures are optional; stage only those that sign a file in
+    // this snapshot so two unrelated `foo.asc` files cannot collide.
+    std::set<std::string> staged_names;
+    for (const auto& p : files) staged_names.insert(p.filename().string());
+    for (const auto& p : art.detached_sigs) {
+      if (staged_names.count(p.stem().string())) add_file(files, seen, p);
     }
   } else {
     for (const auto& d : art.dscs) {

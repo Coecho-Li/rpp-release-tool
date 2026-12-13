@@ -18,7 +18,7 @@ std::string url(const std::string& path) { return url_encode(path); }
 std::string status_class(const std::string& status) {
   if (status == "ready") return "ok";
   if (status == "failed") return "bad";
-  if (status == "extracting" || status == "uploaded") return "warn";
+  if (status == "extracting" || status == "uploaded" || status == "syncing") return "warn";
   if (status == "published") return "info";
   return "muted";
 }
@@ -59,6 +59,7 @@ std::string layout(Lang lang, const std::string& title, const std::string& nav,
   };
   navlink("home", "/", T(lang, "web.nav.home"));
   navlink("uploads", "/uploads", T(lang, "web.nav.uploads"));
+  navlink("sync", "/sync", T(lang, "web.nav.sync"));
   navlink("repos", "/#repos", T(lang, "web.nav.repos"));
   os << "</nav><div class=\"lang\"><a href=\"?lang=zh\">中文</a><a href=\"?lang=en\">EN</a></div></header>";
   if (!flash.empty()) {
@@ -172,6 +173,74 @@ std::string render_uploads(Lang lang, const std::vector<UploadRow>& uploads,
   return layout(lang, T(lang, "web.nav.uploads"), "uploads", os.str(), flash);
 }
 
+std::string render_sync(Lang lang, const Config& cfg, const std::string& csrf,
+                        const std::string& flash) {
+  std::ostringstream os;
+  os << "<section class=\"card\"><div class=\"card-head\"><div><h1>"
+     << h(T(lang, "web.sync.title")) << "</h1><p class=\"muted\">"
+     << h(T(lang, "web.sync.hint")) << "</p></div></div>";
+  if (cfg.syncs.empty()) {
+    os << "<p class=\"muted\">" << h(T(lang, "web.sync.empty")) << "</p>"
+       << "<pre class=\"log\">[[sync]]\n"
+       << "name = \"sid-extra\"\n"
+       << "uri = \"https://deb.debian.org/debian\"\n"
+       << "suite = \"sid\"\n"
+       << "components = [\"main\"]\n"
+       << "architectures = [\"amd64\", \"arm64\"]\n"
+       << "packages = [\"hello\"]\n"
+       << "target_repo = \"myrepo\"\n"
+       << "target_codename = \"sid\"\n"
+       << "target_component = \"main\"\n</pre>";
+    os << "</section>";
+    return layout(lang, T(lang, "web.sync.title"), "sync", os.str(), flash);
+  }
+  os << "</section>";
+
+  for (const auto& job : cfg.syncs) {
+    std::string comps;
+    for (const auto& c : job.components) {
+      if (!comps.empty()) comps += " ";
+      comps += c;
+    }
+    if (comps.empty()) comps = "main";
+    std::string archs;
+    for (const auto& a : job.architectures) {
+      if (!archs.empty()) archs += " ";
+      archs += a;
+    }
+    std::string target = job.target_repo;
+    if (!job.target_codename.empty()) target += " / " + job.target_codename;
+    if (!job.target_component.empty()) target += " / " + job.target_component;
+    std::string packages;
+    for (const auto& p : job.packages) {
+      if (!packages.empty()) packages += '\n';
+      packages += p;
+    }
+
+    os << "<section class=\"card\"><div class=\"card-head\"><div><h2>" << h(job.name)
+       << "</h2><p class=\"mono muted\">" << h(job.uri) << " " << h(job.suite) << " "
+       << h(comps) << (archs.empty() ? "" : "  [" + h(archs) + "]") << "</p></div>"
+       << "<form method=\"post\" action=\"/sync/run\"><input type=\"hidden\" name=\"csrf\" value=\""
+       << h(csrf) << "\"><input type=\"hidden\" name=\"job\" value=\"" << h(job.name)
+       << "\"><button class=\"button primary\" type=\"submit\">" << h(T(lang, "web.sync.run"))
+       << "</button></form></div>";
+    os << "<div class=\"stats small\"><div><b>" << job.packages.size() << "</b><span>"
+       << h(T(lang, "web.sync.packages")) << "</span></div><div><b>"
+       << (job.include_source ? h(T(lang, "web.sync.source")) : h(T(lang, "web.sync.binaries")))
+       << "</b><span>" << h(T(lang, "web.sync.content")) << "</span></div><div><b>"
+       << h(target.empty() ? T(lang, "common.auto") : target) << "</b><span>"
+       << h(T(lang, "web.sync.target")) << "</span></div></div>";
+    os << "<details><summary>" << h(T(lang, "web.sync.packages")) << "</summary>"
+       << "<form method=\"post\" action=\"/sync/save\"><input type=\"hidden\" name=\"csrf\" value=\""
+       << h(csrf) << "\"><input type=\"hidden\" name=\"job\" value=\"" << h(job.name)
+       << "\"><label class=\"field\"><span>" << h(T(lang, "web.sync.packages_hint"))
+       << "</span><textarea name=\"packages\" rows=\"6\" class=\"mono\">" << h(packages)
+       << "</textarea></label><div class=\"actions\"><button class=\"button\" type=\"submit\">"
+       << h(T(lang, "web.sync.save")) << "</button></div></form></details></section>";
+  }
+  return layout(lang, T(lang, "web.sync.title"), "sync", os.str(), flash);
+}
+
 std::string render_upload(Lang lang, const UploadView& view, const std::string& csrf,
                           const std::string& flash) {
   std::ostringstream os;
@@ -184,6 +253,15 @@ std::string render_upload(Lang lang, const UploadView& view, const std::string& 
      << "/browse\">" << h(T(lang, "web.browse")) << "</a></div></div>";
   if (!view.meta.error.empty()) {
     os << "<p class=\"alert bad\">" << h(view.meta.error) << "</p>";
+  }
+  if (!view.meta.sync.empty()) {
+    os << "<p class=\"muted\">" << h(T(lang, "web.sync.job")) << ": <span class=\"mono\">"
+       << h(view.meta.sync) << "</span>";
+    if (!view.meta.target.empty()) {
+      os << " · " << h(T(lang, "web.sync.target")) << ": <span class=\"mono\">"
+         << h(view.meta.target) << "</span>";
+    }
+    os << "</p>";
   }
   os << "<div class=\"stats small\"><div><b>" << view.meta.archives.size() << "</b><span>"
      << h(T(lang, "web.archives")) << "</span></div><div><b>" << view.meta.files << "</b><span>"
@@ -249,9 +327,8 @@ std::string render_upload(Lang lang, const UploadView& view, const std::string& 
        << h(T(lang, "web.version")) << "</th><th>" << h(T(lang, "web.arch")) << "</th><th>"
        << h(T(lang, "web.state")) << "</th><th></th></tr></thead><tbody>";
     for (const auto& s : view.sets) {
-      bool selected = s.status == SetStatus::Upgrade || s.status == SetStatus::New;
       os << "<tr><td><input type=\"checkbox\" name=\"set\" value=\"" << s.index << "\""
-         << (selected ? " checked" : "") << "></td><td class=\"mono\">" << h(s.source) << "</td><td class=\"mono\">"
+         << (s.selected ? " checked" : "") << "></td><td class=\"mono\">" << h(s.source) << "</td><td class=\"mono\">"
          << h(s.version) << "</td><td class=\"mono\">";
       for (std::size_t i = 0; i < s.archs.size(); ++i) {
         if (i) os << " ";
@@ -260,6 +337,9 @@ std::string render_upload(Lang lang, const UploadView& view, const std::string& 
       os << "</td><td>" << status_badge(lang, s.status);
       if (!s.repo_version.empty() && s.repo_version != s.version) {
         os << " <span class=\"muted mono\">" << h(s.repo_version) << "</span>";
+      }
+      if (s.superseded) {
+        os << " <span class=\"badge muted\">" << h(T(lang, "web.superseded")) << "</span>";
       }
       os << "</td><td class=\"muted\">" << s.dscs << "/" << s.debs << "</td></tr>";
     }
@@ -276,7 +356,8 @@ std::string render_upload(Lang lang, const UploadView& view, const std::string& 
        << h(view.meta.id) << "/fix\"><input type=\"hidden\" name=\"csrf\" value=\"" << h(csrf) << "\">";
     for (const auto& f : view.fixes) {
       os << "<label class=\"check\"><input type=\"checkbox\" name=\"fix\" value=\"" << h(f.id)
-         << "\" checked><span><b>" << h(f.kind) << "</b> " << h(f.detail) << "</span></label>";
+         << "\"" << (f.selected ? " checked" : "") << "><span><b>" << h(f.kind) << "</b> "
+         << h(f.detail) << "</span></label>";
     }
     os << "<div class=\"actions\"><button class=\"button\" type=\"submit\">" << h(T(lang, "web.fix.btn"))
        << "</button></div></form></section>";
