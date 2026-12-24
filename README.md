@@ -1,6 +1,6 @@
 # rpp-release-tool
 
-版本：**0.4.0**
+版本：**0.5.0**
 
 reprepro 的**发布前置闸门**：扫描产物目录（默认向下 3 级，可识别按扩展名分目录的发布包；扫描结果按 `Source`/`Version` 自动归类成多个包） → 校验 `.deb` / `.dsc` → 预检目标仓库 → 预览变更树 → 确认 → 真正执行 reprepro → 发布后核对。
 
@@ -72,12 +72,12 @@ bash scripts/make-repo-tar.sh build-out dist
 
 输出：
 
-- `rpp-release-tool_0.4.0_<arch>.deb`：安装到 `/usr/bin/rpp-release-tool`，文档在 `/usr/share/doc/rpp-release-tool/`。
-- `rpp-release-tool-0.4.0-linux-<arch>`：原始二进制（dh_strip 已 strip）。
-- `rpp-release-tool_0.4.0_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
-- `rpp-release-tool-0.4.0-repo.tar`：**不压缩**，包含：
+- `rpp-release-tool_0.5.0_<arch>.deb`：安装到 `/usr/bin/rpp-release-tool`，文档在 `/usr/share/doc/rpp-release-tool/`。
+- `rpp-release-tool-0.5.0-linux-<arch>`：原始二进制（dh_strip 已 strip）。
+- `rpp-release-tool_0.5.0_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
+- `rpp-release-tool-0.5.0-repo.tar`：**不压缩**，包含：
   - 全部架构的 `.deb`
-  - `rpp-release-tool_0.4.0.dsc` + 源码 `rpp-release-tool_0.4.0.tar.xz`
+  - `rpp-release-tool_0.5.0.dsc` + 源码 `rpp-release-tool_0.5.0.tar.xz`
   - 每个架构的 `.buildinfo`
   
   解包后直接指向该目录，本工具会看到完整源码 + 两个二进制 + buildinfo，不再有 “only .deb / missing .buildinfo” 警告。
@@ -90,7 +90,7 @@ CI（`.github/workflows/ci.yml`）用 matrix 在 Debian trixie 里构建两种�
 | amd64 | `linux/amd64` |
 | arm64 | `linux/arm64`（QEMU） |
 
-每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.4.0-repo.tar`、`rpp-release-tool_0.4.0_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：两个 `.deb`、两个原始二进制、repo tar、all tar、校验和文件。
+每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.5.0-repo.tar`、`rpp-release-tool_0.5.0_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：两个 `.deb`、两个原始二进制、repo tar、all tar、校验和文件。
 
 ---
 
@@ -407,6 +407,39 @@ rpp-release-tool --print-nginx       # 打印可选的反向代理样例
 **没有认证**。默认只监听 `127.0.0.1` 或 Unix socket；如果要暴露到内网/公网，请放在带认证的反向代理后面。服务进程应以仓库和 GPG key 的属主身份运行（systemd 样例里的 `User=` 由部署者修改）。
 
 上传目录清理：服务启动时和每小时按 `retention_days` / `max_total_mb` 清理，正在解包的上传不会被删；`.incoming` 下超过 24 小时的半截上传会被删除。也可以直接用 systemd socket activation（`--print-systemd` 里的 `.socket` 单元），程序会自动接管 `LISTEN_FDS`。
+
+### HTTP API（`/api/v1`）
+
+同一个 `--web` 进程还提供版本化 JSON API，供后续 Linux 客户端使用；它与浏览器界面共享上传目录、预览、后台任务和发布逻辑，现有 HTML 路由以及 `/healthz`、`/api/jobs/{id}` 保持兼容。认证沿用部署边界：API 本身没有内置认证，请通过 systemd socket、Unix socket、loopback 或带认证的反向代理暴露。
+
+主要接口（完整字段、示例和错误码见 [`docs/api-v1.md`](docs/api-v1.md)）：
+
+- `GET /api/v1/info`、`GET /api/v1/repos`
+- `GET|POST /api/v1/uploads`、`GET /api/v1/uploads/{id}`、`POST /api/v1/uploads/{id}/fixes`
+- `POST /api/v1/uploads/{id}/previews`、`GET /api/v1/previews/{id}`、`POST /api/v1/previews/{id}/publish`
+- `GET /api/v1/jobs/{id}`
+- `GET /api/v1/sync`、`POST /api/v1/sync/{name}/packages`、`POST /api/v1/sync/{name}/run`
+- `GET /api/v1/repos/{repo}/{codename}/{component}/packages`
+- `POST /api/v1/repos/{repo}/{codename}/{component}/manage`、`POST /api/v1/repos/{repo}/overrides`
+
+调用示例：
+
+```bash
+# 上传（不使用浏览器 CSRF）
+curl -sS -F 'files=@hello_1.0-1_amd64.deb'   -F 'target_repo=spark' -F 'target_codename=trixie' -F 'target_component=main' \
+  http://127.0.0.1:8787/api/v1/uploads
+
+# 用智能默认值生成预览（省略 target 时优先使用上传固定的目标）
+curl -sS -H 'Content-Type: application/json' -d '{}' \
+  http://127.0.0.1:8787/api/v1/uploads/<upload_id>/previews
+
+# 发布：警告需要 ack，覆盖同版本还需要 typed=codename
+curl -sS -H 'Content-Type: application/json' \
+  -d '{"ack":true,"typed":"trixie"}' \
+  http://127.0.0.1:8787/api/v1/previews/<preview_id>/publish
+```
+
+异步操作返回 `202` 和 `job_id`，轮询 `GET /api/v1/jobs/{id}` 即可；错误统一为 `{"error":{"code":"...","message":"..."}}`。
 
 ### 非交互（CI）
 

@@ -43,12 +43,13 @@
 #include "smart.hpp"
 #include "stage.hpp"
 #include "sync.hpp"
+#include "web/api.hpp"
+#include "web/internal.hpp"
 #include "web/pages.hpp"
 #include "web/uploads.hpp"
 #include "web/util.hpp"
 
 namespace rpp {
-namespace {
 
 using web::format_time;
 using web::human_bytes;
@@ -63,56 +64,6 @@ constexpr std::size_t kMaxFormField = 64 * 1024;
 constexpr std::size_t kMaxJobLogJson = 64 * 1024;
 
 std::atomic<bool>* g_stop = nullptr;
-
-struct Resp {
-  int status = 200;
-  std::string body;
-  std::string type = "text/html; charset=utf-8";
-  std::vector<std::pair<std::string, std::string>> headers;
-  int fd = -1;
-  std::uint64_t fd_size = 0;
-};
-
-struct Req {
-  std::string method;
-  std::string url;
-  std::map<std::string, std::string> query;
-  std::map<std::string, std::string> form;
-  std::vector<std::pair<std::string, std::string>> pairs;
-  std::vector<fs::path> files;
-  bool too_large = false;
-  bool xhr = false;
-  std::string error;
-};
-
-struct Preview {
-  std::string id;
-  std::string upload_id;
-  Repo repo;
-  RepoConf conf;
-  StageResult stage;
-  Artifacts art;
-  std::vector<Issue> issues;
-  DiffTree diff;
-  std::vector<Command> cmds;
-  bool blocked = false;
-  bool needs_ack = false;
-  bool replace = false;
-  bool allow_replace = false;
-  std::time_t created = 0;
-};
-
-struct Server : std::enable_shared_from_this<Server> {
-  Config cfg;
-  fs::path cfg_path;
-  std::string csrf;
-  Lang default_lang = Lang::EnUS;
-  web::JobManager jobs;
-  std::mutex preview_mu;
-  std::map<std::string, std::shared_ptr<Preview>> previews;
-  std::mutex publish_mu;
-  std::string listen_desc;
-};
 
 // Per-request state.  Deleted by MHD's request-completed callback, which also
 // removes the temporary upload directory if the request failed half-way.
@@ -327,6 +278,24 @@ bool resolve_target(Server& s, const std::string& target, Repo* repo, RepoConf* 
   }
   *archs = target_archs_for(*repo, d);
   return true;
+}
+
+std::shared_ptr<Preview> lookup_preview(Server& s, const std::string& id) {
+  fs::path expired_dir;
+  std::shared_ptr<Preview> out;
+  {
+    std::lock_guard<std::mutex> lg(s.preview_mu);
+    auto it = s.previews.find(id);
+    if (it == s.previews.end()) return nullptr;
+    if (std::time(nullptr) - it->second->created > 3600) {
+      expired_dir = it->second->stage.dir;
+      s.previews.erase(it);
+    } else {
+      out = it->second;
+    }
+  }
+  if (!expired_dir.empty()) cleanup_stage(expired_dir);
+  return out;
 }
 
 std::vector<std::string> set_archs(const Artifacts& art, const PackageSet& set) {
@@ -691,12 +660,7 @@ Resp handle_get(Server& s, Req& req, Lang lang, MHD_Connection* c) {
   static const std::string kPreview = "/preview/";
   if (web::starts_with(url, kPreview)) {
     std::string id = url.substr(kPreview.size());
-    std::shared_ptr<Preview> pv;
-    {
-      std::lock_guard<std::mutex> lg(s.preview_mu);
-      auto it = s.previews.find(id);
-      if (it != s.previews.end()) pv = it->second;
-    }
+    std::shared_ptr<Preview> pv = lookup_preview(s, id);
     if (!pv) return error_page(lang, MHD_HTTP_NOT_FOUND, "404", tr_lang("web.preview_expired", lang));
     web::PreviewView v;
     v.id = pv->id;
@@ -818,22 +782,23 @@ Resp handle_get(Server& s, Req& req, Lang lang, MHD_Connection* c) {
 
 // ---- POST handlers --------------------------------------------------------
 
-Resp handle_upload(Server& s, Req& req, Lang lang) {
-  if (req.too_large) {
-    return error_page(lang, MHD_HTTP_CONTENT_TOO_LARGE, "413", tr_lang("web.too_large", lang));
-  }
-  if (!req.error.empty()) return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", req.error);
-  if (req.files.empty()) return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.no_files", lang));
-  if (req.files.size() > kMaxRequestFiles) {
-    return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.too_many_files", lang));
-  }
-
+UploadStartOutcome start_upload(Server& s, std::vector<fs::path> files,
+                                const std::string& target_pin) {
+  UploadStartOutcome out;
   std::string err;
   if (!web::ensure_upload_root(s.cfg.web, &err)) {
-    return error_page(lang, MHD_HTTP_INTERNAL_SERVER_ERROR, "500", err);
+    out.status = 500;
+    out.code = "upload_dir_error";
+    out.message = err;
+    return out;
   }
   std::string id = web::make_upload_dir(s.cfg.web, &err);
-  if (id.empty()) return error_page(lang, MHD_HTTP_INTERNAL_SERVER_ERROR, "500", err);
+  if (id.empty()) {
+    out.status = 500;
+    out.code = "upload_dir_error";
+    out.message = err;
+    return out;
+  }
   fs::path root = web::upload_root(s.cfg.web);
   fs::path dir = root / id;
 
@@ -842,10 +807,11 @@ Resp handle_upload(Server& s, Req& req, Lang lang) {
   meta.root = root;
   meta.created = std::time(nullptr);
   meta.status = "uploaded";
+  if (!target_pin.empty()) meta.target = target_pin;
 
   std::error_code ec;
   std::set<std::string> used;
-  for (const auto& src : req.files) {
+  for (const auto& src : files) {
     std::string name = sanitize_filename(src.filename().string());
     std::string base = name;
     int n = 1;
@@ -862,15 +828,20 @@ Resp handle_upload(Server& s, Req& req, Lang lang) {
     if (ec) {
       std::error_code rm;
       fs::remove_all(dir, rm);
-      return error_page(lang, MHD_HTTP_INTERNAL_SERVER_ERROR, "500",
-                        std::string("cannot store uploaded file: ") + ec.message());
+      out.status = 500;
+      out.code = "upload_store_failed";
+      out.message = std::string("cannot store uploaded file: ") + ec.message();
+      return out;
     }
     std::error_code size_ec;
     meta.archives.push_back({name, fs::file_size(dst, size_ec)});
   }
   if (!web::write_meta(meta)) {
     fs::remove_all(dir, ec);
-    return error_page(lang, MHD_HTTP_INTERNAL_SERVER_ERROR, "500", "cannot write meta.toml");
+    out.status = 500;
+    out.code = "upload_meta_failed";
+    out.message = "cannot write meta.toml";
+    return out;
   }
 
   auto srv = s.shared_from_this();
@@ -879,7 +850,26 @@ Resp handle_upload(Server& s, Req& req, Lang lang) {
     m.root = web::upload_root(srv->cfg.web);
     web::extract_upload(m, srv->cfg.web, j);
   });
-  std::string loc = "/jobs/" + job + "?next=/uploads/" + id;
+  out.ok = true;
+  out.status = 202;
+  out.upload_id = id;
+  out.job_id = job;
+  return out;
+}
+
+Resp handle_upload(Server& s, Req& req, Lang lang) {
+  if (req.too_large) {
+    return error_page(lang, MHD_HTTP_CONTENT_TOO_LARGE, "413", tr_lang("web.too_large", lang));
+  }
+  if (!req.error.empty()) return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", req.error);
+  if (req.files.empty()) return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.no_files", lang));
+  if (req.files.size() > kMaxRequestFiles) {
+    return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.too_many_files", lang));
+  }
+
+  UploadStartOutcome res = start_upload(s, req.files, "");
+  if (!res.ok) return error_page(lang, MHD_HTTP_INTERNAL_SERVER_ERROR, "500", res.message);
+  std::string loc = "/jobs/" + res.job_id + "?next=/uploads/" + res.upload_id;
   if (req.xhr) return make_json(MHD_HTTP_OK, "{\"redirect\":\"" + json_escape(loc) + "\"}");
   return redirect(loc);
 }
@@ -892,39 +882,84 @@ std::vector<std::string> split_form_list(const std::string& raw) {
   return out;
 }
 
+SyncSaveOutcome save_sync_packages(Server& s, const std::string& name,
+                                   const std::vector<std::string>& packages, Lang lang) {
+  SyncSaveOutcome out;
+  SyncJob* job = find_sync(s.cfg, name);
+  if (!job) {
+    out.status = 404;
+    out.code = "sync_job_not_found";
+    out.message = tr_lang("web.sync.no_job", lang);
+    return out;
+  }
+  if (packages.empty()) {
+    out.status = 422;
+    out.code = "empty_packages";
+    out.message = tr_lang("web.sync.empty_packages", lang);
+    return out;
+  }
+  job->packages = packages;
+  std::string err;
+  if (!save_config(s.cfg, s.cfg_path, &err)) {
+    out.status = 500;
+    out.code = "config_save_failed";
+    out.message = tr_lang("web.sync.save_failed", lang) + ": " + err;
+    return out;
+  }
+  out.ok = true;
+  out.status = 200;
+  return out;
+}
+
 // Save an edited package list back to config.toml.  The source itself stays
 // under version control/config management: the browser only touches the list
 // of packages a configured job should fetch.
 Resp handle_sync_save(Server& s, Req& req, Lang lang) {
   std::string name = req.form.count("job") ? req.form["job"] : "";
-  SyncJob* job = find_sync(s.cfg, name);
-  if (!job) return error_page(lang, MHD_HTTP_NOT_FOUND, "404", tr_lang("web.sync.no_job", lang));
   auto packages = split_form_list(req.form.count("packages") ? req.form["packages"] : "");
-  if (packages.empty())
-    return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.sync.empty_packages", lang));
-  job->packages = packages;
-  std::string err;
-  if (!save_config(s.cfg, s.cfg_path, &err))
-    return error_page(lang, MHD_HTTP_INTERNAL_SERVER_ERROR, "500",
-                      tr_lang("web.sync.save_failed", lang) + ": " + err);
+  SyncSaveOutcome res = save_sync_packages(s, name, packages, lang);
+  if (!res.ok) {
+    int status = res.status == 404 ? MHD_HTTP_NOT_FOUND
+                                   : (res.status >= 500 ? MHD_HTTP_INTERNAL_SERVER_ERROR
+                                                        : MHD_HTTP_BAD_REQUEST);
+    return error_page(lang, status, std::to_string(status), res.message);
+  }
   return redirect("/sync?msg=" + url_encode(tr_lang("web.sync.saved", lang)));
 }
 
-Resp handle_sync_run(Server& s, Req& req, Lang lang) {
-  std::string name = req.form.count("job") ? req.form["job"] : "";
+SyncRunOutcome start_sync_run(Server& s, const std::string& name, Lang lang) {
+  SyncRunOutcome out;
   const SyncJob* found = find_sync(s.cfg, name);
-  if (!found) return error_page(lang, MHD_HTTP_NOT_FOUND, "404", tr_lang("web.sync.no_job", lang));
-  if (!has_command("apt-get"))
-    return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.sync.no_apt", lang));
-  if (found->packages.empty())
-    return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.sync.empty_packages", lang));
+  if (!found) {
+    out.status = 404;
+    out.code = "sync_job_not_found";
+    out.message = tr_lang("web.sync.no_job", lang);
+    return out;
+  }
+  if (!has_command("apt-get")) {
+    out.status = 400;
+    out.code = "apt_unavailable";
+    out.message = tr_lang("web.sync.no_apt", lang);
+    return out;
+  }
+  if (found->packages.empty()) {
+    out.status = 422;
+    out.code = "empty_packages";
+    out.message = tr_lang("web.sync.empty_packages", lang);
+    return out;
+  }
 
   SyncJob job = *found;
   SyncPlan plan = sync_plan(s.cfg, job);
 
   std::string err;
   std::string id = web::make_upload_dir(s.cfg.web, &err);
-  if (id.empty()) return error_page(lang, MHD_HTTP_INTERNAL_SERVER_ERROR, "500", err);
+  if (id.empty()) {
+    out.status = 500;
+    out.code = "upload_dir_error";
+    out.message = err;
+    return out;
+  }
   fs::path root = web::upload_root(s.cfg.web);
   fs::path dir = root / id;
 
@@ -960,7 +995,10 @@ Resp handle_sync_run(Server& s, Req& req, Lang lang) {
   if (!web::write_meta(meta)) {
     std::error_code ec;
     fs::remove_all(dir, ec);
-    return error_page(lang, MHD_HTTP_INTERNAL_SERVER_ERROR, "500", "cannot write meta.toml");
+    out.status = 500;
+    out.code = "upload_meta_failed";
+    out.message = "cannot write meta.toml";
+    return out;
   }
 
   auto srv = s.shared_from_this();
@@ -1004,53 +1042,103 @@ Resp handle_sync_run(Server& s, Req& req, Lang lang) {
       j.finish({}, m.error);
     }
   });
-  return redirect("/jobs/" + job_id + "?next=" + url_encode("/uploads/" + id));
+  out.ok = true;
+  out.status = 202;
+  out.job_id = job_id;
+  out.upload_id = id;
+  out.target = meta.target;
+  return out;
+}
+
+Resp handle_sync_run(Server& s, Req& req, Lang lang) {
+  std::string name = req.form.count("job") ? req.form["job"] : "";
+  SyncRunOutcome res = start_sync_run(s, name, lang);
+  if (!res.ok) {
+    int status = res.status == 404 ? MHD_HTTP_NOT_FOUND
+                                   : (res.status >= 500 ? MHD_HTTP_INTERNAL_SERVER_ERROR
+                                                        : MHD_HTTP_BAD_REQUEST);
+    return error_page(lang, status, std::to_string(status), res.message);
+  }
+  return redirect("/jobs/" + res.job_id + "?next=" + url_encode("/uploads/" + res.upload_id));
+}
+
+FixApplyOutcome apply_upload_fixes(Server& s, const web::UploadMeta& meta,
+                                   const std::vector<std::string>& fix_ids) {
+  FixApplyOutcome out;
+  Artifacts art = scan_dir(meta.content_dir(), s.cfg.scan_depth);
+  auto all = suggest_fixes(art, Overrides{}, meta.content_dir());
+  std::set<std::string> chosen(fix_ids.begin(), fix_ids.end());
+  std::vector<FixSuggestion> apply;
+  for (const auto& f : all) {
+    if (chosen.count(f.id)) apply.push_back(f);
+  }
+  out.log = apply_fixes(apply, meta.content_dir());
+  for (const auto& f : apply) out.applied.push_back(f.id);
+  return out;
 }
 
 Resp handle_fix(Server& s, Req& req, Lang lang, const std::string& id) {
   fs::path dir = upload_dir_for(s, id);
   if (dir.empty()) return error_page(lang, MHD_HTTP_NOT_FOUND, "404", tr_lang("web.not_found", lang));
   web::UploadMeta meta = web::read_meta(dir);
-  Artifacts art = scan_dir(meta.content_dir(), s.cfg.scan_depth);
-  auto all = suggest_fixes(art, Overrides{}, meta.content_dir());
-  std::set<std::string> chosen;
+  std::vector<std::string> ids;
   for (const auto& [k, v] : req.pairs) {
-    if (k == "fix") chosen.insert(v);
+    if (k == "fix") ids.push_back(v);
   }
-  std::vector<FixSuggestion> apply;
-  for (const auto& f : all) {
-    if (chosen.count(f.id)) apply.push_back(f);
-  }
-  std::string log = apply_fixes(apply, meta.content_dir());
+  FixApplyOutcome res = apply_upload_fixes(s, meta, ids);
   web::UploadView view = build_upload_view(s, meta);
-  view.fix_log = log;
+  view.fix_log = res.log;
   return make_html(MHD_HTTP_OK, web::render_upload(lang, view, s.csrf, tr_lang("web.fix_done", lang)));
 }
 
-Resp handle_preview(Server& s, Req& req, Lang lang, const std::string& id) {
-  fs::path dir = upload_dir_for(s, id);
-  if (dir.empty()) return error_page(lang, MHD_HTTP_NOT_FOUND, "404", tr_lang("web.not_found", lang));
+PreviewOutcome create_preview(Server& s, const std::string& upload_id, const std::string& target_in,
+                              std::vector<std::size_t> selected_indices, bool use_default,
+                              Lang lang) {
+  PreviewOutcome out;
+  fs::path dir = upload_dir_for(s, upload_id);
+  if (dir.empty()) {
+    out.status = 404;
+    out.code = "upload_not_found";
+    out.message = tr_lang("web.not_found", lang);
+    return out;
+  }
   web::UploadMeta meta = web::read_meta(dir);
   fs::path content = meta.content_dir();
   std::error_code ec;
   if (!fs::is_directory(content, ec)) {
-    return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.upload.empty", lang));
+    out.status = 400;
+    out.code = "upload_empty";
+    out.message = tr_lang("web.upload.empty", lang);
+    return out;
   }
 
   Artifacts art = scan_dir(content, s.cfg.scan_depth);
   std::vector<PackageSet> sets = group_artifacts(art);
-  if (sets.empty()) return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.no_artifacts", lang));
+  if (sets.empty()) {
+    out.status = 400;
+    out.code = "no_artifacts";
+    out.message = tr_lang("web.no_artifacts", lang);
+    return out;
+  }
 
-  std::string target = req.form.count("target") ? req.form["target"] : "";
+  std::string target = target_in;
+  // An upload produced by a selective sync pins its publish target.  Honour
+  // that pin when the caller lets the server infer the target.
+  if (target.empty() && !meta.target.empty()) target = meta.target;
   if (target.empty()) {
     UiState state = load_state(default_state_path());
     TargetInference inf = infer_targets(s.cfg, art, &state);
     if (inf.best < 0) {
-      return error_page(lang, MHD_HTTP_BAD_REQUEST, "400",
-                        inf.error.empty() ? tr_lang("web.target_invalid", lang) : inf.error);
+      out.status = 400;
+      out.code = "target_invalid";
+      out.message = inf.error.empty() ? tr_lang("web.target_invalid", lang) : inf.error;
+      return out;
     }
     if (inf.ambiguous) {
-      return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.target.ambiguous", lang));
+      out.status = 409;
+      out.code = "target_ambiguous";
+      out.message = tr_lang("web.target.ambiguous", lang);
+      return out;
     }
     const auto& b = inf.candidates[static_cast<std::size_t>(inf.best)];
     target = b.repo + "|" + b.codename + "|" + b.component;
@@ -1062,25 +1150,26 @@ Resp handle_preview(Server& s, Req& req, Lang lang, const std::string& id) {
   std::vector<std::string> archs;
   std::string err;
   if (!resolve_target(s, target, &repo, &conf, &dist, &archs, &err, lang)) {
-    return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", err);
+    out.status = 400;
+    out.code = "target_invalid";
+    out.message = err;
+    return out;
   }
 
   std::vector<bool> selected(sets.size(), false);
   bool any_selected = false;
-  for (const auto& [k, v] : req.pairs) {
-    if (k != "set") continue;
-    try {
-      std::size_t idx = static_cast<std::size_t>(std::stoul(v));
-      if (idx < selected.size()) {
-        selected[idx] = true;
-        any_selected = true;
-      }
-    } catch (...) {
+  for (std::size_t idx : selected_indices) {
+    if (idx >= selected.size()) {
+      out.status = 400;
+      out.code = "invalid_set_index";
+      out.message = "set index out of range: " + std::to_string(idx);
+      return out;
     }
+    selected[idx] = true;
+    any_selected = true;
   }
-  const bool quick = !req.form.count("action") || req.form["action"] == "quick";
   RepoState st = load_repo_state(effective_base(repo, conf), repo.codename, repo.component, archs);
-  if (quick || !any_selected) {
+  if (use_default || (!any_selected && selected_indices.empty())) {
     std::vector<SetStatus> statuses;
     statuses.reserve(sets.size());
     for (const auto& set : sets) {
@@ -1092,12 +1181,20 @@ Resp handle_preview(Server& s, Req& req, Lang lang, const std::string& id) {
     for (bool s : selected) any_selected = any_selected || s;
   }
   if (!any_selected) {
-    return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.no_sets_selected", lang));
+    out.status = 422;
+    out.code = "no_sets_selected";
+    out.message = tr_lang("web.no_sets_selected", lang);
+    return out;
   }
 
   Artifacts sel = select_artifacts(art, sets, selected);
   StageResult staged = stage_artifacts(sel);
-  if (!staged.ok) return error_page(lang, MHD_HTTP_INTERNAL_SERVER_ERROR, "500", staged.error);
+  if (!staged.ok) {
+    out.status = 500;
+    out.code = "stage_failed";
+    out.message = staged.error;
+    return out;
+  }
 
   std::string oe;
   Overrides ov = load_overrides(effective_base(repo, conf), &oe);
@@ -1137,7 +1234,7 @@ Resp handle_preview(Server& s, Req& req, Lang lang, const std::string& id) {
 
   auto pv = std::make_shared<Preview>();
   pv->id = random_id(8);
-  pv->upload_id = id;
+  pv->upload_id = upload_id;
   pv->repo = repo;
   pv->conf = conf;
   pv->stage = staged;
@@ -1164,33 +1261,82 @@ Resp handle_preview(Server& s, Req& req, Lang lang, const std::string& id) {
     }
     s.previews[pv->id] = pv;
   }
-  return redirect("/preview/" + pv->id);
+  out.ok = true;
+  out.status = 201;
+  out.preview = pv;
+  return out;
 }
 
-Resp handle_publish(Server& s, Req& req, Lang lang, const std::string& id) {
+Resp handle_preview(Server& s, Req& req, Lang lang, const std::string& id) {
+  std::vector<std::size_t> selected;
+  for (const auto& [k, v] : req.pairs) {
+    if (k != "set") continue;
+    try {
+      selected.push_back(static_cast<std::size_t>(std::stoul(v)));
+    } catch (...) {
+    }
+  }
+  std::string target = req.form.count("target") ? req.form["target"] : "";
+  const bool quick = !req.form.count("action") || req.form["action"] == "quick";
+  const bool use_default = quick || selected.empty();
+  PreviewOutcome res = create_preview(s, id, target, selected, use_default, lang);
+  if (!res.ok) {
+    int status = res.status == 404 ? MHD_HTTP_NOT_FOUND
+                                   : (res.status >= 500 ? MHD_HTTP_INTERNAL_SERVER_ERROR
+                                                        : MHD_HTTP_BAD_REQUEST);
+    return error_page(lang, status, std::to_string(status), res.message);
+  }
+  return redirect("/preview/" + res.preview->id);
+}
+
+PublishOutcome start_publish(Server& s, const std::string& preview_id, bool ack,
+                             const std::string& typed, Lang lang) {
+  PublishOutcome out;
   std::shared_ptr<Preview> pv;
+  std::shared_ptr<Preview> expired;
   {
     std::lock_guard<std::mutex> lg(s.preview_mu);
-    auto it = s.previews.find(id);
+    auto it = s.previews.find(preview_id);
     if (it == s.previews.end()) {
-      return error_page(lang, MHD_HTTP_NOT_FOUND, "404", tr_lang("web.preview_expired", lang));
+      out.status = 404;
+      out.code = "preview_not_found";
+      out.message = tr_lang("web.preview_expired", lang);
+      return out;
     }
-    pv = it->second;
-    // Validate before consuming the preview: a forgotten confirmation
-    // checkbox must not force the user to rebuild the whole preview.
-    if (pv->blocked) {
-      return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.blocked", lang));
-    }
-    if (pv->needs_ack && req.form.count("ack") == 0) {
-      return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.confirm_required", lang));
-    }
-    if (pv->replace) {
-      std::string typed = req.form.count("typed") ? req.form["typed"] : "";
-      if (typed != pv->repo.codename) {
-        return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.confirm_required", lang));
+    if (std::time(nullptr) - it->second->created > 3600) {
+      expired = it->second;
+      s.previews.erase(it);
+    } else {
+      pv = it->second;
+      // Validate before consuming the preview: a forgotten confirmation
+      // checkbox must not force the user to rebuild the whole preview.
+      if (pv->blocked) {
+        out.status = 409;
+        out.code = "preview_blocked";
+        out.message = tr_lang("web.blocked", lang);
+        return out;
       }
+      if (pv->needs_ack && !ack) {
+        out.status = 422;
+        out.code = "ack_required";
+        out.message = tr_lang("web.confirm_required", lang);
+        return out;
+      }
+      if (pv->replace && typed != pv->repo.codename) {
+        out.status = 422;
+        out.code = "confirmation_required";
+        out.message = tr_lang("web.confirm_required", lang);
+        return out;
+      }
+      s.previews.erase(it);  // single use
     }
-    s.previews.erase(it);  // single use
+  }
+  if (!pv) {
+    if (expired) cleanup_stage(expired->stage.dir);
+    out.status = 404;
+    out.code = "preview_not_found";
+    out.message = tr_lang("web.preview_expired", lang);
+    return out;
   }
 
   auto srv = s.shared_from_this();
@@ -1230,28 +1376,80 @@ Resp handle_publish(Server& s, Req& req, Lang lang, const std::string& id) {
       j.finish({}, tr_lang("web.publish_failed", lang));
     }
   });
-  return redirect("/jobs/" + job + "?next=" + url_encode("/uploads/" + copy.upload_id));
+  out.ok = true;
+  out.status = 202;
+  out.job_id = job;
+  out.upload_id = copy.upload_id;
+  return out;
 }
 
-Resp handle_manage(Server& s, Req& req, Lang lang, const std::string& repo_name,
-                   const std::string& codename, const std::string& component) {
+Resp handle_publish(Server& s, Req& req, Lang lang, const std::string& id) {
+  bool ack = req.form.count("ack") != 0;
+  std::string typed = req.form.count("typed") ? req.form["typed"] : "";
+  PublishOutcome res = start_publish(s, id, ack, typed, lang);
+  if (!res.ok) {
+    int status = res.status == 404 ? MHD_HTTP_NOT_FOUND : MHD_HTTP_BAD_REQUEST;
+    return error_page(lang, status, std::to_string(status), res.message);
+  }
+  return redirect("/jobs/" + res.job_id + "?next=" + url_encode("/uploads/" + res.upload_id));
+}
+
+bool valid_package_name(const std::string& name) {
+  if (name.empty() || name.size() > 200) return false;
+  for (char c : name) {
+    if (!(c >= 'a' && c <= 'z') && !(c >= '0' && c <= '9') && c != '+' && c != '-' && c != '.' &&
+        c != '_')
+      return false;
+  }
+  return true;
+}
+
+ManageOutcome start_manage(Server& s, const std::string& repo_name, const std::string& codename,
+                           const std::string& component, const std::string& action,
+                           const std::vector<ManageItem>& items, const std::string& confirm,
+                           Lang lang) {
+  ManageOutcome out;
   const Repo* rp = find_repo(s.cfg, repo_name);
-  if (!rp) return error_page(lang, MHD_HTTP_NOT_FOUND, "404", tr_lang("web.repo_not_found", lang));
+  if (!rp) {
+    out.status = 404;
+    out.code = "repo_not_found";
+    out.message = tr_lang("web.repo_not_found", lang);
+    return out;
+  }
   RepoConf conf = parse_repo_conf(repo_conf_path(*rp));
-  if (!conf.ok) return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", conf.error);
+  if (!conf.ok) {
+    out.status = 400;
+    out.code = "repo_config_error";
+    out.message = conf.error;
+    return out;
+  }
   const Distribution* d = find_dist(conf, codename);
-  if (!d) return error_page(lang, MHD_HTTP_NOT_FOUND, "404", tr_lang("web.target_invalid", lang));
+  if (!d) {
+    out.status = 404;
+    out.code = "target_invalid";
+    out.message = tr_lang("web.target_invalid", lang);
+    return out;
+  }
   std::string comp = component.empty() ? (d->components.empty() ? "main" : d->components.front())
                                       : component;
-  std::string action = req.form.count("action") ? req.form["action"] : "";
-  if (action != "delete" && action != "export" && action != "clean") {
-    return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.bad_request", lang));
+  if (!d->components.empty() &&
+      std::find(d->components.begin(), d->components.end(), comp) == d->components.end()) {
+    out.status = 404;
+    out.code = "target_invalid";
+    out.message = tr_lang("web.target_invalid", lang);
+    return out;
   }
-  if (action != "export") {
-    std::string typed = req.form.count("typed") ? req.form["typed"] : "";
-    if (typed != codename) {
-      return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.confirm_required", lang));
-    }
+  if (action != "delete" && action != "export" && action != "clean") {
+    out.status = 400;
+    out.code = "invalid_action";
+    out.message = tr_lang("web.bad_request", lang);
+    return out;
+  }
+  if (action != "export" && confirm != codename) {
+    out.status = 422;
+    out.code = "confirmation_required";
+    out.message = tr_lang("web.confirm_required", lang);
+    return out;
   }
   fs::path base = effective_base(*rp, conf);
   Repo repo = *rp;
@@ -1267,32 +1465,26 @@ Resp handle_manage(Server& s, Req& req, Lang lang, const std::string& repo_name,
     cmds.push_back(std::move(c));
   };
   if (action == "delete") {
-    for (const auto& [k, v] : req.pairs) {
-      if (k != "item") continue;
-      std::vector<std::string> parts;
-      std::size_t pos = 0;
-      while (pos <= v.size()) {
-        std::size_t bar = v.find('|', pos);
-        parts.push_back(v.substr(pos, bar == std::string::npos ? std::string::npos : bar - pos));
-        if (bar == std::string::npos) break;
-        pos = bar + 1;
-      }
-      if (parts.size() < 2 || parts[1].empty()) continue;
-      if (parts[0] == "source") {
+    for (const auto& item : items) {
+      if (item.name.empty()) continue;
+      if (item.type == "source") {
         std::vector<std::string> argv = {"reprepro", "-b", base.string(), "removesrc",
-                                         d->codename, parts[1]};
-        if (parts.size() > 2 && !parts[2].empty()) argv.push_back(parts[2]);
+                                         d->codename, item.name};
+        if (!item.version.empty()) argv.push_back(item.version);
         add(std::move(argv), true);
-      } else if (parts[0] == "deb") {
+      } else if (item.type == "deb") {
         std::vector<std::string> argv = {"reprepro", "-b",         base.string(), "-C",
                                          comp,      "-T",         "deb",         "remove",
-                                         d->codename, parts[1]};
-        if (parts.size() > 2 && !parts[2].empty()) argv.push_back(parts[2]);
+                                         d->codename, item.name};
+        if (!item.version.empty()) argv.push_back(item.version);
         add(std::move(argv), true);
       }
     }
     if (cmds.empty()) {
-      return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.no_sets_selected", lang));
+      out.status = 422;
+      out.code = "no_items";
+      out.message = tr_lang("web.no_sets_selected", lang);
+      return out;
     }
     add({"reprepro", "-b", base.string(), "export", d->codename}, false);
   } else if (action == "export") {
@@ -1301,10 +1493,10 @@ Resp handle_manage(Server& s, Req& req, Lang lang, const std::string& repo_name,
     add({"reprepro", "-b", base.string(), "deleteunreferenced"}, true);
   }
 
-  std::string result = "/repo/" + url_encode(repo.name) + "/" + url_encode(repo.codename) + "/" +
-                       url_encode(repo.component);
+  std::string result = target_url(repo);
   auto srv = s.shared_from_this();
   std::string job = s.jobs.start("maintenance", [srv, cmds, base, result, lang](web::Job& j) mutable {
+    j.set_result_url(result);
     std::lock_guard<std::mutex> lg(srv->publish_mu);
     ExecResult er = execute_commands(cmds, base, [&](std::string_view text) { j.append_log(text); });
     for (const auto& r : er.results) {
@@ -1312,51 +1504,130 @@ Resp handle_manage(Server& s, Req& req, Lang lang, const std::string& repo_name,
     }
     j.finish(result, er.all_ok ? "" : tr_lang("web.publish_failed", lang));
   });
-  return redirect("/jobs/" + job + "?next=" + url_encode(result));
+  out.ok = true;
+  out.status = 202;
+  out.job_id = job;
+  out.result_url = result;
+  return out;
 }
 
-bool valid_package_name(const std::string& name) {
-  if (name.empty() || name.size() > 200) return false;
-  for (char c : name) {
-    if (!(c >= 'a' && c <= 'z') && !(c >= '0' && c <= '9') && c != '+' && c != '-' && c != '.' &&
-        c != '_')
-      return false;
+Resp handle_manage(Server& s, Req& req, Lang lang, const std::string& repo_name,
+                   const std::string& codename, const std::string& component) {
+  std::string action = req.form.count("action") ? req.form["action"] : "";
+  std::string typed = req.form.count("typed") ? req.form["typed"] : "";
+  std::vector<ManageItem> items;
+  for (const auto& [k, v] : req.pairs) {
+    if (k != "item") continue;
+    std::vector<std::string> parts;
+    std::size_t pos = 0;
+    while (pos <= v.size()) {
+      std::size_t bar = v.find('|', pos);
+      parts.push_back(v.substr(pos, bar == std::string::npos ? std::string::npos : bar - pos));
+      if (bar == std::string::npos) break;
+      pos = bar + 1;
+    }
+    if (parts.size() < 2 || parts[1].empty()) continue;
+    ManageItem item;
+    item.type = parts[0];
+    item.name = parts[1];
+    if (parts.size() > 2) item.version = parts[2];
+    items.push_back(std::move(item));
   }
-  return true;
+  ManageOutcome res =
+      start_manage(s, repo_name, codename, component, action, items, typed, lang);
+  if (!res.ok) {
+    int status = res.status == 404 ? MHD_HTTP_NOT_FOUND
+                                   : (res.status >= 500 ? MHD_HTTP_INTERNAL_SERVER_ERROR
+                                                        : MHD_HTTP_BAD_REQUEST);
+    return error_page(lang, status, std::to_string(status), res.message);
+  }
+  return redirect("/jobs/" + res.job_id + "?next=" + url_encode(res.result_url));
+}
+
+OverrideOutcome add_overrides(Server& s, const std::string& repo_name,
+                              const std::vector<std::string>& packages) {
+  OverrideOutcome out;
+  std::lock_guard<std::mutex> lg(s.publish_mu);
+  const Repo* rp = find_repo(s.cfg, repo_name);
+  if (!rp) {
+    out.status = 404;
+    out.code = "repo_not_found";
+    out.message = tr_lang("web.repo_not_found", s.default_lang);
+    return out;
+  }
+  RepoConf conf = parse_repo_conf(repo_conf_path(*rp));
+  if (!conf.ok) {
+    out.status = 400;
+    out.code = "repo_config_error";
+    out.message = conf.error;
+    return out;
+  }
+  if (packages.empty()) {
+    out.status = 400;
+    out.code = "bad_request";
+    out.message = tr_lang("web.bad_request", s.default_lang);
+    return out;
+  }
+  for (const auto& p : packages) {
+    if (!valid_package_name(p)) {
+      out.status = 400;
+      out.code = "invalid_package_name";
+      out.message = tr_lang("web.bad_request", s.default_lang);
+      return out;
+    }
+  }
+  fs::path base = effective_base(*rp, conf);
+  fs::path file = overrides_path(base);
+  std::error_code ec;
+  fs::create_directories(file.parent_path(), ec);
+  if (ec) {
+    out.status = 500;
+    out.code = "override_write_failed";
+    out.message = ec.message();
+    return out;
+  }
+  Overrides ov = load_overrides(base);
+  std::ofstream out_file(file, std::ios::app);
+  if (!out_file) {
+    out.status = 500;
+    out.code = "override_write_failed";
+    out.message = tr_lang("web.overrides_bad", s.default_lang);
+    return out;
+  }
+  for (const auto& p : packages) {
+    if (ov.count(p)) {
+      out.skipped.push_back(p);
+      continue;
+    }
+    out_file << p << " optional misc\n";
+    ov[p] = OverrideEntry{};
+    out.added.push_back(p);
+  }
+  out_file.flush();
+  if (!out_file) {
+    out.status = 500;
+    out.code = "override_write_failed";
+    out.message = tr_lang("web.overrides_bad", s.default_lang);
+    return out;
+  }
+  out.ok = true;
+  out.status = 200;
+  return out;
 }
 
 Resp handle_overrides(Server& s, Req& req, Lang lang) {
-  std::lock_guard<std::mutex> lg(s.publish_mu);
   std::string repo_name = req.form.count("repo") ? req.form["repo"] : "";
-  const Repo* rp = find_repo(s.cfg, repo_name);
-  if (!rp) return error_page(lang, MHD_HTTP_NOT_FOUND, "404", tr_lang("web.repo_not_found", lang));
-  RepoConf conf = parse_repo_conf(repo_conf_path(*rp));
-  if (!conf.ok) return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", conf.error);
-  fs::path base = effective_base(*rp, conf);
-  fs::path file = overrides_path(base);
   std::vector<std::string> packages;
   for (const auto& [k, v] : req.pairs) {
-    if (k != "package") continue;
-    if (!valid_package_name(v)) {
-      return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.bad_request", lang));
-    }
-    packages.push_back(v);
+    if (k == "package") packages.push_back(v);
   }
-  if (packages.empty()) {
-    return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.bad_request", lang));
+  OverrideOutcome res = add_overrides(s, repo_name, packages);
+  if (!res.ok) {
+    int status = res.status == 404 ? MHD_HTTP_NOT_FOUND
+                                   : (res.status >= 500 ? MHD_HTTP_INTERNAL_SERVER_ERROR
+                                                        : MHD_HTTP_BAD_REQUEST);
+    return error_page(lang, status, std::to_string(status), res.message);
   }
-  std::error_code ec;
-  fs::create_directories(file.parent_path(), ec);
-  if (ec) return error_page(lang, MHD_HTTP_INTERNAL_SERVER_ERROR, "500", ec.message());
-  Overrides ov = load_overrides(base);
-  std::ofstream out(file, std::ios::app);
-  if (!out) return error_page(lang, MHD_HTTP_INTERNAL_SERVER_ERROR, "500", tr_lang("web.overrides_bad", lang));
-  for (const auto& p : packages) {
-    if (ov.count(p)) continue;
-    out << p << " optional misc\n";
-  }
-  out.flush();
-  if (!out) return error_page(lang, MHD_HTTP_INTERNAL_SERVER_ERROR, "500", tr_lang("web.overrides_bad", lang));
   return redirect("/?msg=" + url_encode(tr_lang("web.overrides_ok", lang)));
 }
 
@@ -1502,6 +1773,8 @@ void fill_request(Req& req, Conn& con, MHD_Connection* connection, const char* u
   req.too_large = con.too_large;
   req.error = con.error;
   req.files = con.files;
+  req.body = con.body;
+  req.content_type = get_header(connection, "Content-Type");
   if (con.multipart) {
     req.pairs = con.fields;
     if (req.pairs.empty()) {
@@ -1595,7 +1868,12 @@ MHD_Result answer(void* cls, MHD_Connection* connection, const char* url, const 
   Req req;
   fill_request(req, *c, connection, url, method);
   Lang lang = request_lang(*s, req, connection);
-  Resp r = c->post ? handle_post(*s, req, lang) : handle_get(*s, req, lang, connection);
+  Resp r;
+  if (web::starts_with(url, "/api/v1")) {
+    r = handle_api(*s, req, lang);
+  } else {
+    r = c->post ? handle_post(*s, req, lang) : handle_get(*s, req, lang, connection);
+  }
   send_response(connection, r, lang);
   return MHD_YES;
 }
@@ -1699,8 +1977,6 @@ void cleanup_previews(Server& s, bool all) {
     }
   }
 }
-
-}  // namespace
 
 int run_web(const Config& cfg, const fs::path& cfg_path, const std::string& listen_override) {
   auto s = std::make_shared<Server>();

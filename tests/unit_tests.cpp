@@ -25,6 +25,7 @@
 #include <archive_entry.h>
 
 #include "archive_util.hpp"
+#include "web/json.hpp"
 #endif
 
 namespace fs = std::filesystem;
@@ -1219,6 +1220,44 @@ static void test_archive_extract() {
 
   fs::remove_all(dir);
 }
+
+static void test_json() {
+  using rpp::web::Json;
+  Json v;
+  std::string err;
+  CHECK(Json::parse(R"({"a":1,"b":[true,false,null,"x\n\u4f60\u597d"],"c":1.5})", &v, &err));
+  CHECK(v.is_object());
+  CHECK(v.find("a") && v.find("a")->as_int() == 1);
+  CHECK(v.find("b") && v.find("b")->is_array() && v.find("b")->size() == 4);
+  CHECK(v.find("b")->as_array()[0].as_bool());
+  CHECK(!v.find("b")->as_array()[1].as_bool());
+  CHECK(v.find("b")->as_array()[2].is_null());
+  CHECK(v.find("b")->as_array()[3].as_string() == "x\n你好");
+  CHECK(v.find("c") && v.find("c")->is_number());
+
+  // Round trip escapes and nested containers.
+  Json o = Json::object();
+  o["text"] = Json::string("quote \" slash \\ line\n");
+  o["n"] = Json::integer(-42);
+  o["arr"] = Json::array();
+  o["arr"].push_back(Json::boolean(true));
+  std::string dumped = o.dump();
+  Json back;
+  CHECK(Json::parse(dumped, &back, &err));
+  CHECK(back.find("text") && back.find("text")->as_string() == "quote \" slash \\ line\n");
+  CHECK(back.find("n") && back.find("n")->as_int() == -42);
+  CHECK(back.find("arr") && back.find("arr")->as_array()[0].as_bool());
+
+  // Malformed inputs are rejected rather than silently truncated.
+  CHECK(!Json::parse("", &v, &err));
+  CHECK(!Json::parse("{", &v, &err));
+  CHECK(!Json::parse("{\"a\":1,}", &v, &err));
+  CHECK(!Json::parse("{\"a\":1,\"a\":2}", &v, &err));
+  CHECK(!Json::parse("[1,2] trailing", &v, &err));
+  CHECK(!Json::parse("01", &v, &err));
+  CHECK(!Json::parse("\"unterminated", &v, &err));
+  CHECK(!Json::parse("[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]", &v, &err));
+}
 #endif
 
 int main() {
@@ -1249,6 +1288,7 @@ int main() {
   test_smart_fixes();
 #if RPP_HAS_WEB
   test_archive_extract();
+  test_json();
 #endif
   std::error_code ec;
   fs::remove_all(cache, ec);

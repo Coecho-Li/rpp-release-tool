@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: rpp-release-tool
-Source: https://github.com/Jianyin-Li/rpp-release-tool
+Source: https://github.com/Coecho-Li/rpp-release-tool
 
 Files: *
 Copyright: 2026 Jianyin Li
