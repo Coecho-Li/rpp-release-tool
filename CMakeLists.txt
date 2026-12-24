@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(rpp-release-tool VERSION 0.4.0 LANGUAGES CXX)
+project(rpp-release-tool VERSION 0.5.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -76,10 +76,12 @@ endif()
 if(RPP_HAVE_WEB)
   add_library(rpp_web STATIC
     src/archive_util.cpp
+    src/web/json.cpp
     src/web/util.cpp
     src/web/uploads.cpp
     src/web/assets.cpp
     src/web/pages.cpp
+    src/web/api.cpp
     src/web/server.cpp
   )
   target_include_directories(rpp_web PUBLIC
@@ -92,6 +94,7 @@ if(RPP_HAVE_WEB)
     ${LIBARCHIVE_LIBRARY}
     Threads::Threads)
   target_compile_definitions(rpp_web PUBLIC RPP_HAS_WEB=1)
+  target_compile_definitions(rpp_web PRIVATE RPP_VERSION="${PROJECT_VERSION}")
 endif()
 
 add_executable(rpp-release-tool
@@ -120,12 +123,14 @@ add_test(NAME integration COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/integra
 if(RPP_HAVE_WEB)
   add_test(NAME web_smoke COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/web_smoke.sh $<TARGET_FILE:rpp-release-tool>)
   set_tests_properties(web_smoke PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
+  add_test(NAME api_smoke COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/api_smoke.sh $<TARGET_FILE:rpp-release-tool>)
+  set_tests_properties(api_smoke PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
 endif()
 
 # --- install / packaging ----------------------------------------------------
 include(GNUInstallDirs)
 install(TARGETS rpp-release-tool RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES README.md LICENSE
+install(FILES README.md LICENSE docs/api-v1.md
         DESTINATION ${CMAKE_INSTALL_DOCDIR})
 install(FILES examples/config.toml
         DESTINATION ${CMAKE_INSTALL_DOCDIR}/examples)
@@ -143,7 +148,7 @@ set(CPACK_PACKAGE_CONTACT "Jianyin Li <lixiaotumail@163.com>")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "reprepro release gate TUI")
 set(CPACK_PACKAGE_DESCRIPTION "Scan and validate .deb/.dsc artifacts, preview the reprepro diff, publish through reprepro, verify the result, and maintain published packages.")
 set(CPACK_DEBIAN_PACKAGE_DESCRIPTION "${CPACK_PACKAGE_DESCRIPTION}")
-set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/Jianyin-Li/rpp-release-tool")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/Coecho-Li/rpp-release-tool")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
 set(CPACK_PACKAGE_INSTALL_DIRECTORY "rpp-release-tool")
 set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")

@@ -1,3 +1,19 @@
+rpp-release-tool (0.5.0) trixie; urgency=medium
+
+  * 新增版本化 JSON API `/api/v1/*`，由可选 `--web` 进程提供，与浏览器
+    界面共享上传、智能修复、检查/差异预览、发布、同步与仓库维护逻辑。
+  * API 覆盖上传与任务状态、预览与发布确认、外部源同步配置/运行、
+    已发布包查询与仓库维护、`conf/overrides` 追加；异步操作返回 job ID，
+    统一 JSON 错误信封和不依赖浏览器的状态码。
+  * API 不使用 cookie，因此无需 CSRF；认证仍沿用原有部署边界（无内置
+    认证，靠 systemd socket、Unix socket、loopback 或反向代理保护）。
+  * 保留现有 HTML 界面、TUI、CLI、`/healthz` 与 `/api/jobs/{id}` 的
+    原有行为；预览仍为一小时有效且发布成功后单次消费。
+  * 新增 `docs/api-v1.md`、`tests/api_smoke.sh` 以及 JSON 解析/序列化单元
+    测试。
+
+ -- Jianyin Li <jianyin@sparkorg.dpdns.org>  Thu, 24 Dec 2026 22:00:00 +0800
+
 rpp-release-tool (0.4.0) trixie; urgency=medium
 
   * 新增选择性外部源同步：在 config.toml 中用 `[[sync]]` 声明外部 apt
