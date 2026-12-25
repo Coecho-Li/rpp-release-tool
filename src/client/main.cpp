@@ -41,6 +41,7 @@ struct Global {
   bool notify = true;
   bool no_notify = false;
   bool quiet = false;
+  bool non_interactive = false;
   bool show_unchanged = false;
   bool show_unchanged_set = false;
   bool version = false;
@@ -92,6 +93,8 @@ Global options:
       --json             Print a single JSON document on stdout
       --no-notify        Disable Linux desktop notifications (notify-send)
   -q, --quiet            Suppress progress and streamed job logs
+      --non-interactive  Script mode: never read stdin or prompt; every
+                         confirmation must be passed explicitly (alias: --script)
       --show-unchanged   Show unchanged entries in preview trees
   -V, --version          Show client version
   -h, --help             Show this help
@@ -212,6 +215,8 @@ Options:
   --ack                  Acknowledge warnings
   --typed <codename>     Confirm same-version replacement
   --yes                  Skip the final confirmation prompt
+  --non-interactive      Never prompt on stdin (alias: --script); requires
+                         --ack/--typed/--yes where applicable
 )HELP";
 
 const char* kJobHelp = R"HELP(Usage: rpp-client job <job-id> [--follow]
@@ -341,6 +346,8 @@ Global prescan(const std::vector<std::string>& argv, std::vector<std::string>* r
       g.notify = false;
     } else if (a == "--quiet" || a == "-q") {
       g.quiet = true;
+    } else if (a == "--non-interactive" || a == "--script") {
+      g.non_interactive = true;
     } else if (a == "--show-unchanged") {
       g.show_unchanged = true;
       g.show_unchanged_set = true;
@@ -690,7 +697,7 @@ int run_publish_flow(const Api& api, const Global& g, const web::Json& preview,
                                    : std::string{};
   const std::string target_text =
       target_ptr && target_ptr->is_object() ? target_string(*target_ptr) : "(unknown)";
-  const bool interactive = ::isatty(STDIN_FILENO) != 0;
+  const bool interactive = !g.non_interactive && ::isatty(STDIN_FILENO) != 0;
 
   bool ack = opts.ack;
   if (jbool(preview, "needs_ack") && !ack) {
@@ -1308,7 +1315,7 @@ int run_manage(const Api& api, const Global& g, const std::string& action,
   if (action != "export") {
     if (has_confirm) {
       confirm = confirm_arg;
-    } else if (::isatty(STDIN_FILENO)) {
+    } else if (!g.non_interactive && ::isatty(STDIN_FILENO)) {
       std::string answer;
       if (!read_line("Type the codename \"" + codename + "\" to confirm " + action + ": ",
                      &answer)) {
@@ -1411,7 +1418,7 @@ int cmd_repo(const Api& api, const Global& g, const std::vector<std::string>& ar
     const std::string repo = pa.pos[0];
     std::vector<std::string> packages(pa.pos.begin() + 1, pa.pos.end());
     if (!pa.has("--yes")) {
-      if (::isatty(STDIN_FILENO)) {
+      if (!g.non_interactive && ::isatty(STDIN_FILENO)) {
         std::string answer;
         if (!read_line("Append " + std::to_string(packages.size()) +
                            " override(s) to " + repo + "'s conf/overrides? [y/N] ",

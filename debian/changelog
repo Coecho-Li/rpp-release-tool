@@ -1,3 +1,13 @@
+rpp-release-tool (0.6.1) trixie; urgency=medium
+
+  * `rpp-client` 新增脚本模式参数 `--non-interactive`（别名 `--script`）：
+    即使 stdin 是终端也绝不读取输入或等待交互提示，所有确认必须显式传参。
+  * 默认仍为交互式；警告确认、同版本覆盖 codename、最终发布确认及
+    删除/清理/overrides 确认在脚本模式下分别要求 `--ack`、`--typed`、
+    `--yes`、`--confirm`。
+
+ -- Jianyin Li <jianyin@sparkorg.dpdns.org>  Fri, 25 Dec 2026 14:00:00 +0800
+
 rpp-release-tool (0.6.0) trixie; urgency=medium
 
   * 新增独立的 Linux 命令行客户端 `rpp-client`：直接调用 `/api/v1`，

@@ -188,6 +188,56 @@ raise SystemExit(0 if e["error"]["code"] == "confirmation_required" else 1)
 PYEOF
 rpp preview show "$PV2" | grep -q "Preview $PV2" || fail "failed publish gate consumed preview"
 
+say "interactive default and script mode (no stdin wait)"
+rpp --script --json info > /dev/null || fail "--script alias not accepted"
+python3 - "$CLIENT" "$WORK/client.toml" "$PV2" <<'PYEOF' || fail "interactive/script mode stdin behavior failed"
+import json, os, pty, subprocess, sys
+
+client, cfg, pv = sys.argv[1:4]
+
+# Default mode is interactive when stdin is a terminal: it prompts and accepts "n".
+master, slave = pty.openpty()
+p = subprocess.Popen(
+    [client, "--config", cfg, "publish", "--preview", pv],
+    stdin=slave, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+os.close(slave)
+os.write(master, b"n\n")
+try:
+    out, err = p.communicate(timeout=5)
+except subprocess.TimeoutExpired:
+    p.kill()
+    out, err = p.communicate()
+    raise SystemExit("default interactive mode did not prompt/read stdin")
+finally:
+    os.close(master)
+if p.returncode != 2 or b"Warnings require acknowledgement" not in err:
+    raise SystemExit("default interactive prompt did not cancel warnings")
+
+# Script mode must not wait on stdin even when stdin is a terminal.
+master, slave = pty.openpty()
+p = subprocess.Popen(
+    [client, "--config", cfg, "--non-interactive", "--json", "publish",
+     "--preview", pv, "--yes"],
+    stdin=slave, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+os.close(slave)
+try:
+    out, err = p.communicate(timeout=5)
+except subprocess.TimeoutExpired:
+    p.kill()
+    out, err = p.communicate()
+    raise SystemExit("script mode waited on stdin")
+finally:
+    os.close(master)
+if p.returncode != 2:
+    raise SystemExit(f"script mode returned {p.returncode}, expected 2")
+try:
+    code = json.loads(err)["error"]["code"]
+except Exception:
+    raise SystemExit("script mode did not produce JSON ack_required error")
+if code != "ack_required":
+    raise SystemExit(f"script mode error code {code}, expected ack_required")
+PYEOF
+
 say "smart fixes"
 mkdir -p "$WORK/dup/a" "$WORK/dup/b"
 printf 'Source: hello\nVersion: 1.0-1\n' > "$WORK/dup/a/hello_1.0-1.dsc"

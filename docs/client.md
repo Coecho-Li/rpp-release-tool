@@ -41,6 +41,9 @@ show_unchanged = false    # 预览变更树是否显示未变更项
     --json             在 stdout 输出单个 JSON 文档（错误 JSON 写入 stderr）
     --no-notify        禁用桌面通知
 -q, --quiet            不输出上传/任务进度和流式日志
+    --non-interactive  脚本模式（别名 --script）：绝不读取 stdin 或弹出提示；
+                       警告/覆盖/发布/删除等确认必须全部显式传参
+
     --show-unchanged   显示预览变更树中的未变更项
 -V, --version          显示版本
 -h, --help             显示帮助；也可用 `rpp-client help <command>`
@@ -81,21 +84,24 @@ rpp-client repo override <repo> [--yes] <package>...
 
 ### 发布确认
 
-`publish` 会先上传（如果给了文件）、等待解包、创建并显示预览，然后执行确认：
+`publish` 默认是交互式：在终端会依次询问警告确认、同版本覆盖的 codename、
+最终发布确认。加 `--non-interactive`（别名 `--script`）进入脚本模式：即使
+stdin 是终端也绝不读取输入或等待提示，所有确认必须通过参数显式给出。
+`publish` 的处理顺序：
 
 - 预览被阻塞（`blocked=true`）时直接以退出码 1 结束，不发布。
-- 需要警告确认（`needs_ack=true`）时，交互终端会提示确认；非交互必须加
+- 需要警告确认（`needs_ack=true`）时，交互终端会提示确认；脚本模式必须加
   `--ack`，否则退出码 2。
-- 同版本覆盖（`replace=true`）必须输入目标 codename（或用
-  `--typed <codename>`），否则退出码 2。被拒绝的确认不会消费预览。
-- 最后还需要发布确认；`--yes` 跳过这一步。`--ack`/`--typed` 不会被
-  `--yes` 自动补全，避免非交互误发布。
+- 同版本覆盖（`replace=true`）交互终端会要求输入目标 codename；脚本模式
+  必须用 `--typed <codename>`，否则退出码 2。被拒绝的确认不会消费预览。
+- 最后还需要发布确认；交互终端会询问，脚本模式必须加 `--yes`。
+  `--ack`/`--typed` 不会被 `--yes` 自动补全，避免非交互误发布。
 - `--dry-run` 只创建并显示预览，不发布。
 
-非交互发布示例：
+脚本模式发布示例：
 
 ```bash
-rpp-client publish --upload <upload-id> \
+rpp-client --non-interactive publish --upload <upload-id> \
   --ack --typed trixie --yes
 ```
 
@@ -109,8 +115,9 @@ rpp-client upload-fix <upload-id> --all      # 应用所有建议修复
 rpp-client repo override spark hello --yes   # 追加 conf/overrides
 ```
 
-`repo clean` 和 `repo delete` 必须在交互终端输入 codename，或非交互传入
-`--confirm <codename>`；否则在发送请求前就以退出码 2 结束。`remove` 的
+`repo clean` 和 `repo delete` 默认在交互终端提示输入 codename；脚本模式
+（`--non-interactive`/`--script`）下必须传入 `--confirm <codename>`，否则
+在发送请求前就以退出码 2 结束。`remove` 的
 条目语法为 `[deb:|src:|source:]NAME[=VERSION]`。仓库写入仍只通过 reprepro，
 唯一例外是显式确认的 `conf/overrides` 追加流程。
 
