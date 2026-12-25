@@ -114,8 +114,10 @@ rpp-client repo override <repo> [--yes] <package>...
 ### 交互模式
 
 默认是交互式、人类可读输出。直接运行 `rpp-client` 会打开交互菜单；也可以在具体
-命令中省略 ID 或参数，客户端会从服务端读取可选项并用编号列表询问，免去手工查询
-和复制 `upload_id`、`preview_id`、`job_id` 或同步任务名：
+命令中省略 ID 或参数，客户端会从服务端读取可选项并显示**行内选择列表**（不是全屏
+TUI）：用 `↑/↓` 移动、`Enter` 确认，直接输入文字可实时筛选，多选列表用`空格`
+勾选；直接输入编号后回车仍作为 fallback。这样可以免去手工查询和复制 `upload_id`、
+`preview_id`、`job_id` 或同步任务名：
 
 - `upload-show`、`upload-fix`、`preview`、`publish`、`job`：省略 ID 时选择上传/预览/任务。
 - `upload`、`preview`、`publish`：未指定目标时列出仓库/codename/component，可选自动推断。

@@ -1,3 +1,11 @@
+rpp-release-tool (0.6.5) trixie; urgency=medium
+
+  * `rpp-client` 交互选择改为行内列表：支持 ↑/↓ 移动、Enter 确认、输入文字
+    实时筛选、空格多选，不再是必须输入编号；编号输入保留为 fallback，且不使用
+    全屏 TUI。`upload-show`/`preview`/`publish`/`repo delete` 等交互选择均适用。
+
+ -- Jianyin Li <jianyin@sparkorg.dpdns.org>  Fri, 25 Dec 2026 19:00:00 +0800
+
 rpp-release-tool (0.6.4) trixie; urgency=medium
 
   * 为 `rpp-client` 和 `rpp-release-tool` 增加 bash、zsh、fish 自动补全，

@@ -1,6 +1,6 @@
 # rpp-release-tool
 
-版本：**0.6.4**
+版本：**0.6.5**
 
 reprepro 的**发布前置闸门**：扫描产物目录（默认向下 3 级，可识别按扩展名分目录的发布包；扫描结果按 `Source`/`Version` 自动归类成多个包） → 校验 `.deb` / `.dsc` → 预检目标仓库 → 预览变更树 → 确认 → 真正执行 reprepro → 发布后核对。
 
@@ -72,13 +72,13 @@ bash scripts/make-repo-tar.sh build-out dist
 
 输出：
 
-- `rpp-release-tool_0.6.4_<arch>.deb`：服务端，安装 `/usr/bin/rpp-release-tool`、文档与示例配置（`/usr/share/doc/rpp-release-tool/`，示例配置为 `examples/config.toml`），以及 bash/zsh/fish 自动补全（`/usr/share/bash-completion/completions/rpp-release-tool`、`/usr/share/zsh/vendor-completions/_rpp-release-tool`、`/usr/share/fish/vendor_completions.d/rpp-release-tool.fish`）。
-- `rpp-client_0.6.4_<arch>.deb`：客户端，安装 `/usr/bin/rpp-client`、文档与示例配置（`/usr/share/doc/rpp-client/`，示例配置为 `examples/client.toml`），以及 bash/zsh/fish 自动补全（`/usr/share/bash-completion/completions/rpp-client`、`/usr/share/zsh/vendor-completions/_rpp-client`、`/usr/share/fish/vendor_completions.d/rpp-client.fish`）；可按需单独安装，不会强制安装服务端。
-- `rpp-release-tool-0.6.4-linux-<arch>`、`rpp-client-0.6.4-linux-<arch>`：原始二进制（dh_strip 已 strip）。
-- `rpp-release-tool_0.6.4_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
-- `rpp-release-tool-0.6.4-repo.tar`：**不压缩**，包含：
+- `rpp-release-tool_0.6.5_<arch>.deb`：服务端，安装 `/usr/bin/rpp-release-tool`、文档与示例配置（`/usr/share/doc/rpp-release-tool/`，示例配置为 `examples/config.toml`），以及 bash/zsh/fish 自动补全（`/usr/share/bash-completion/completions/rpp-release-tool`、`/usr/share/zsh/vendor-completions/_rpp-release-tool`、`/usr/share/fish/vendor_completions.d/rpp-release-tool.fish`）。
+- `rpp-client_0.6.5_<arch>.deb`：客户端，安装 `/usr/bin/rpp-client`、文档与示例配置（`/usr/share/doc/rpp-client/`，示例配置为 `examples/client.toml`），以及 bash/zsh/fish 自动补全（`/usr/share/bash-completion/completions/rpp-client`、`/usr/share/zsh/vendor-completions/_rpp-client`、`/usr/share/fish/vendor_completions.d/rpp-client.fish`）；可按需单独安装，不会强制安装服务端。
+- `rpp-release-tool-0.6.5-linux-<arch>`、`rpp-client-0.6.5-linux-<arch>`：原始二进制（dh_strip 已 strip）。
+- `rpp-release-tool_0.6.5_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
+- `rpp-release-tool-0.6.5-repo.tar`：**不压缩**，包含：
   - 全部架构的 `.deb`
-  - `rpp-release-tool_0.6.4.dsc` + 源码 `rpp-release-tool_0.6.4.tar.xz`
+  - `rpp-release-tool_0.6.5.dsc` + 源码 `rpp-release-tool_0.6.5.tar.xz`
   - 每个架构的 `.buildinfo`
   
   解包后直接指向该目录，本工具会看到完整源码 + 两个二进制 + buildinfo，不再有 “only .deb / missing .buildinfo” 警告。
@@ -91,7 +91,7 @@ CI（`.github/workflows/ci.yml`）用 matrix 在 Debian trixie 里构建两种�
 | amd64 | `linux/amd64` |
 | arm64 | `linux/arm64`（QEMU） |
 
-每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.6.4-repo.tar`、`rpp-release-tool_0.6.4_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：amd64/arm64 的服务端与客户端 `.deb`（共 4 个）、`rpp-release-tool` 与 `rpp-client` 的原始二进制、repo tar、all tar、校验和文件。
+每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.6.5-repo.tar`、`rpp-release-tool_0.6.5_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：amd64/arm64 的服务端与客户端 `.deb`（共 4 个）、`rpp-release-tool` 与 `rpp-client` 的原始二进制、repo tar、all tar、校验和文件。
 
 ---
 
@@ -469,7 +469,7 @@ rpp-client repo override spark hello --yes
 rpp-client repo delete spark trixie --confirm trixie hello=1.0-1
 ```
 
-- 默认交互式且人类可读：直接运行 `rpp-client` 会打开交互菜单；在终端中省略 ID、目标、包或任务名时会列出编号选项让用户选择；`preview`/`publish` 仍会提示确认。
+- 默认交互式且人类可读：直接运行 `rpp-client` 会打开交互菜单；在终端中省略 ID、目标、包或任务名时会显示行内选择列表，可用 `↑/↓` + `Enter`、输入文字实时筛选、空格多选；直接输入编号后回车仍作为 fallback。不使用全屏 TUI；`preview`/`publish` 仍会提示确认。
 - 脚本模式加 `--non-interactive`（别名 `--script`）：自动使用 JSON 机器可读输出（等价于 `--json`）、绝不读取 stdin 或弹出提示、任何失败立即以非零退出码结束，所有确认必须通过参数给出。
 - 警告需 `--ack`、同版本覆盖需输入 codename（或 `--typed <codename>`），最后发布默认还要确认（`--yes` 跳过）；被拒绝的确认不会消费预览。
 - `repo clean/delete` 需要输入 codename 或 `--confirm <codename>`；`repo override` 追加 `conf/overrides` 默认需要确认，脚本模式用 `--yes`。
