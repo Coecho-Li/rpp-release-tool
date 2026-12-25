@@ -7,9 +7,9 @@
 
 ## 安装与连接
 
-`rpp-release-tool` 的 deb 包同时安装 `/usr/bin/rpp-client`。没有新增运行时
-库依赖；桌面通知使用可选的 `notify-send`（Debian/Ubuntu 的
-`libnotify-bin`），找不到时会静默跳过。
+客户端由独立的 `rpp-client` deb 包提供（`/usr/bin/rpp-client`），可以只安装客户端
+而不安装服务端。没有新增运行时库依赖；桌面通知使用可选的 `notify-send`
+（Debian/Ubuntu 的 `libnotify-bin`），找不到时会静默跳过。
 
 服务端地址按以下优先级解析：
 

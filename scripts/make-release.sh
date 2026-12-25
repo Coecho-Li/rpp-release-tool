@@ -61,15 +61,18 @@ echo "==> binary package ($ARCH)"
 dpkg-buildpackage -us -uc -b
 
 DEB="../rpp-release-tool_${VERSION}_${ARCH}.deb"
+CLIENT_DEB="../rpp-client_${VERSION}_${ARCH}.deb"
 BUILDINFO="../rpp-release-tool_${VERSION}_${ARCH}.buildinfo"
-cp "$DEB" "$BUILDINFO" "$DIST"/
+cp "$DEB" "$CLIENT_DEB" "$BUILDINFO" "$DIST"/
 
-echo "==> raw binary ($ARCH)"
+echo "==> raw binaries ($ARCH)"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 dpkg-deb -x "$DEB" "$TMP"
 cp "$TMP/usr/bin/rpp-release-tool" "$DIST/rpp-release-tool-${VERSION}-linux-${ARCH}"
 chmod 755 "$DIST/rpp-release-tool-${VERSION}-linux-${ARCH}"
+rm -rf "$TMP"/* "$TMP"/.[!.]* 2>/dev/null || true
+dpkg-deb -x "$CLIENT_DEB" "$TMP"
 cp "$TMP/usr/bin/rpp-client" "$DIST/rpp-client-${VERSION}-linux-${ARCH}"
 chmod 755 "$DIST/rpp-client-${VERSION}-linux-${ARCH}"
 

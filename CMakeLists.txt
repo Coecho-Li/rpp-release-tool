@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(rpp-release-tool VERSION 0.6.1 LANGUAGES CXX)
+project(rpp-release-tool VERSION 0.6.2 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -154,9 +154,12 @@ endif()
 
 # --- install / packaging ----------------------------------------------------
 include(GNUInstallDirs)
-install(TARGETS rpp-release-tool rpp-client RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES README.md LICENSE docs/api-v1.md docs/client.md
+install(TARGETS rpp-release-tool RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS rpp-client RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES README.md LICENSE docs/api-v1.md
         DESTINATION ${CMAKE_INSTALL_DOCDIR})
+install(FILES docs/client.md
+        DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/doc/rpp-client)
 install(FILES examples/config.toml
         DESTINATION ${CMAKE_INSTALL_DOCDIR}/examples)
 install(FILES examples/nginx.conf

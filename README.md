@@ -1,6 +1,6 @@
 # rpp-release-tool
 
-版本：**0.6.1**
+版本：**0.6.2**
 
 reprepro 的**发布前置闸门**：扫描产物目录（默认向下 3 级，可识别按扩展名分目录的发布包；扫描结果按 `Source`/`Version` 自动归类成多个包） → 校验 `.deb` / `.dsc` → 预检目标仓库 → 预览变更树 → 确认 → 真正执行 reprepro → 发布后核对。
 
@@ -72,12 +72,13 @@ bash scripts/make-repo-tar.sh build-out dist
 
 输出：
 
-- `rpp-release-tool_0.6.1_<arch>.deb`：安装 `/usr/bin/rpp-release-tool` 和 `/usr/bin/rpp-client`，文档在 `/usr/share/doc/rpp-release-tool/`。
-- `rpp-release-tool-0.6.1-linux-<arch>`、`rpp-client-0.6.1-linux-<arch>`：原始二进制（dh_strip 已 strip）。
-- `rpp-release-tool_0.6.1_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
-- `rpp-release-tool-0.6.1-repo.tar`：**不压缩**，包含：
+- `rpp-release-tool_0.6.2_<arch>.deb`：服务端，只安装 `/usr/bin/rpp-release-tool`，文档在 `/usr/share/doc/rpp-release-tool/`。
+- `rpp-client_0.6.2_<arch>.deb`：客户端，只安装 `/usr/bin/rpp-client`，文档在 `/usr/share/doc/rpp-client/`；可按需单独安装，不会强制安装服务端。
+- `rpp-release-tool-0.6.2-linux-<arch>`、`rpp-client-0.6.2-linux-<arch>`：原始二进制（dh_strip 已 strip）。
+- `rpp-release-tool_0.6.2_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
+- `rpp-release-tool-0.6.2-repo.tar`：**不压缩**，包含：
   - 全部架构的 `.deb`
-  - `rpp-release-tool_0.6.1.dsc` + 源码 `rpp-release-tool_0.6.1.tar.xz`
+  - `rpp-release-tool_0.6.2.dsc` + 源码 `rpp-release-tool_0.6.2.tar.xz`
   - 每个架构的 `.buildinfo`
   
   解包后直接指向该目录，本工具会看到完整源码 + 两个二进制 + buildinfo，不再有 “only .deb / missing .buildinfo” 警告。
@@ -90,7 +91,7 @@ CI（`.github/workflows/ci.yml`）用 matrix 在 Debian trixie 里构建两种�
 | amd64 | `linux/amd64` |
 | arm64 | `linux/arm64`（QEMU） |
 
-每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.6.1-repo.tar`、`rpp-release-tool_0.6.1_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：两个 `.deb`、`rpp-release-tool` 与 `rpp-client` 的原始二进制、repo tar、all tar、校验和文件。
+每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.6.2-repo.tar`、`rpp-release-tool_0.6.2_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：amd64/arm64 的服务端与客户端 `.deb`（共 4 个）、`rpp-release-tool` 与 `rpp-client` 的原始二进制、repo tar、all tar、校验和文件。
 
 ---
 
