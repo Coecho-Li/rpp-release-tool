@@ -180,7 +180,9 @@ Starts a repository maintenance job. `action` is one of:
   `confirm` equal to the codename and `items` is ignored.
 
 Each item is `{"type":"deb"|"source","name":"hello","version":"1.0-1"}`
-(`version` may be empty). Example:
+(`version` may be empty). Providing `version` deletes only that exact version
+of the package (for a `deb` this applies to the binary package in the selected
+component; for a `source` it is passed to `reprepro removesrc`). Example:
 
 ```json
 {
@@ -303,6 +305,11 @@ Unknown IDs are ignored. Fixes never touch the repository.
 
 ### Previews and publishing
 
+`GET /api/v1/previews` lists active previews (`{"previews":[summary, ...]}`,
+newest first). Each summary contains `id`, `upload_id`, `created_at`,
+`expires_at`, `target`, `blocked`, `needs_ack` and `replace`; it is used by the
+interactive `rpp-client` selectors.
+
 `POST /api/v1/uploads/{id}/previews`
 
 Creates a single-use publish preview. The body is optional; an empty body or
@@ -392,6 +399,10 @@ Response `202`:
 ```
 
 ### Jobs
+
+`GET /api/v1/jobs` lists recent jobs (`{"jobs":[summary, ...]}`, newest first).
+Each summary contains `id`, `kind`, `state`, `progress`, `error`, `created_at`
+and `result` (when present); it is used by the interactive client selectors.
 
 `GET /api/v1/jobs/{id}`
 

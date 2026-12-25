@@ -11,6 +11,9 @@
 #   unix:/run/rpp-release-tool/web.sock
 server = "http://127.0.0.1:8787"
 
+# Output language: auto (follow locale) | zh-CN | en-US.
+language = "auto"
+
 # Send Linux desktop notifications via notify-send when available.
 notify = true
 

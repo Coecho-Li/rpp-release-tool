@@ -43,6 +43,27 @@ std::string status_badge(Lang l, SetStatus s) {
   return "<span class=\"badge " + cls + "\">" + h(T(l, status_key(s))) + "</span>";
 }
 
+std::string maybe_T(Lang l, const std::string& key, const std::string& fallback) {
+  std::string value = T(l, key);
+  return value == key ? fallback : value;
+}
+
+std::string status_label(Lang l, const std::string& status) {
+  return maybe_T(l, "web.status." + status, status);
+}
+
+std::string job_state_label(Lang l, const std::string& state) {
+  return maybe_T(l, "web.job.state." + state, state);
+}
+
+std::string job_kind_label(Lang l, const std::string& kind) {
+  return maybe_T(l, "web.job.kind." + kind, kind);
+}
+
+std::string fix_kind_label(Lang l, const std::string& kind) {
+  return maybe_T(l, "web.fix.kind." + kind, kind);
+}
+
 std::string layout(Lang lang, const std::string& title, const std::string& nav,
                    const std::string& body, const std::string& flash) {
   const std::string lang_code = lang == Lang::ZhCN ? "zh-CN" : "en-US";
@@ -82,7 +103,7 @@ std::string upload_table(Lang lang, const std::vector<UploadRow>& uploads) {
      << h(T(lang, "web.files")) << "</th><th></th></tr></thead><tbody>";
   for (const auto& u : uploads) {
     os << "<tr><td class=\"mono\">" << h(format_time(u.created)) << "</td><td><span class=\"badge "
-       << status_class(u.status) << "\">" << h(u.status) << "</span></td><td>"
+       << status_class(u.status) << "\">" << h(status_label(lang, u.status)) << "</span></td><td>"
        << u.archives << "</td><td>" << u.files << " <span class=\"muted\">("
        << h(human_bytes(u.bytes)) << ")</span></td><td class=\"right\"><a class=\"button small\" href=\"/uploads/"
        << h(u.id) << "\">" << h(T(lang, "web.open")) << "</a></td></tr>";
@@ -249,7 +270,7 @@ std::string render_upload(Lang lang, const UploadView& view, const std::string& 
   os << "<section class=\"card\"><div class=\"card-head\"><div><h1>" << h(T(lang, "web.upload.detail"))
      << "</h1><p class=\"muted mono\">" << h(view.meta.id) << " · " << h(format_time(view.meta.created))
      << "</p></div><div class=\"row\"><span class=\"badge " << status_class(view.meta.status) << "\">"
-     << h(view.meta.status) << "</span><a class=\"button small\" href=\"/uploads/" << h(view.meta.id)
+     << h(status_label(lang, view.meta.status)) << "</span><a class=\"button small\" href=\"/uploads/" << h(view.meta.id)
      << "/browse\">" << h(T(lang, "web.browse")) << "</a></div></div>";
   if (!view.meta.error.empty()) {
     os << "<p class=\"alert bad\">" << h(view.meta.error) << "</p>";
@@ -356,7 +377,7 @@ std::string render_upload(Lang lang, const UploadView& view, const std::string& 
        << h(view.meta.id) << "/fix\"><input type=\"hidden\" name=\"csrf\" value=\"" << h(csrf) << "\">";
     for (const auto& f : view.fixes) {
       os << "<label class=\"check\"><input type=\"checkbox\" name=\"fix\" value=\"" << h(f.id)
-         << "\"" << (f.selected ? " checked" : "") << "><span><b>" << h(f.kind) << "</b> "
+         << "\"" << (f.selected ? " checked" : "") << "><span><b>" << h(fix_kind_label(lang, f.kind)) << "</b> "
          << h(f.detail) << "</span></label>";
     }
     os << "<div class=\"actions\"><button class=\"button\" type=\"submit\">" << h(T(lang, "web.fix.btn"))
@@ -488,15 +509,21 @@ std::string render_job(Lang lang, const std::string& job_id, const std::string& 
   (void)csrf;
   std::ostringstream os;
   os << "<section class=\"card\"><div class=\"card-head\"><div><h1>" << h(T(lang, "web.job"))
-     << "</h1><p class=\"muted mono\">" << h(job_id) << " · " << h(kind) << "</p></div>"
-     << "<span id=\"job-state\" class=\"badge info\">running</span></div>"
+     << "</h1><p class=\"muted mono\">" << h(job_id) << " · " << h(job_kind_label(lang, kind))
+     << "</p></div>"
+     << "<span id=\"job-state\" class=\"badge info\">" << h(T(lang, "web.job.state.running"))
+     << "</span></div>"
      << "<div class=\"progress\"><div id=\"job-progress\"></div></div>"
      << "<pre id=\"job-log\" class=\"log tall\"></pre>"
      << "<div id=\"job-error\" class=\"alert bad\" hidden></div>"
      << "<div class=\"actions\"><a id=\"job-next\" class=\"button\" href=\"" << h(next.empty() ? "/uploads" : next)
      << "\"" << (next.empty() ? " hidden" : "") << ">" << h(T(lang, "web.continue")) << "</a>"
      << "<a class=\"button\" href=\"/\">" << h(T(lang, "web.nav.home")) << "</a></div></section>";
-  os << "<div id=\"job-page\" data-job=\"" << h(job_id) << "\" data-next=\"" << h(next) << "\"></div>";
+  os << "<div id=\"job-page\" data-job=\"" << h(job_id) << "\" data-next=\"" << h(next)
+     << "\" data-state-queued=\"" << h(T(lang, "web.job.state.queued"))
+     << "\" data-state-running=\"" << h(T(lang, "web.job.state.running"))
+     << "\" data-state-done=\"" << h(T(lang, "web.job.state.done"))
+     << "\" data-state-failed=\"" << h(T(lang, "web.job.state.failed")) << "\"></div>";
   return layout(lang, T(lang, "web.job"), "uploads", os.str(), {});
 }
 
@@ -530,7 +557,8 @@ std::string render_packages(Lang lang, const PackagesView& view, const std::stri
         if (i) os << " ";
         os << h(it.archs[i]);
       }
-      os << "</td><td>" << (it.source ? "source" : "binary") << "</td></tr>";
+      os << "</td><td>"
+         << h(T(lang, it.source ? "web.type.source" : "web.type.binary")) << "</td></tr>";
     }
     os << "</tbody></table>";
     os << "<label class=\"field\"><span>" << h(T(lang, "web.type_to_confirm")) << "</span>"

@@ -998,9 +998,10 @@ void prepare_maint_delete(App& a) {
       if (!it.version.empty()) v.push_back(it.version);
       cmds.push_back(make_cmd(std::move(v), true));
     } else {
-      cmds.push_back(make_cmd({"reprepro", "-b", base.string(), "-C", a.component, "-T", "deb",
-                               "remove", a.codename, it.name},
-                              true));
+      std::vector<std::string> v = {"reprepro", "-b", base.string(), "-C", a.component,
+                                    "-T", "deb", "remove", a.codename, it.name};
+      if (!it.version.empty()) v.push_back(it.version);
+      cmds.push_back(make_cmd(std::move(v), true));
     }
   }
   if (cmds.empty()) {

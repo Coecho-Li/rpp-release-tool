@@ -1,0 +1,129 @@
+#compdef rpp-client
+
+_rpp_client() {
+  local cur prev i w skip=0
+  local -a pos
+  cur="${words[CURRENT]}"
+  prev="${words[CURRENT-1]:-}"
+
+  for ((i=2; i<CURRENT; i++)); do
+    w="${words[i]}"
+    if (( skip )); then skip=0; continue; fi
+    case "$w" in
+      --server|-s|--config|-c|--lang|--target|--repo|--codename|--component|--sets|--confirm|--typed|--upload|--preview)
+        skip=1 ;;
+      -*) ;;
+      *) pos+=("$w") ;;
+    esac
+  done
+  local cmd="${pos[1]:-}"
+
+  if [[ "$cur" == --config=* ]]; then
+    compset -P '--config='
+    _files
+    return
+  fi
+
+  case "$prev" in
+    --config|-c) _files; return ;;
+    --lang) _values 'language' zh-CN en-US auto; return ;;
+    --server|-s|--target|--repo|--codename|--component|--sets|--confirm|--typed|--upload|--preview) return ;;
+  esac
+
+  local -a global_opts=(
+    '-s:Server address'
+    '--server:Server address'
+    '-c:Client config file'
+    '--config:Client config file'
+    '--lang:Output language'
+    '--json:Print a single JSON document'
+    '--no-notify:Disable desktop notifications'
+    '-q:Suppress progress and job logs'
+    '--quiet:Suppress progress and job logs'
+    '--non-interactive:Script mode without prompts'
+    '--script:Script mode without prompts'
+    '--show-unchanged:Show unchanged entries in preview trees'
+    '-V:Show client version'
+    '--version:Show client version'
+    '-h:Show help'
+    '--help:Show help'
+  )
+
+  if [[ "$cur" == -* ]]; then
+    local -a opts=("${global_opts[@]}")
+    if [[ "$cmd" == "preview" && "${pos[2]:-}" == "show" ]]; then
+      :
+    else
+      case "$cmd" in
+        upload)
+          opts+=('--target:Target repo or codename' '--repo:Target repository' '--codename:Target codename' '--component:Target component')
+          ;;
+        upload-fix)
+          opts+=('--all:Apply all suggested fixes')
+          ;;
+        preview)
+          opts+=('--target:Target repo or codename' '--repo:Target repository' '--codename:Target codename' '--component:Target component' '--sets:Package set indices')
+          ;;
+        publish)
+          opts+=('--upload:Existing upload id' '--preview:Existing preview id' '--target:Target repo or codename' '--repo:Target repository' '--codename:Target codename' '--component:Target component' '--sets:Package set indices' '--yes:Skip final publish confirmation' '--ack:Acknowledge warnings' '--dry-run:Stop after preview' '--typed:Confirm replacement codename')
+          ;;
+        job)
+          opts+=('--follow:Poll until the job finishes')
+          ;;
+        repo)
+          opts+=('--component:Target component' '--confirm:Type codename confirmation' '--yes:Skip override confirmation')
+          ;;
+      esac
+    fi
+    _describe -t options 'option' opts
+    return
+  fi
+
+  local -a commands=(
+    'info:Show server version, API version and limits'
+    'repos:List repositories and distributions'
+    'packages:List published packages'
+    'upload:Upload files and show scan result'
+    'uploads:List uploads'
+    'upload-show:Show upload details and fixes'
+    'upload-fix:Apply smart fixes'
+    'preview:Create or show a preview'
+    'publish:Upload, preview, confirm and publish'
+    'job:Show a job'
+    'sync:Manage and run sync jobs'
+    'repo:Repository maintenance'
+    'menu:Open the interactive menu'
+    'help:Show command help'
+  )
+
+  case "$cmd" in
+    "")
+      _describe -t commands 'rpp-client command' commands
+      ;;
+    help)
+      if (( ${#pos[@]} == 1 )); then
+        _describe -t commands 'rpp-client command' commands
+      fi
+      ;;
+    upload|publish)
+      _files
+      ;;
+    sync)
+      if (( ${#pos[@]} == 1 )); then
+        _values 'sync command' list show packages run
+      fi
+      ;;
+    repo)
+      if (( ${#pos[@]} == 1 )); then
+        _values 'repo command' export clean delete override
+      fi
+      ;;
+    preview)
+      if (( ${#pos[@]} == 1 )); then
+        _values 'preview command' show
+      fi
+      ;;
+  esac
+}
+
+_rpp_client "$@"

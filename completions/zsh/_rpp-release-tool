@@ -1,0 +1,56 @@
+#compdef rpp-release-tool
+
+_rpp_release_tool() {
+  local cur prev
+  cur="${words[CURRENT]}"
+  prev="${words[CURRENT-1]:-}"
+
+  if [[ "$cur" == --config=* ]]; then
+    compset -P '--config='
+    _files
+    return
+  fi
+
+  case "$prev" in
+    --config) _files; return ;;
+    --sync-dir) _directories; return ;;
+    --detail) _values 'detail level' summary normal full; return ;;
+    --lang) _values 'language' zh-CN en-US; return ;;
+    --repo|--codename|--component|--listen|--depth|--sync) return ;;
+  esac
+
+  if [[ "$cur" == -* ]]; then
+    local -a opts=(
+      '-h:Show help'
+      '--help:Show help'
+      '-V:Show version'
+      '--version:Show version'
+      '--config:Use this TOML config'
+      '--repo:Preselect repository'
+      '--codename:Preselect codename'
+      '--component:Preselect component'
+      '--no-tui:Plain text output for CI'
+      '--check-only:Check only without publishing'
+      '--show-config:Print effective config and exit'
+      '--print-cmd:Print reprepro commands and exit'
+      '--print-systemd:Print systemd examples and exit'
+      '--print-nginx:Print nginx example and exit'
+      '--ack:Acknowledge warnings non-interactively'
+      '--replace:Allow replacing an existing version'
+      '--no-cache:Ignore the .deb metadata cache'
+      '--detail:Detail level'
+      '--lang:Interface language'
+      '--depth:Subdirectory scan depth'
+      '--web:Start the browser UI'
+      '--listen:Override web listen address'
+      '--sync:Run a configured sync job'
+      '--sync-dir:Directory for synced packages'
+    )
+    _describe -t options 'option' opts
+    return
+  fi
+
+  _directories
+}
+
+_rpp_release_tool "$@"

@@ -845,7 +845,8 @@ UploadStartOutcome start_upload(Server& s, std::vector<fs::path> files,
   }
 
   auto srv = s.shared_from_this();
-  std::string job = s.jobs.start("extract", [srv, meta](web::Job& j) mutable {
+  std::string job = s.jobs.start("extract", [srv, meta, lang = current_lang()](web::Job& j) mutable {
+    set_lang(lang);
     web::UploadMeta m = meta;
     m.root = web::upload_root(srv->cfg.web);
     web::extract_upload(m, srv->cfg.web, j);
@@ -1003,6 +1004,7 @@ SyncRunOutcome start_sync_run(Server& s, const std::string& name, Lang lang) {
 
   auto srv = s.shared_from_this();
   std::string job_id = s.jobs.start("sync", [srv, meta, job, plan, lang](web::Job& j) mutable {
+    set_lang(lang);
     j.set_result_url("/uploads/" + meta.id);
     j.set_progress(5);
     j.append_log(trf_lang("web.sync.started", lang, job.name) + "\n");
@@ -1342,6 +1344,7 @@ PublishOutcome start_publish(Server& s, const std::string& preview_id, bool ack,
   auto srv = s.shared_from_this();
   auto copy = *pv;
   std::string job = s.jobs.start("publish", [srv, copy, lang](web::Job& j) mutable {
+    set_lang(lang);
     j.set_result_url("/uploads/" + copy.upload_id);
     std::lock_guard<std::mutex> lg(srv->publish_mu);
     j.append_log("publishing " + copy.repo.name + "/" + copy.repo.codename + "/" +
@@ -1496,6 +1499,7 @@ ManageOutcome start_manage(Server& s, const std::string& repo_name, const std::s
   std::string result = target_url(repo);
   auto srv = s.shared_from_this();
   std::string job = s.jobs.start("maintenance", [srv, cmds, base, result, lang](web::Job& j) mutable {
+    set_lang(lang);
     j.set_result_url(result);
     std::lock_guard<std::mutex> lg(srv->publish_mu);
     ExecResult er = execute_commands(cmds, base, [&](std::string_view text) { j.append_log(text); });
@@ -1868,6 +1872,9 @@ MHD_Result answer(void* cls, MHD_Connection* connection, const char* url, const 
   Req req;
   fill_request(req, *c, connection, url, method);
   Lang lang = request_lang(*s, req, connection);
+  // Checks, preflight and job logs call tr(); keep the request language
+  // thread-local so concurrent requests and the server default do not mix.
+  set_lang(lang);
   Resp r;
   if (web::starts_with(url, "/api/v1")) {
     r = handle_api(*s, req, lang);

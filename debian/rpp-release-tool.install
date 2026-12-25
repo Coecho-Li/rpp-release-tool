@@ -1,2 +1,5 @@
 usr/bin/rpp-release-tool
 usr/share/doc/rpp-release-tool
+usr/share/bash-completion/completions/rpp-release-tool
+usr/share/zsh/vendor-completions/_rpp-release-tool
+usr/share/fish/vendor_completions.d/rpp-release-tool.fish

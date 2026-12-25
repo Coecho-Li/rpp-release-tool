@@ -206,6 +206,12 @@ std::string asset_js() {
     const id = jobPage.dataset.job;
     const next = jobPage.dataset.next || '';
     const stateEl = $('#job-state');
+    const stateLabels = {
+      queued: jobPage.dataset.stateQueued || 'queued',
+      running: jobPage.dataset.stateRunning || 'running',
+      done: jobPage.dataset.stateDone || 'done',
+      failed: jobPage.dataset.stateFailed || 'failed'
+    };
     const logEl = $('#job-log');
     const bar = $('#job-progress');
     const errEl = $('#job-error');
@@ -215,7 +221,7 @@ std::string asset_js() {
         const r = await fetch('/api/jobs/' + encodeURIComponent(id), {cache:'no-store'});
         if (!r.ok) return;
         const j = await r.json();
-        if (stateEl) { stateEl.textContent = j.state; stateEl.className = 'badge ' + (j.state === 'failed' ? 'bad' : (j.state === 'done' ? 'ok' : 'info')); }
+        if (stateEl) { stateEl.textContent = stateLabels[j.state] || j.state; stateEl.className = 'badge ' + (j.state === 'failed' ? 'bad' : (j.state === 'done' ? 'ok' : 'info')); }
         if (logEl) logEl.textContent = j.log || '';
         if (bar) bar.style.width = (j.progress || 0) + '%';
         if (errEl) { errEl.hidden = !j.error; errEl.textContent = j.error || ''; }

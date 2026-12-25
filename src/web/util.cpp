@@ -280,6 +280,21 @@ std::shared_ptr<Job> JobManager::get(const std::string& id) const {
   return it == jobs_.end() ? nullptr : it->second;
 }
 
+std::vector<std::shared_ptr<Job>> JobManager::list() const {
+  std::lock_guard<std::mutex> lg(mu_);
+  std::vector<std::shared_ptr<Job>> out;
+  out.reserve(jobs_.size());
+  for (const auto& [id, job] : jobs_) {
+    (void)id;
+    out.push_back(job);
+  }
+  std::sort(out.begin(), out.end(), [](const auto& a, const auto& b) {
+    if (a->created != b->created) return a->created > b->created;
+    return a->id > b->id;
+  });
+  return out;
+}
+
 bool JobManager::wait_all(int timeout_seconds) const {
   const auto deadline =
       std::chrono::steady_clock::now() + std::chrono::seconds(std::max(0, timeout_seconds));

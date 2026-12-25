@@ -4,6 +4,8 @@
 #include <filesystem>
 #include <toml++/toml.hpp>
 
+#include "client/messages.hpp"
+
 namespace rpp::client {
 namespace {
 
@@ -48,7 +50,7 @@ bool load_client_config(const std::string& explicit_path, ClientConfig* out) {
   bool exists = std::filesystem::exists(path, ec);
   if (!exists) {
     if (!explicit_path.empty() || !env_value("RPP_RELEASE_CLIENT_CONFIG").empty()) {
-      cfg.error = "client config not found: " + path;
+      cfg.error = ctrf("c.cfg.not_found", path);
       if (out) *out = std::move(cfg);
       return false;
     }
@@ -62,17 +64,19 @@ bool load_client_config(const std::string& explicit_path, ClientConfig* out) {
     if (const toml::table* client = tbl["client"].as_table()) section = client;
     if (auto v = (*section)["server"].value<std::string>()) cfg.server = *v;
     else if (auto top = tbl["server"].value<std::string>()) cfg.server = *top;
+    if (auto v = (*section)["language"].value<std::string>()) cfg.language = *v;
+    else if (auto top = tbl["language"].value<std::string>()) cfg.language = *top;
     if (auto v = (*section)["notify"].value<bool>()) cfg.notify = *v;
     if (auto v = (*section)["show_unchanged"].value<bool>()) cfg.show_unchanged = *v;
     cfg.loaded = true;
     if (out) *out = std::move(cfg);
     return true;
   } catch (const toml::parse_error& e) {
-    cfg.error = "cannot parse client config " + path + ": " + std::string(e.description());
+    cfg.error = ctrf("c.cfg.parse", path, std::string(e.description()));
     if (out) *out = std::move(cfg);
     return false;
   } catch (const std::exception& e) {
-    cfg.error = "cannot read client config " + path + ": " + e.what();
+    cfg.error = ctrf("c.cfg.read", path, e.what());
     if (out) *out = std::move(cfg);
     return false;
   }

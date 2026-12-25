@@ -363,6 +363,19 @@ web::Json upload_detail_json(Server& s, const web::UploadMeta& meta,
   return o;
 }
 
+web::Json preview_summary_json(const Preview& pv) {
+  web::Json o = web::Json::object();
+  o["id"] = web::Json::string(pv.id);
+  o["upload_id"] = web::Json::string(pv.upload_id);
+  o["created_at"] = web::Json::string(iso_time(pv.created));
+  o["expires_at"] = web::Json::string(iso_time(pv.created + 3600));
+  o["target"] = target_from_repo(pv.repo);
+  o["blocked"] = web::Json::boolean(pv.blocked);
+  o["needs_ack"] = web::Json::boolean(pv.needs_ack);
+  o["replace"] = web::Json::boolean(pv.replace);
+  return o;
+}
+
 web::Json preview_json(Server& s, const Preview& pv) {
   web::Json o = web::Json::object();
   o["id"] = web::Json::string(pv.id);
@@ -402,6 +415,32 @@ web::Json preview_json(Server& s, const Preview& pv) {
 
   Overrides ov = load_overrides(effective_base(pv.repo, pv.conf));
   o["override_packages"] = string_array(missing_overrides(pv.art, ov));
+  return o;
+}
+
+web::Json job_summary_json(const web::Job& job) {
+  web::Json o = web::Json::object();
+  o["id"] = web::Json::string(job.id);
+  o["kind"] = web::Json::string(job.kind);
+  o["state"] = web::Json::string(job.snapshot_state());
+  o["progress"] = web::Json::integer(job.snapshot_progress());
+  o["error"] = web::Json::string(job.snapshot_error());
+  o["created_at"] = web::Json::string(iso_time(job.created));
+  const std::string result = job.snapshot_result();
+  if (result.empty()) {
+    o["result"] = web::Json();
+  } else {
+    web::Json rj = web::Json::object();
+    rj["url"] = web::Json::string(result);
+    static const std::string kUploads = "/uploads/";
+    if (web::starts_with(result, kUploads)) {
+      std::string rest = result.substr(kUploads.size());
+      std::size_t slash = rest.find_first_of("/?#");
+      std::string upload_id = rest.substr(0, slash);
+      if (!upload_id.empty()) rj["upload_id"] = web::Json::string(upload_id);
+    }
+    o["result"] = std::move(rj);
+  }
   return o;
 }
 
@@ -866,6 +905,26 @@ Resp handle_api(Server& s, Req& req, Lang lang) {
   }
 
   // ---- previews / publish --------------------------------------------------
+  if (seg.size() == 1 && seg[0] == "previews") {
+    if (!is_get) return method_not_allowed("GET");
+    web::Json root = web::Json::object();
+    web::Json arr = web::Json::array();
+    std::vector<std::shared_ptr<Preview>> previews;
+    {
+      std::lock_guard<std::mutex> lg(s.preview_mu);
+      for (const auto& [id, pv] : s.previews) {
+        (void)id;
+        if (pv) previews.push_back(pv);
+      }
+    }
+    std::sort(previews.begin(), previews.end(), [](const auto& a, const auto& b) {
+      if (a->created != b->created) return a->created > b->created;
+      return a->id > b->id;
+    });
+    for (const auto& pv : previews) arr.push_back(preview_summary_json(*pv));
+    root["previews"] = std::move(arr);
+    return json_response(MHD_HTTP_OK, root);
+  }
   if (seg.size() == 2 && seg[0] == "previews") {
     if (!is_get) return method_not_allowed("GET");
     std::shared_ptr<Preview> pv = lookup_preview(s, seg[1]);
@@ -898,6 +957,16 @@ Resp handle_api(Server& s, Req& req, Lang lang) {
   }
 
   // ---- jobs ----------------------------------------------------------------
+  if (seg.size() == 1 && seg[0] == "jobs") {
+    if (!is_get) return method_not_allowed("GET");
+    web::Json root = web::Json::object();
+    web::Json arr = web::Json::array();
+    for (const auto& job : s.jobs.list()) {
+      if (job) arr.push_back(job_summary_json(*job));
+    }
+    root["jobs"] = std::move(arr);
+    return json_response(MHD_HTTP_OK, root);
+  }
   if (seg.size() == 2 && seg[0] == "jobs") {
     if (!is_get) return method_not_allowed("GET");
     auto job = s.jobs.get(seg[1]);

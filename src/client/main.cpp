@@ -13,9 +13,11 @@
 #include "client/api.hpp"
 #include "client/config.hpp"
 #include "client/http.hpp"
+#include "client/messages.hpp"
 #include "client/json_util.hpp"
 #include "client/notify.hpp"
 #include "client/render.hpp"
+#include "i18n.hpp"
 
 #ifndef RPP_VERSION
 #define RPP_VERSION "unknown"
@@ -37,6 +39,7 @@ enum ExitCode {
 struct Global {
   std::string server;
   std::string config_path;
+  std::string lang;
   bool json = false;
   bool notify = true;
   bool no_notify = false;
@@ -80,195 +83,19 @@ struct PublishOptions {
   std::string typed;
 };
 
-const char* kMainUsage = R"USAGE(Usage: rpp-client [global options] <command> [options]
-
-Command-line client for rpp-release-tool's /api/v1 server.
-
-Global options:
-  -s, --server <url>     Server address (default: RPP_SERVER or client config,
-                         otherwise http://127.0.0.1:8787).  Supports
-                         http://host[:port][/prefix] and unix:/path/to/socket.
-  -c, --config <path>    Client config file
-                         (default: ~/.config/rpp-release-tool/client.toml)
-      --json             Print a single JSON document on stdout
-      --no-notify        Disable Linux desktop notifications (notify-send)
-  -q, --quiet            Suppress progress and streamed job logs
-      --non-interactive  Script mode: never read stdin or prompt; every
-                         confirmation must be passed explicitly (alias: --script)
-      --show-unchanged   Show unchanged entries in preview trees
-  -V, --version          Show client version
-  -h, --help             Show this help
-
-Commands:
-  info                   Show server version, API version and limits
-  repos                  List repositories and their distributions
-  packages <repo> <codename> [component]
-                         List published packages and pool files
-  upload [target options] <file>...
-                         Upload files, wait for extraction and show the scan
-  uploads                List uploads
-  upload-show <id>       Show upload details, targets, package sets and fixes
-  upload-fix <id> [fix-id...] [--all]
-                         Apply smart fixes inside an upload
-  preview <upload-id> [target/set options]
-                         Create and show a publish preview
-  preview show <preview-id>
-                         Show an existing preview
-  publish [options] [<file>...]
-                         Upload/preview/confirm/publish, or publish an existing
-                         upload (--upload) or preview (--preview)
-  job <job-id> [--follow]
-                         Show a job, optionally polling until it finishes
-  sync list | show <name> | run <name> | packages <name> <pkg>...
-                         Manage and run selective sync jobs
-  repo export <repo> <codename> [--component C]
-  repo clean  <repo> <codename> [--component C] [--confirm C]
-  repo delete <repo> <codename> [--component C] [--confirm C] <item>...
-  repo override <repo> [--yes] <package>...
-                         Repository maintenance and conf/overrides
-
-Target options (upload, preview, publish):
-  --target <repo|codename[|component]>
-  --repo <name> --codename <name> [--component <name>]
-
-Publish options:
-  --upload <id>          Preview/publish an existing upload
-  --preview <id>         Publish an existing preview
-  --sets <i,j,...>       Explicit package-set indices (default: smart selection)
-  --dry-run              Create/show the preview but do not publish
-  --ack                  Acknowledge warnings (required for non-interactive)
-  --typed <codename>     Confirm same-version replacement (required for
-                         non-interactive replacement)
-  --yes                  Skip the final publish confirmation prompt
-  --target/--repo/--codename/--component  Explicit target when previewing
-
-Exit codes:
-  0 ok, 1 preview blocked, 2 confirmation required/canceled, 3 config/usage
-  config, 4 usage, 5 API or job failed, 6 network/protocol error
-
-Examples:
-  rpp-client upload hello_1.0-1_amd64.deb
-  rpp-client preview <upload-id> --repo spark --codename trixie
-  rpp-client publish --upload <upload-id>
-  rpp-client publish hello_1.0-1_amd64.deb --repo spark --codename trixie
-  rpp-client publish --upload <upload-id> --yes --ack --typed trixie
-  rpp-client sync run sid-extra
-  rpp-client repo delete spark trixie --confirm trixie hello=1.0-1
-)USAGE";
-
-const char* kUploadHelp = R"HELP(Usage: rpp-client upload [target options] <file>...
-
-Uploads one or more files (up to 64) as multipart to /api/v1/uploads, waits for
-extraction and prints the scan result.
-
-Target options:
-  --target <repo|codename[|component]>
-  --repo <name> --codename <name> [--component <name>]
-)HELP";
-
-const char* kUploadsHelp = R"HELP(Usage: rpp-client uploads
-
-Lists uploads known to the server.
-)HELP";
-
-const char* kUploadShowHelp = R"HELP(Usage: rpp-client upload-show <upload-id>
-
-Shows upload metadata, candidate targets, package sets and smart fixes.
-)HELP";
-
-const char* kUploadFixHelp = R"HELP(Usage: rpp-client upload-fix <upload-id> [fix-id...] [--all]
-
-Applies smart fixes inside the upload directory.  Without fix IDs, all fixes
-marked selected by the server are applied; --all applies every suggested fix.
-)HELP";
-
-const char* kPreviewHelp = R"HELP(Usage:
-  rpp-client preview <upload-id> [target options] [--sets i,j,...]
-  rpp-client preview show <preview-id>
-
-Creates a preview for an upload or shows an existing preview.
-
-Target options:
-  --target <repo|codename[|component]>
-  --repo <name> --codename <name> [--component <name>]
-  --sets <i,j,...>       Explicit package-set indices (default: smart default)
-)HELP";
-
-const char* kPublishHelp = R"HELP(Usage:
-  rpp-client publish [upload/target/set options] <file>...
-  rpp-client publish --upload <upload-id> [target/set options] [options]
-  rpp-client publish --preview <preview-id> [options]
-
-Combined flow: upload -> preview -> confirmation -> publish -> wait.
-Without --yes, an interactive terminal is prompted for warnings, replacement
-confirmation (typing the codename), and the final publish confirmation.
-Non-interactive publishing requires --yes, plus --ack when warnings need
-acknowledgement and --typed <codename> for same-version replacement.
-
-Options:
-  --upload <id>          Use an existing upload instead of uploading files
-  --preview <id>         Publish an existing preview
-  --target <repo|codename[|component]>
-  --repo <name> --codename <name> [--component <name>]
-  --sets <i,j,...>       Explicit package-set indices
-  --dry-run              Upload and create/show the preview, then stop
-  --ack                  Acknowledge warnings
-  --typed <codename>     Confirm same-version replacement
-  --yes                  Skip the final confirmation prompt
-  --non-interactive      Never prompt on stdin (alias: --script); requires
-                         --ack/--typed/--yes where applicable
-)HELP";
-
-const char* kJobHelp = R"HELP(Usage: rpp-client job <job-id> [--follow]
-
-Shows a job.  With --follow, polls until state is done or failed and streams
-new log output to stderr.
-)HELP";
-
-const char* kSyncHelp = R"HELP(Usage:
-  rpp-client sync list
-  rpp-client sync show <name>
-  rpp-client sync packages <name> <package>...
-  rpp-client sync run <name>
-
-Selective sync jobs are configured as [[sync]] in the server's config.toml.
-`sync packages` replaces the package list (use name=version to pin a version).
-`sync run` starts the job, waits for completion and shows the resulting upload.
-)HELP";
-
-const char* kReposHelp = R"HELP(Usage: rpp-client repos
-
-Lists configured repositories and distributions.
-)HELP";
-
-const char* kPackagesHelp = R"HELP(Usage: rpp-client packages <repo> <codename> [component]
-
-Lists published packages and pool files for a repository component.  If
-component is omitted, the distribution's first component is used.
-)HELP";
-
-const char* kRepoHelp = R"HELP(Usage:
-  rpp-client repo export <repo> <codename> [--component C]
-  rpp-client repo clean <repo> <codename> [--component C] [--confirm C]
-  rpp-client repo delete <repo> <codename> [--component C] [--confirm C] <item>...
-  rpp-client repo override <repo> [--yes] <package>...
-
-Maintenance operations run asynchronously on the server.
-`export` needs no confirmation.  `clean` and `delete` require typing the
-codename; interactive terminals prompt for it, non-interactive use requires
---confirm <codename>.  `repo override` appends missing conf/overrides entries
-and prompts for confirmation unless --yes is given.
-
-Delete item syntax: [deb:|src:|source:]NAME[=VERSION]
-  hello=1.0-1          delete binary package hello version 1.0-1
-  hello                delete all versions of binary package hello
-  src:hello=1.0-1      delete source package hello version 1.0-1
-)HELP";
-
-const char* kInfoHelp = R"HELP(Usage: rpp-client info
-
-Shows server version, API version, features and limits.
-)HELP";
+std::string main_usage() { return ctr("c.help.main"); }
+std::string upload_help() { return ctr("c.help.upload"); }
+std::string uploads_help() { return ctr("c.help.uploads"); }
+std::string upload_show_help() { return ctr("c.help.upload_show"); }
+std::string upload_fix_help() { return ctr("c.help.upload_fix"); }
+std::string preview_help() { return ctr("c.help.preview"); }
+std::string publish_help() { return ctr("c.help.publish"); }
+std::string job_help() { return ctr("c.help.job"); }
+std::string sync_help() { return ctr("c.help.sync"); }
+std::string repos_help() { return ctr("c.help.repos"); }
+std::string packages_help() { return ctr("c.help.packages"); }
+std::string repo_help() { return ctr("c.help.repo"); }
+std::string info_help() { return ctr("c.help.info"); }
 
 bool wants_help(const std::vector<std::string>& args) {
   bool literal = false;
@@ -325,20 +152,24 @@ Global prescan(const std::vector<std::string>& argv, std::vector<std::string>* r
     }
     auto take_value = [&](const std::string& opt, std::string* out) -> bool {
       if (i + 1 >= argv.size()) {
-        g.error = opt + " needs a value";
+        g.error = ctrf("c.err.value", opt);
         return false;
       }
       *out = argv[++i];
       return true;
     };
-    if (a == "--server") {
-      if (!take_value("--server", &g.server)) break;
+    if (a == "--server" || a == "-s") {
+      if (!take_value(a, &g.server)) break;
     } else if (a.rfind("--server=", 0) == 0) {
       g.server = a.substr(9);
-    } else if (a == "--config") {
-      if (!take_value("--config", &g.config_path)) break;
+    } else if (a == "--config" || a == "-c") {
+      if (!take_value(a, &g.config_path)) break;
     } else if (a.rfind("--config=", 0) == 0) {
       g.config_path = a.substr(9);
+    } else if (a == "--lang") {
+      if (!take_value("--lang", &g.lang)) break;
+    } else if (a.rfind("--lang=", 0) == 0) {
+      g.lang = a.substr(7);
     } else if (a == "--json") {
       g.json = true;
     } else if (a == "--no-notify") {
@@ -386,13 +217,13 @@ Parsed parse_args(const std::vector<std::string>& args,
       }
       auto it = spec.find(name);
       if (it == spec.end()) {
-        out.error = "unknown option: " + name;
+        out.error = ctrf("c.err.unknown_opt", name);
         return out;
       }
       if (it->second) {
         if (!has_value) {
           if (i + 1 >= args.size()) {
-            out.error = name + " needs a value";
+            out.error = ctrf("c.err.value", name);
             return out;
           }
           value = args[++i];
@@ -400,13 +231,13 @@ Parsed parse_args(const std::vector<std::string>& args,
         out.opts[name].push_back(value);
       } else {
         if (has_value) {
-          out.error = "option does not take a value: " + name;
+          out.error = ctrf("c.err.opt_no_value", name);
           return out;
         }
         out.opts[name].push_back("");
       }
     } else if (a.size() > 1 && a[0] == '-') {
-      out.error = "unknown option: " + a;
+      out.error = ctrf("c.err.unknown_opt", a);
       return out;
     } else {
       out.pos.push_back(a);
@@ -420,7 +251,7 @@ std::string encode_path_segment(const std::string& s) { return url_encode(s); }
 void emit_error_json(const ApiError& e, std::ostream& os) {
   web::Json err = web::Json::object();
   err["code"] = web::Json::string(e.code.empty() ? "error" : e.code);
-  err["message"] = web::Json::string(e.message.empty() ? "request failed" : e.message);
+  err["message"] = web::Json::string(e.message.empty() ? ctr("c.err.request_failed") : e.message);
   if (e.status > 0) err["status"] = web::Json::integer(e.status);
   web::Json root = web::Json::object();
   root["error"] = std::move(err);
@@ -431,9 +262,8 @@ int report_error(const Global& g, const ApiError& e) {
   if (g.json) {
     emit_error_json(e, std::cerr);
   } else {
-    std::cerr << "error";
-    if (!e.code.empty()) std::cerr << " [" << e.code << "]";
-    std::cerr << ": " << e.message << "\n";
+    if (!e.code.empty()) std::cerr << ctrf("c.err.api_code", e.code, e.message) << "\n";
+    else std::cerr << ctrf("c.err.api", e.message) << "\n";
   }
   if (e.transport) return kNetwork;
   if (e.code == "ack_required" || e.code == "confirmation_required") {
@@ -443,15 +273,427 @@ int report_error(const Global& g, const ApiError& e) {
   return kApi;
 }
 
-int usage_error(const std::string& msg) {
-  std::cerr << "error: " << msg << "\n";
-  std::cerr << "Run 'rpp-client --help' for usage.\n";
+int usage_error(const Global& g, const std::string& msg) {
+  if (g.json) {
+    ApiError e;
+    e.code = "usage_error";
+    e.message = msg;
+    emit_error_json(e, std::cerr);
+  } else {
+    std::cerr << ctrf("c.err.usage", msg) << "\n";
+    std::cerr << ctr("c.err.run_help") << "\n";
+  }
   return kUsage;
 }
 
 void emit_json(const web::Json& value, std::ostream& out) {
   out << value.dump() << "\n";
 }
+
+struct ManageItem {
+  std::string type;
+  std::string name;
+  std::string version;
+};
+
+bool can_prompt(const Global& g) {
+  return !g.non_interactive && ::isatty(STDIN_FILENO) != 0;
+}
+
+std::string expand_tilde_path(const std::string& raw) {
+  if (raw.size() >= 1 && raw[0] == '~' && (raw.size() == 1 || raw[1] == '/')) {
+    const char* home = std::getenv("HOME");
+    if (home && *home) return std::string(home) + raw.substr(1);
+  }
+  return raw;
+}
+
+std::vector<std::string> split_tokens(std::string raw) {
+  for (char& c : raw) {
+    if (c == ',' || c == '\t' || c == '\n' || c == '\r') c = ' ';
+  }
+  std::vector<std::string> out;
+  std::istringstream is(raw);
+  std::string tok;
+  while (is >> tok) out.push_back(tok);
+  return out;
+}
+
+bool prompt_choice(const Global& g, const std::string& title,
+                   const std::vector<std::string>& labels, int* out) {
+  (void)g;
+  if (labels.empty()) {
+    std::cerr << ctr("c.prompt.no_choices") << "\n";
+    return false;
+  }
+  std::cerr << "\n" << title << "\n";
+  for (std::size_t i = 0; i < labels.size(); ++i) {
+    std::cerr << "  " << (i + 1) << ") " << labels[i] << "\n";
+  }
+  while (true) {
+    std::string line;
+    if (!read_line(ctr("c.prompt.select") + " [1-" + std::to_string(labels.size()) + "]: ",
+                   &line)) {
+      std::cerr << "\n";
+      return false;
+    }
+    std::string v = trim_ws(line);
+    if (v == "q" || v == "Q") return false;
+    try {
+      std::size_t pos = 0;
+      int n = std::stoi(v, &pos);
+      if (pos == v.size() && n >= 1 && n <= static_cast<int>(labels.size())) {
+        *out = n - 1;
+        return true;
+      }
+    } catch (...) {
+    }
+    std::cerr << ctr("c.prompt.invalid") << "\n";
+  }
+}
+
+bool prompt_multi_choice(const Global& g, const std::string& title,
+                         const std::vector<std::string>& labels, std::vector<int>* out) {
+  (void)g;
+  if (labels.empty()) {
+    std::cerr << ctr("c.prompt.no_choices") << "\n";
+    return false;
+  }
+  std::cerr << "\n" << title << "\n";
+  for (std::size_t i = 0; i < labels.size(); ++i) {
+    std::cerr << "  " << (i + 1) << ") " << labels[i] << "\n";
+  }
+  while (true) {
+    std::string line;
+    if (!read_line(ctr("c.prompt.multi") + ": ", &line)) {
+      std::cerr << "\n";
+      return false;
+    }
+    std::string v = trim_ws(line);
+    if (v.empty() || v == "q" || v == "Q") return false;
+    out->clear();
+    std::vector<bool> seen(labels.size(), false);
+    bool bad = false;
+    if (v == "all" || v == "*") {
+      for (std::size_t i = 0; i < labels.size(); ++i) out->push_back(static_cast<int>(i));
+      return true;
+    }
+    for (const auto& tok : split_tokens(v)) {
+      try {
+        std::size_t pos = 0;
+        int n = std::stoi(tok, &pos);
+        if (pos != tok.size() || n < 1 || n > static_cast<int>(labels.size())) {
+          bad = true;
+          break;
+        }
+        if (!seen[static_cast<std::size_t>(n - 1)]) {
+          seen[static_cast<std::size_t>(n - 1)] = true;
+          out->push_back(n - 1);
+        }
+      } catch (...) {
+        bad = true;
+        break;
+      }
+    }
+    if (!bad && !out->empty()) return true;
+    std::cerr << ctr("c.prompt.invalid") << "\n";
+  }
+}
+
+bool prompt_text(const std::string& label, const std::string& fallback, std::string* out) {
+  std::string shown = label;
+  if (!fallback.empty()) shown += " [" + fallback + "]";
+  shown += ": ";
+  std::string line;
+  if (!read_line(shown, &line)) {
+    std::cerr << "\n";
+    return false;
+  }
+  line = trim_ws(line);
+  *out = line.empty() ? fallback : line;
+  return true;
+}
+
+bool prompt_file_paths(std::vector<std::string>* paths) {
+  std::string raw;
+  if (!prompt_text(ctr("c.prompt.files"), "", &raw) || raw.empty()) return false;
+  for (const auto& tok : split_tokens(raw)) paths->push_back(expand_tilde_path(tok));
+  return !paths->empty();
+}
+
+bool choose_upload(const Api& api, const Global& g, std::string* id, int* rc) {
+  web::Json root;
+  ApiError err;
+  if (!api.get("/api/v1/uploads", &root, &err)) {
+    *rc = report_error(g, err);
+    return false;
+  }
+  std::vector<std::string> ids;
+  std::vector<std::string> labels;
+  const web::Json* arr = root.find("uploads");
+  if (arr && arr->is_array()) {
+    for (const auto& u : arr->as_array()) {
+      if (!u.is_object()) continue;
+      std::string uid = jstr(u, "id");
+      if (uid.empty()) continue;
+      const web::Json* pinned = u.find("target_pinned");
+      std::string target = target_string(pinned && pinned->is_object() ? *pinned : web::Json());
+      if (target.empty()) target = "-";
+      std::string label = uid + "  " + jstr(u, "created_at") + "  " +
+                          status_label(jstr(u, "status")) + "  " + target;
+      if (!jstr(u, "sync").empty()) label += "  " + jstr(u, "sync");
+      ids.push_back(uid);
+      labels.push_back(std::move(label));
+    }
+  }
+  if (labels.empty()) {
+    std::cerr << ctr("c.uploads.none") << "\n";
+    *rc = kConfirm;
+    return false;
+  }
+  int idx = -1;
+  if (!prompt_choice(g, ctr("c.prompt.upload"), labels, &idx)) {
+    *rc = kConfirm;
+    return false;
+  }
+  *id = ids[static_cast<std::size_t>(idx)];
+  return true;
+}
+
+bool choose_preview(const Api& api, const Global& g, std::string* id, int* rc) {
+  web::Json root;
+  ApiError err;
+  if (!api.get("/api/v1/previews", &root, &err)) {
+    *rc = report_error(g, err);
+    return false;
+  }
+  std::vector<std::string> ids;
+  std::vector<std::string> labels;
+  const web::Json* arr = root.find("previews");
+  if (arr && arr->is_array()) {
+    for (const auto& pv : arr->as_array()) {
+      if (!pv.is_object()) continue;
+      std::string pid = jstr(pv, "id");
+      if (pid.empty()) continue;
+      const web::Json* t = pv.find("target");
+      std::string target = target_string(t && t->is_object() ? *t : web::Json());
+      std::string status = jbool(pv, "blocked") ? ctr("c.blocked") : ctr("c.ready");
+      ids.push_back(pid);
+      labels.push_back(pid + "  " + jstr(pv, "upload_id") + "  " + target + "  " + status);
+    }
+  }
+  if (labels.empty()) {
+    std::cerr << ctr("c.prompt.no_choices") << "\n";
+    *rc = kConfirm;
+    return false;
+  }
+  int idx = -1;
+  if (!prompt_choice(g, ctr("c.prompt.preview"), labels, &idx)) {
+    *rc = kConfirm;
+    return false;
+  }
+  *id = ids[static_cast<std::size_t>(idx)];
+  return true;
+}
+
+bool choose_job(const Api& api, const Global& g, std::string* id, int* rc) {
+  web::Json root;
+  ApiError err;
+  if (!api.get("/api/v1/jobs", &root, &err)) {
+    *rc = report_error(g, err);
+    return false;
+  }
+  std::vector<std::string> ids;
+  std::vector<std::string> labels;
+  const web::Json* arr = root.find("jobs");
+  if (arr && arr->is_array()) {
+    for (const auto& job : arr->as_array()) {
+      if (!job.is_object()) continue;
+      std::string jid = jstr(job, "id");
+      if (jid.empty()) continue;
+      ids.push_back(jid);
+      labels.push_back(jid + "  " + job_kind_label(jstr(job, "kind")) + "  " +
+                       job_state_label(jstr(job, "state")) + "  " + jstr(job, "created_at"));
+    }
+  }
+  if (labels.empty()) {
+    std::cerr << ctr("c.prompt.no_choices") << "\n";
+    *rc = kConfirm;
+    return false;
+  }
+  int idx = -1;
+  if (!prompt_choice(g, ctr("c.prompt.job"), labels, &idx)) {
+    *rc = kConfirm;
+    return false;
+  }
+  *id = ids[static_cast<std::size_t>(idx)];
+  return true;
+}
+
+bool choose_target(const Api& api, const Global& g, TargetSpec* out, bool allow_auto, int* rc) {
+  web::Json root;
+  ApiError err;
+  if (!api.get("/api/v1/repos", &root, &err)) {
+    *rc = report_error(g, err);
+    return false;
+  }
+  std::vector<std::string> labels;
+  std::vector<TargetSpec> targets;
+  if (allow_auto) {
+    labels.push_back(ctr("c.prompt.use_auto"));
+    targets.emplace_back();
+  }
+  const web::Json* repos = root.find("repos");
+  if (repos && repos->is_array()) {
+    for (const auto& r : repos->as_array()) {
+      if (!r.is_object() || !jstr(r, "error").empty()) continue;
+      std::string name = jstr(r, "name");
+      const web::Json* dists = r.find("distributions");
+      if (!dists || !dists->is_array()) continue;
+      for (const auto& d : dists->as_array()) {
+        std::string codename = jstr(d, "codename");
+        if (codename.empty()) continue;
+        auto comps = jstrs(d, "components");
+        if (comps.empty()) comps.push_back("main");
+        for (const auto& comp : comps) {
+          TargetSpec t;
+          t.specified = true;
+          t.repo = name;
+          t.codename = codename;
+          t.component = comp;
+          labels.push_back(name + " / " + codename + " / " + comp);
+          targets.push_back(std::move(t));
+        }
+      }
+    }
+  }
+  if (labels.empty()) {
+    std::cerr << ctr("c.prompt.no_choices") << "\n";
+    *rc = kConfirm;
+    return false;
+  }
+  int idx = -1;
+  if (!prompt_choice(g, ctr("c.prompt.target"), labels, &idx)) {
+    *rc = kConfirm;
+    return false;
+  }
+  *out = targets[static_cast<std::size_t>(idx)];
+  return true;
+}
+
+bool choose_repo(const Api& api, const Global& g, std::string* name_out, int* rc) {
+  web::Json root;
+  ApiError err;
+  if (!api.get("/api/v1/repos", &root, &err)) {
+    *rc = report_error(g, err);
+    return false;
+  }
+  std::vector<std::string> labels;
+  const web::Json* repos = root.find("repos");
+  if (repos && repos->is_array()) {
+    for (const auto& r : repos->as_array()) {
+      if (!r.is_object() || !jstr(r, "error").empty()) continue;
+      std::string name = jstr(r, "name");
+      if (!name.empty()) labels.push_back(name);
+    }
+  }
+  if (labels.empty()) {
+    std::cerr << ctr("c.prompt.no_choices") << "\n";
+    *rc = kConfirm;
+    return false;
+  }
+  int idx = -1;
+  if (!prompt_choice(g, ctr("c.prompt.repo"), labels, &idx)) {
+    *rc = kConfirm;
+    return false;
+  }
+  *name_out = labels[static_cast<std::size_t>(idx)];
+  return true;
+}
+
+bool choose_sync(const Api& api, const Global& g, std::string* name_out, int* rc) {
+  web::Json root;
+  ApiError err;
+  if (!api.get("/api/v1/sync", &root, &err)) {
+    *rc = report_error(g, err);
+    return false;
+  }
+  std::vector<std::string> labels;
+  const web::Json* jobs = root.find("jobs");
+  if (jobs && jobs->is_array()) {
+    for (const auto& job : jobs->as_array()) {
+      if (!job.is_object()) continue;
+      std::string name = jstr(job, "name");
+      if (name.empty()) continue;
+      auto pkgs = jstrs(job, "packages");
+      labels.push_back(name + "  " + jstr(job, "uri") + "  " + jstr(job, "suite") + "  (" +
+                       std::to_string(pkgs.size()) + ")");
+    }
+  }
+  if (labels.empty()) {
+    std::cerr << ctr("c.sync.none") << "\n";
+    *rc = kConfirm;
+    return false;
+  }
+  int idx = -1;
+  if (!prompt_choice(g, ctr("c.prompt.sync"), labels, &idx)) {
+    *rc = kConfirm;
+    return false;
+  }
+  *name_out = labels[static_cast<std::size_t>(idx)].substr(
+      0, labels[static_cast<std::size_t>(idx)].find("  "));
+  return true;
+}
+
+bool choose_package_items(const Api& api, const Global& g, const TargetSpec& target,
+                          std::vector<ManageItem>* items_out, int* rc) {
+  std::string path = "/api/v1/repos/" + encode_path_segment(target.repo) + "/" +
+                     encode_path_segment(target.codename) + "/";
+  if (!target.component.empty()) path += encode_path_segment(target.component) + "/";
+  path += "packages";
+  web::Json root;
+  ApiError err;
+  if (!api.get(path, &root, &err)) {
+    *rc = report_error(g, err);
+    return false;
+  }
+  const web::Json* arr = root.find("items");
+  std::vector<ManageItem> items;
+  std::vector<std::string> labels;
+  if (arr && arr->is_array()) {
+    for (const auto& it : arr->as_array()) {
+      if (!it.is_object()) continue;
+      ManageItem item;
+      item.type = jbool(it, "source") ? "source" : "deb";
+      item.name = jstr(it, "name");
+      item.version = jstr(it, "version");
+      if (item.name.empty()) continue;
+      std::string label = std::string(jbool(it, "source") ? ctr("c.source") : ctr("c.binary")) +
+                          "  " + item.name + "  " + item.version;
+      const auto archs = jstrs(it, "archs");
+      if (!archs.empty()) label += "  [" + join(archs, ",") + "]";
+      items.push_back(std::move(item));
+      labels.push_back(std::move(label));
+    }
+  }
+  if (labels.empty()) {
+    std::cerr << ctr("c.packages.none") << "\n";
+    *rc = kConfirm;
+    return false;
+  }
+  std::vector<int> indices;
+  if (!prompt_multi_choice(g, ctr("c.prompt.packages_item"), labels, &indices)) {
+    *rc = kConfirm;
+    return false;
+  }
+  for (int idx : indices) {
+    if (idx >= 0 && idx < static_cast<int>(items.size())) {
+      items_out->push_back(items[static_cast<std::size_t>(idx)]);
+    }
+  }
+  return !items_out->empty();
+}
+
 
 JobWaitOptions wait_options(const Global& g) {
   JobWaitOptions o;
@@ -470,7 +712,7 @@ bool parse_target(const Parsed& args, TargetSpec* out, std::string* err) {
   *out = TargetSpec{};
   if (has_target) {
     if (has_repo || has_codename || has_component) {
-      *err = "use either --target or --repo/--codename/--component";
+      *err = ctr("c.err.target_both");
       return false;
     }
     std::string raw = args.get("--target");
@@ -483,7 +725,7 @@ bool parse_target(const Parsed& args, TargetSpec* out, std::string* err) {
       pos = bar + 1;
     }
     if ((parts.size() != 2 && parts.size() != 3) || parts[0].empty() || parts[1].empty()) {
-      *err = "--target must be repo|codename or repo|codename|component";
+      *err = ctr("c.err.target_format");
       return false;
     }
     out->specified = true;
@@ -494,7 +736,7 @@ bool parse_target(const Parsed& args, TargetSpec* out, std::string* err) {
   }
   if (!has_repo && !has_codename && !has_component) return true;
   if (!has_repo || !has_codename) {
-    *err = "--repo and --codename are required together (or use --target)";
+    *err = ctr("c.err.repo_pair");
     return false;
   }
   out->specified = true;
@@ -502,7 +744,7 @@ bool parse_target(const Parsed& args, TargetSpec* out, std::string* err) {
   out->codename = args.get("--codename");
   out->component = args.get("--component");
   if (out->repo.empty() || out->codename.empty()) {
-    *err = "--repo and --codename must not be empty";
+    *err = ctr("c.err.repo_empty");
     return false;
   }
   return true;
@@ -523,7 +765,7 @@ std::string target_pipe(const TargetSpec& t) {
 bool parse_sets(const std::string& raw, std::vector<std::size_t>* out, std::string* err) {
   out->clear();
   if (raw.empty()) {
-    *err = "--sets needs at least one index";
+    *err = ctr("c.err.sets_empty");
     return false;
   }
   std::size_t pos = 0;
@@ -532,14 +774,14 @@ bool parse_sets(const std::string& raw, std::vector<std::size_t>* out, std::stri
     std::string part = trim_ws(raw.substr(pos, comma == std::string::npos ? std::string::npos
                                                                           : comma - pos));
     if (part.empty() || part.find_first_not_of("0123456789") != std::string::npos) {
-      *err = "--sets must be comma-separated non-negative integers";
+      *err = ctr("c.err.sets_format");
       return false;
     }
     try {
       std::size_t value = std::stoull(part);
       out->push_back(value);
     } catch (...) {
-      *err = "--sets index is out of range";
+      *err = ctr("c.err.sets_range");
       return false;
     }
     if (comma == std::string::npos) break;
@@ -551,31 +793,31 @@ bool parse_sets(const std::string& raw, std::vector<std::size_t>* out, std::stri
 bool prepare_upload_files(const std::vector<std::string>& paths, std::vector<UploadFile>* out,
                           std::string* err) {
   if (paths.empty()) {
-    *err = "no files specified";
+    *err = ctr("c.err.no_files");
     return false;
   }
   if (paths.size() > 64) {
-    *err = "too many files: the server accepts at most 64 per upload";
+    *err = ctr("c.err.too_many_files");
     return false;
   }
   for (const auto& raw : paths) {
     std::filesystem::path p(raw);
     std::error_code ec;
     if (!std::filesystem::exists(p, ec)) {
-      *err = "file not found: " + raw;
+      *err = ctrf("c.err.file_not_found", raw);
       return false;
     }
     if (std::filesystem::is_directory(p, ec)) {
-      *err = "directories are not supported; pass individual files or an archive: " + raw;
+      *err = ctrf("c.err.file_directory", raw);
       return false;
     }
     if (!std::filesystem::is_regular_file(p, ec)) {
-      *err = "not a regular file: " + raw;
+      *err = ctrf("c.err.file_regular", raw);
       return false;
     }
     std::uint64_t size = std::filesystem::file_size(p, ec);
     if (ec) {
-      *err = "cannot read file size for " + raw + ": " + ec.message();
+      *err = ctrf("c.err.file_size", raw, ec.message());
       return false;
     }
     UploadFile f;
@@ -583,7 +825,7 @@ bool prepare_upload_files(const std::vector<std::string>& paths, std::vector<Upl
     f.filename = p.filename().string();
     f.size = size;
     if (f.filename.empty()) {
-      *err = "invalid file name: " + raw;
+      *err = ctrf("c.err.file_name", raw);
       return false;
     }
     out->push_back(std::move(f));
@@ -598,8 +840,8 @@ bool upload_files(const Api& api, const Global& g, const std::vector<UploadFile>
   std::uint64_t total_bytes = 0;
   for (const auto& f : files) total_bytes += f.size;
   if (!g.json && !g.quiet) {
-    std::cerr << "Uploading " << files.size() << " file(s), "
-              << human_bytes(total_bytes) << "...\n";
+    std::cerr << ctrf("c.progress.uploading_files", files.size(), human_bytes(total_bytes))
+              << "\n";
   }
   bool show_progress = !g.quiet && !g.json && ::isatty(STDERR_FILENO);
   int last_pct = -1;
@@ -608,7 +850,7 @@ bool upload_files(const Api& api, const Global& g, const std::vector<UploadFile>
     int pct = static_cast<int>((sent * 100) / total);
     if (pct == last_pct) return;
     last_pct = pct;
-    std::cerr << "\rUploading " << pct << "%";
+    std::cerr << "\r" << ctrf("c.progress.uploading", std::to_string(pct) + "%");
     std::cerr.flush();
   };
   bool ok = api.post_multipart("/api/v1/uploads", fields, files, response, err, progress);
@@ -625,14 +867,14 @@ bool do_upload_and_wait(const Api& api, const Global& g, const std::vector<Uploa
   std::string job_id = jstr(response, "job_id");
   if (upload_id.empty() || job_id.empty()) {
     err->code = "invalid_response";
-    err->message = "upload response is missing upload_id or job_id";
+    err->message = ctr("c.err.invalid_upload_response");
     return false;
   }
   *upload_id_out = web::Json::string(upload_id);
   if (const web::Json* t = response.find("target")) *target_out = *t;
   else *target_out = web::Json();
   if (!g.json && !g.quiet) {
-    std::cerr << "Upload " << upload_id << " started; waiting for extraction...\n";
+    std::cerr << ctrf("c.progress.upload_started", upload_id) << "\n";
   }
   JobWaitOptions wo = wait_options(g);
   if (!wait_job(api, job_id, wo, job_out, err)) return false;
@@ -665,7 +907,7 @@ int stop_preview_gate(const Global& g, const web::Json& preview, int exit_code,
     e.message = message;
     emit_error_json(e, std::cerr);
   } else {
-    std::cerr << "error: " << message << "\n";
+    std::cerr << ctrf("c.err.api", message) << "\n";
   }
   return exit_code;
 }
@@ -676,7 +918,7 @@ int run_publish_flow(const Api& api, const Global& g, const web::Json& preview,
   if (g.json) {
     if (blocked) {
       return stop_preview_gate(g, preview, kBlocked, "preview_blocked",
-                               "preview is blocked; fix blocking issues before publishing");
+                               ctr("c.err.preview_blocked"));
     }
     if (opts.dry_run) {
       emit_json(preview, std::cout);
@@ -685,7 +927,7 @@ int run_publish_flow(const Api& api, const Global& g, const web::Json& preview,
   } else {
     print_preview(preview, g.show_unchanged, std::cout);
     if (blocked) {
-      std::cerr << "error: preview is blocked; fix blocking issues before publishing\n";
+      std::cerr << ctrf("c.err.api", ctr("c.err.preview_blocked")) << "\n";
       return kBlocked;
     }
     if (opts.dry_run) return kOk;
@@ -696,23 +938,23 @@ int run_publish_flow(const Api& api, const Global& g, const web::Json& preview,
                                    ? jstr(*target_ptr, "codename")
                                    : std::string{};
   const std::string target_text =
-      target_ptr && target_ptr->is_object() ? target_string(*target_ptr) : "(unknown)";
+      target_ptr && target_ptr->is_object() ? target_string(*target_ptr)
+                                           : "(" + ctr("c.unknown") + ")";
   const bool interactive = !g.non_interactive && ::isatty(STDIN_FILENO) != 0;
 
   bool ack = opts.ack;
   if (jbool(preview, "needs_ack") && !ack) {
     if (interactive) {
       std::string answer;
-      if (!read_line("Warnings require acknowledgement. Acknowledge and continue? [y/N] ",
-                     &answer) ||
+      if (!read_line(ctr("c.confirm.ack_prompt"), &answer) ||
           !is_yes(answer)) {
         return stop_preview_gate(g, preview, kConfirm, "confirmation_required",
-                                  "publish canceled; warnings were not acknowledged");
+                                  ctr("c.err.publish_canceled_ack"));
       }
       ack = true;
     } else {
       return stop_preview_gate(g, preview, kConfirm, "ack_required",
-                                "warnings need acknowledgement; pass --ack");
+                                ctr("c.err.ack_required"));
     }
   }
 
@@ -720,19 +962,15 @@ int run_publish_flow(const Api& api, const Global& g, const web::Json& preview,
   if (jbool(preview, "replace")) {
     if (!opts.has_typed && interactive) {
       std::string answer;
-      if (!read_line("Type the codename \"" + codename +
-                         "\" to confirm replacing the existing version: ",
-                     &answer)) {
+      if (!read_line(ctrf("c.confirm.replace_prompt", codename), &answer)) {
         return stop_preview_gate(g, preview, kConfirm, "confirmation_required",
-                                  "publish canceled; replacement not confirmed");
+                                  ctr("c.err.replace_canceled"));
       }
       typed = trim_ws(answer);
     }
     if (typed != codename) {
-      std::string msg = typed.empty()
-                            ? "same-version replacement requires typing the codename; pass --typed " +
-                                  codename
-                            : "typed codename does not match \"" + codename + "\"";
+      std::string msg = typed.empty() ? ctrf("c.err.replace_hint", codename)
+                                      : ctrf("c.err.replace_mismatch", codename);
       return stop_preview_gate(g, preview, kConfirm, "confirmation_required", msg);
     }
   }
@@ -740,13 +978,14 @@ int run_publish_flow(const Api& api, const Global& g, const web::Json& preview,
   if (!opts.yes) {
     if (interactive) {
       std::string answer;
-      if (!read_line("Publish to " + target_text + "? [y/N] ", &answer) || !is_yes(answer)) {
+      if (!read_line(ctrf("c.confirm.publish_prompt", target_text), &answer) ||
+          !is_yes(answer)) {
         return stop_preview_gate(g, preview, kConfirm, "confirmation_required",
-                                  "publish canceled");
+                                  ctr("c.err.publish_canceled"));
       }
     } else {
       return stop_preview_gate(g, preview, kConfirm, "confirmation_required",
-                                "confirmation required; pass --yes to publish");
+                                ctr("c.err.yes_required"));
     }
   }
 
@@ -764,22 +1003,22 @@ int run_publish_flow(const Api& api, const Global& g, const web::Json& preview,
   if (job_id.empty()) {
     ApiError e;
     e.code = "invalid_response";
-    e.message = "publish response is missing job_id";
+    e.message = ctr("c.err.invalid_publish_response");
     return report_error(g, e);
   }
-  if (!g.json && !g.quiet) std::cerr << "Publishing...\n";
+  if (!g.json && !g.quiet) std::cerr << ctr("c.progress.publishing") << "\n";
   web::Json job;
   JobWaitOptions wo = wait_options(g);
   if (!wait_job(api, job_id, wo, &job, &err)) {
     if (g.notify) {
-      desktop_notify("rpp-client: publish failed", target_text + ": " + err.message, true);
+      desktop_notify(ctr("c.notify.publish_failed"), target_text + ": " + err.message, true);
     }
     return report_error(g, err);
   }
   if (g.notify) {
-    desktop_notify("rpp-client: publish complete",
-                   "Upload " + jstr(pub, "upload_id", jstr(preview, "upload_id")) + " -> " +
-                       target_text,
+    desktop_notify(ctr("c.notify.publish_complete"),
+                   ctrf("c.notify.publish_complete_body",
+                        jstr(pub, "upload_id", jstr(preview, "upload_id")), target_text),
                    false);
   }
   web::Json result = web::Json::object();
@@ -791,7 +1030,7 @@ int run_publish_flow(const Api& api, const Global& g, const web::Json& preview,
   if (g.json) {
     emit_json(result, std::cout);
   } else {
-    std::cout << "Published " << target_text << "\n";
+    std::cout << ctrf("c.progress.published", target_text) << "\n";
     print_job(job, false, std::cout);
   }
   return kOk;
@@ -799,12 +1038,12 @@ int run_publish_flow(const Api& api, const Global& g, const web::Json& preview,
 
 int cmd_info(const Api& api, const Global& g, const std::vector<std::string>& args) {
   if (wants_help(args)) {
-    std::cout << kInfoHelp;
+    std::cout << info_help();
     return kOk;
   }
   Parsed pa = parse_args(args, {});
-  if (!pa.error.empty()) return usage_error(pa.error);
-  if (!pa.pos.empty()) return usage_error("info takes no arguments");
+  if (!pa.error.empty()) return usage_error(g, pa.error);
+  if (!pa.pos.empty()) return usage_error(g, ctr("c.err.info_args"));
   web::Json info;
   ApiError err;
   if (!api.get("/api/v1/info", &info, &err)) return report_error(g, err);
@@ -815,12 +1054,12 @@ int cmd_info(const Api& api, const Global& g, const std::vector<std::string>& ar
 
 int cmd_repos(const Api& api, const Global& g, const std::vector<std::string>& args) {
   if (wants_help(args)) {
-    std::cout << kReposHelp;
+    std::cout << repos_help();
     return kOk;
   }
   Parsed pa = parse_args(args, {});
-  if (!pa.error.empty()) return usage_error(pa.error);
-  if (!pa.pos.empty()) return usage_error("repos takes no arguments");
+  if (!pa.error.empty()) return usage_error(g, pa.error);
+  if (!pa.pos.empty()) return usage_error(g, ctr("c.err.repos_args"));
   web::Json root;
   ApiError err;
   if (!api.get("/api/v1/repos", &root, &err)) return report_error(g, err);
@@ -831,13 +1070,20 @@ int cmd_repos(const Api& api, const Global& g, const std::vector<std::string>& a
 
 int cmd_packages(const Api& api, const Global& g, const std::vector<std::string>& args) {
   if (wants_help(args)) {
-    std::cout << kPackagesHelp;
+    std::cout << packages_help();
     return kOk;
   }
   Parsed pa = parse_args(args, {});
-  if (!pa.error.empty()) return usage_error(pa.error);
+  if (!pa.error.empty()) return usage_error(g, pa.error);
+  if (pa.pos.size() < 2 && can_prompt(g)) {
+    TargetSpec target;
+    int rc = kConfirm;
+    if (!choose_target(api, g, &target, false, &rc)) return rc;
+    pa.pos = {target.repo, target.codename};
+    if (!target.component.empty()) pa.pos.push_back(target.component);
+  }
   if (pa.pos.size() < 2 || pa.pos.size() > 3) {
-    return usage_error("packages needs <repo> <codename> [component]");
+    return usage_error(g, ctr("c.err.packages_args"));
   }
   std::string path = "/api/v1/repos/" + encode_path_segment(pa.pos[0]) + "/" +
                      encode_path_segment(pa.pos[1]);
@@ -855,20 +1101,29 @@ int cmd_packages(const Api& api, const Global& g, const std::vector<std::string>
 
 int cmd_upload(const Api& api, const Global& g, const std::vector<std::string>& args) {
   if (wants_help(args)) {
-    std::cout << kUploadHelp;
+    std::cout << upload_help();
     return kOk;
   }
   Parsed pa = parse_args(args, {{"--target", true},
                                 {"--repo", true},
                                 {"--codename", true},
                                 {"--component", true}});
-  if (!pa.error.empty()) return usage_error(pa.error);
+  if (!pa.error.empty()) return usage_error(g, pa.error);
   TargetSpec target;
   std::string errmsg;
-  if (!parse_target(pa, &target, &errmsg)) return usage_error(errmsg);
-  if (pa.pos.empty()) return usage_error("upload needs at least one file");
+  if (!parse_target(pa, &target, &errmsg)) return usage_error(g, errmsg);
+  if (pa.pos.empty() && can_prompt(g)) {
+    if (!prompt_file_paths(&pa.pos)) return kConfirm;
+  }
+  if (pa.pos.empty()) return usage_error(g, ctr("c.err.upload_no_files"));
+  if (!target.specified && can_prompt(g)) {
+    int rc = kConfirm;
+    TargetSpec chosen;
+    if (!choose_target(api, g, &chosen, true, &rc)) return rc;
+    target = chosen;
+  }
   std::vector<UploadFile> files;
-  if (!prepare_upload_files(pa.pos, &files, &errmsg)) return usage_error(errmsg);
+  if (!prepare_upload_files(pa.pos, &files, &errmsg)) return usage_error(g, errmsg);
 
   web::Json upload_id, target_out, job, detail;
   ApiError err;
@@ -890,12 +1145,12 @@ int cmd_upload(const Api& api, const Global& g, const std::vector<std::string>& 
 
 int cmd_uploads(const Api& api, const Global& g, const std::vector<std::string>& args) {
   if (wants_help(args)) {
-    std::cout << kUploadsHelp;
+    std::cout << uploads_help();
     return kOk;
   }
   Parsed pa = parse_args(args, {});
-  if (!pa.error.empty()) return usage_error(pa.error);
-  if (!pa.pos.empty()) return usage_error("uploads takes no arguments");
+  if (!pa.error.empty()) return usage_error(g, pa.error);
+  if (!pa.pos.empty()) return usage_error(g, ctr("c.err.uploads_args"));
   web::Json root;
   ApiError err;
   if (!api.get("/api/v1/uploads", &root, &err)) return report_error(g, err);
@@ -906,12 +1161,18 @@ int cmd_uploads(const Api& api, const Global& g, const std::vector<std::string>&
 
 int cmd_upload_show(const Api& api, const Global& g, const std::vector<std::string>& args) {
   if (wants_help(args)) {
-    std::cout << kUploadShowHelp;
+    std::cout << upload_show_help();
     return kOk;
   }
   Parsed pa = parse_args(args, {});
-  if (!pa.error.empty()) return usage_error(pa.error);
-  if (pa.pos.size() != 1) return usage_error("upload-show needs an upload id");
+  if (!pa.error.empty()) return usage_error(g, pa.error);
+  if (pa.pos.empty() && can_prompt(g)) {
+    std::string id;
+    int rc = kConfirm;
+    if (!choose_upload(api, g, &id, &rc)) return rc;
+    pa.pos.push_back(id);
+  }
+  if (pa.pos.size() != 1) return usage_error(g, ctr("c.err.upload_show_id"));
   web::Json detail;
   ApiError err;
   if (!api.get("/api/v1/uploads/" + encode_path_segment(pa.pos[0]), &detail, &err)) {
@@ -924,14 +1185,20 @@ int cmd_upload_show(const Api& api, const Global& g, const std::vector<std::stri
 
 int cmd_upload_fix(const Api& api, const Global& g, const std::vector<std::string>& args) {
   if (wants_help(args)) {
-    std::cout << kUploadFixHelp;
+    std::cout << upload_fix_help();
     return kOk;
   }
   Parsed pa = parse_args(args, {{"--all", false}});
-  if (!pa.error.empty()) return usage_error(pa.error);
-  if (pa.pos.empty()) return usage_error("upload-fix needs an upload id");
+  if (!pa.error.empty()) return usage_error(g, pa.error);
+  if (pa.pos.empty() && can_prompt(g)) {
+    std::string id;
+    int rc = kConfirm;
+    if (!choose_upload(api, g, &id, &rc)) return rc;
+    pa.pos.push_back(id);
+  }
+  if (pa.pos.empty()) return usage_error(g, ctr("c.err.upload_fix_id"));
   if (pa.pos.size() > 1 && pa.has("--all")) {
-    return usage_error("do not combine explicit fix IDs with --all");
+    return usage_error(g, ctr("c.err.upload_fix_mix"));
   }
   const std::string upload_id = pa.pos[0];
   std::vector<std::string> ids(pa.pos.begin() + 1, pa.pos.end());
@@ -960,7 +1227,7 @@ int cmd_upload_fix(const Api& api, const Global& g, const std::vector<std::strin
       empty["log"] = web::Json::string("");
       emit_json(empty, std::cout);
     } else {
-      std::cout << "No fixes to apply.\n";
+      std::cout << ctr("c.progress.no_fixes") << "\n";
     }
     return kOk;
   }
@@ -981,14 +1248,20 @@ int cmd_upload_fix(const Api& api, const Global& g, const std::vector<std::strin
 
 int cmd_preview(const Api& api, const Global& g, const std::vector<std::string>& args) {
   if (wants_help(args)) {
-    std::cout << kPreviewHelp;
+    std::cout << preview_help();
     return kOk;
   }
   if (!args.empty() && args[0] == "show") {
     std::vector<std::string> rest(args.begin() + 1, args.end());
     Parsed pa = parse_args(rest, {});
-    if (!pa.error.empty()) return usage_error(pa.error);
-    if (pa.pos.size() != 1) return usage_error("preview show needs a preview id");
+    if (!pa.error.empty()) return usage_error(g, pa.error);
+    if (pa.pos.empty() && can_prompt(g)) {
+      std::string id;
+      int rc = kConfirm;
+      if (!choose_preview(api, g, &id, &rc)) return rc;
+      pa.pos.push_back(id);
+    }
+    if (pa.pos.size() != 1) return usage_error(g, ctr("c.err.preview_show_id"));
     web::Json preview;
     ApiError err;
     if (!api.get("/api/v1/previews/" + encode_path_segment(pa.pos[0]), &preview, &err)) {
@@ -1004,14 +1277,26 @@ int cmd_preview(const Api& api, const Global& g, const std::vector<std::string>&
                                 {"--codename", true},
                                 {"--component", true},
                                 {"--sets", true}});
-  if (!pa.error.empty()) return usage_error(pa.error);
-  if (pa.pos.size() != 1) return usage_error("preview needs an upload id (or 'show <id>')");
+  if (!pa.error.empty()) return usage_error(g, pa.error);
+  if (pa.pos.empty() && can_prompt(g)) {
+    std::string id;
+    int rc = kConfirm;
+    if (!choose_upload(api, g, &id, &rc)) return rc;
+    pa.pos.push_back(id);
+  }
+  if (pa.pos.size() != 1) return usage_error(g, ctr("c.err.preview_id"));
   TargetSpec target;
   std::string errmsg;
-  if (!parse_target(pa, &target, &errmsg)) return usage_error(errmsg);
+  if (!parse_target(pa, &target, &errmsg)) return usage_error(g, errmsg);
+  if (!target.specified && can_prompt(g)) {
+    int rc = kConfirm;
+    TargetSpec chosen;
+    if (!choose_target(api, g, &chosen, true, &rc)) return rc;
+    target = chosen;
+  }
   std::vector<std::size_t> sets;
   bool use_sets = pa.has("--sets");
-  if (use_sets && !parse_sets(pa.get("--sets"), &sets, &errmsg)) return usage_error(errmsg);
+  if (use_sets && !parse_sets(pa.get("--sets"), &sets, &errmsg)) return usage_error(g, errmsg);
 
   web::Json preview;
   ApiError err;
@@ -1025,7 +1310,7 @@ int cmd_preview(const Api& api, const Global& g, const std::vector<std::string>&
 
 int cmd_publish(const Api& api, const Global& g, const std::vector<std::string>& args) {
   if (wants_help(args)) {
-    std::cout << kPublishHelp;
+    std::cout << publish_help();
     return kOk;
   }
   Parsed pa = parse_args(args, {{"--upload", true},
@@ -1039,25 +1324,58 @@ int cmd_publish(const Api& api, const Global& g, const std::vector<std::string>&
                                 {"--ack", false},
                                 {"--dry-run", false},
                                 {"--typed", true}});
-  if (!pa.error.empty()) return usage_error(pa.error);
-  const bool has_upload = pa.has("--upload");
-  const bool has_preview = pa.has("--preview");
-  if (has_upload && has_preview) return usage_error("--upload and --preview are mutually exclusive");
-  if (has_preview && !pa.pos.empty()) return usage_error("--preview cannot be combined with files");
-  if (has_upload && !pa.pos.empty()) return usage_error("--upload cannot be combined with files");
+  if (!pa.error.empty()) return usage_error(g, pa.error);
+  bool has_upload = pa.has("--upload");
+  bool has_preview = pa.has("--preview");
+
+  if (!has_upload && !has_preview && pa.pos.empty() && can_prompt(g)) {
+    std::vector<std::string> modes = {ctr("c.prompt.publish_mode_upload"),
+                                      ctr("c.prompt.publish_mode_preview"),
+                                      ctr("c.prompt.publish_mode_files"),
+                                      ctr("c.prompt.cancel")};
+    int sel = -1;
+    if (!prompt_choice(g, ctr("c.prompt.publish_mode_title"), modes, &sel)) return kConfirm;
+    if (sel == 0) {
+      std::string id;
+      int rc = kConfirm;
+      if (!choose_upload(api, g, &id, &rc)) return rc;
+      pa.opts["--upload"].push_back(id);
+      has_upload = true;
+    } else if (sel == 1) {
+      std::string id;
+      int rc = kConfirm;
+      if (!choose_preview(api, g, &id, &rc)) return rc;
+      pa.opts["--preview"].push_back(id);
+      has_preview = true;
+    } else if (sel == 2) {
+      if (!prompt_file_paths(&pa.pos)) return kConfirm;
+    } else {
+      return kConfirm;
+    }
+  }
+
+  if (has_upload && has_preview) return usage_error(g, ctr("c.err.publish_mutual"));
+  if (has_preview && !pa.pos.empty()) return usage_error(g, ctr("c.err.publish_preview_files"));
+  if (has_upload && !pa.pos.empty()) return usage_error(g, ctr("c.err.publish_upload_files"));
   if (!has_upload && !has_preview && pa.pos.empty()) {
-    return usage_error("publish needs files, --upload <id> or --preview <id>");
+    return usage_error(g, ctr("c.err.publish_input"));
   }
   if (has_preview && (pa.has("--target") || pa.has("--repo") || pa.has("--codename") ||
                       pa.has("--component") || pa.has("--sets"))) {
-    return usage_error("--target/--repo/--sets only apply when creating a new preview");
+    return usage_error(g, ctr("c.err.publish_target_scope"));
   }
   TargetSpec target;
   std::string errmsg;
-  if (!has_preview && !parse_target(pa, &target, &errmsg)) return usage_error(errmsg);
+  if (!has_preview && !parse_target(pa, &target, &errmsg)) return usage_error(g, errmsg);
+  if (!has_preview && !target.specified && can_prompt(g)) {
+    int rc = kConfirm;
+    TargetSpec chosen;
+    if (!choose_target(api, g, &chosen, true, &rc)) return rc;
+    target = chosen;
+  }
   std::vector<std::size_t> sets;
   bool use_sets = pa.has("--sets");
-  if (use_sets && !parse_sets(pa.get("--sets"), &sets, &errmsg)) return usage_error(errmsg);
+  if (use_sets && !parse_sets(pa.get("--sets"), &sets, &errmsg)) return usage_error(g, errmsg);
 
   PublishOptions opts;
   opts.yes = pa.has("--yes");
@@ -1070,7 +1388,7 @@ int cmd_publish(const Api& api, const Global& g, const std::vector<std::string>&
   ApiError err;
   if (has_preview) {
     const std::string preview_id = pa.get("--preview");
-    if (preview_id.empty()) return usage_error("--preview needs an id");
+    if (preview_id.empty()) return usage_error(g, ctr("c.err.preview_id_empty"));
     if (!api.get("/api/v1/previews/" + encode_path_segment(preview_id), &preview, &err)) {
       return report_error(g, err);
     }
@@ -1080,10 +1398,10 @@ int cmd_publish(const Api& api, const Global& g, const std::vector<std::string>&
   std::string upload_id;
   if (has_upload) {
     upload_id = pa.get("--upload");
-    if (upload_id.empty()) return usage_error("--upload needs an id");
+    if (upload_id.empty()) return usage_error(g, ctr("c.err.upload_id_empty"));
   } else {
     std::vector<UploadFile> files;
-    if (!prepare_upload_files(pa.pos, &files, &errmsg)) return usage_error(errmsg);
+    if (!prepare_upload_files(pa.pos, &files, &errmsg)) return usage_error(g, errmsg);
     web::Json upload_id_json, target_out, job, detail;
     if (!do_upload_and_wait(api, g, files, target, &upload_id_json, &target_out, &job, &detail,
                             &err)) {
@@ -1100,12 +1418,18 @@ int cmd_publish(const Api& api, const Global& g, const std::vector<std::string>&
 
 int cmd_job(const Api& api, const Global& g, const std::vector<std::string>& args) {
   if (wants_help(args)) {
-    std::cout << kJobHelp;
+    std::cout << job_help();
     return kOk;
   }
   Parsed pa = parse_args(args, {{"--follow", false}});
-  if (!pa.error.empty()) return usage_error(pa.error);
-  if (pa.pos.size() != 1) return usage_error("job needs a job id");
+  if (!pa.error.empty()) return usage_error(g, pa.error);
+  if (pa.pos.empty() && can_prompt(g)) {
+    std::string id;
+    int rc = kConfirm;
+    if (!choose_job(api, g, &id, &rc)) return rc;
+    pa.pos.push_back(id);
+  }
+  if (pa.pos.size() != 1) return usage_error(g, ctr("c.err.job_id"));
   const std::string job_id = pa.pos[0];
   web::Json job;
   ApiError err;
@@ -1126,11 +1450,11 @@ int cmd_job(const Api& api, const Global& g, const std::vector<std::string>& arg
 
 int cmd_sync(const Api& api, const Global& g, const std::vector<std::string>& args) {
   if (wants_help(args)) {
-    std::cout << kSyncHelp;
+    std::cout << sync_help();
     return kOk;
   }
   if (args.empty() || args[0] == "list") {
-    if (args.size() > 1) return usage_error("sync list takes no arguments");
+    if (args.size() > 1) return usage_error(g, ctr("c.err.sync_list_args"));
     web::Json root;
     ApiError err;
     if (!api.get("/api/v1/sync", &root, &err)) return report_error(g, err);
@@ -1141,13 +1465,19 @@ int cmd_sync(const Api& api, const Global& g, const std::vector<std::string>& ar
   const std::string sub = args[0];
   std::vector<std::string> rest(args.begin() + 1, args.end());
   if (wants_help(rest)) {
-    std::cout << kSyncHelp;
+    std::cout << sync_help();
     return kOk;
   }
   if (sub == "show") {
     Parsed pa = parse_args(rest, {});
-    if (!pa.error.empty()) return usage_error(pa.error);
-    if (pa.pos.size() != 1) return usage_error("sync show needs a job name");
+    if (!pa.error.empty()) return usage_error(g, pa.error);
+    if (pa.pos.empty() && can_prompt(g)) {
+      std::string name;
+      int rc = kConfirm;
+      if (!choose_sync(api, g, &name, &rc)) return rc;
+      pa.pos.push_back(name);
+    }
+    if (pa.pos.size() != 1) return usage_error(g, ctr("c.err.sync_show_name"));
     web::Json job;
     ApiError err;
     if (!api.get("/api/v1/sync/" + encode_path_segment(pa.pos[0]), &job, &err)) {
@@ -1159,9 +1489,20 @@ int cmd_sync(const Api& api, const Global& g, const std::vector<std::string>& ar
   }
   if (sub == "packages") {
     Parsed pa = parse_args(rest, {});
-    if (!pa.error.empty()) return usage_error(pa.error);
+    if (!pa.error.empty()) return usage_error(g, pa.error);
+    if (pa.pos.empty() && can_prompt(g)) {
+      std::string name;
+      int rc = kConfirm;
+      if (!choose_sync(api, g, &name, &rc)) return rc;
+      pa.pos.push_back(name);
+    }
+    if (pa.pos.size() < 2 && can_prompt(g)) {
+      std::string raw;
+      if (!prompt_text(ctr("c.prompt.packages"), "", &raw) || raw.empty()) return kConfirm;
+      for (const auto& tok : split_tokens(raw)) pa.pos.push_back(tok);
+    }
     if (pa.pos.size() < 2) {
-      return usage_error("sync packages needs <name> <package>... (the list is replaced)");
+      return usage_error(g, ctr("c.err.sync_packages_name"));
     }
     const std::string name = pa.pos[0];
     web::Json body = web::Json::object();
@@ -1179,8 +1520,14 @@ int cmd_sync(const Api& api, const Global& g, const std::vector<std::string>& ar
   }
   if (sub == "run") {
     Parsed pa = parse_args(rest, {});
-    if (!pa.error.empty()) return usage_error(pa.error);
-    if (pa.pos.size() != 1) return usage_error("sync run needs a job name");
+    if (!pa.error.empty()) return usage_error(g, pa.error);
+    if (pa.pos.empty() && can_prompt(g)) {
+      std::string name;
+      int rc = kConfirm;
+      if (!choose_sync(api, g, &name, &rc)) return rc;
+      pa.pos.push_back(name);
+    }
+    if (pa.pos.size() != 1) return usage_error(g, ctr("c.err.sync_run_name"));
     const std::string name = pa.pos[0];
     web::Json started;
     ApiError err;
@@ -1193,19 +1540,21 @@ int cmd_sync(const Api& api, const Global& g, const std::vector<std::string>& ar
     if (job_id.empty()) {
       ApiError e;
       e.code = "invalid_response";
-      e.message = "sync response is missing job_id";
+      e.message = ctr("c.err.invalid_sync_response");
       return report_error(g, e);
     }
-    if (!g.json && !g.quiet) std::cerr << "Sync " << name << " started; waiting...\n";
+    if (!g.json && !g.quiet) std::cerr << ctrf("c.progress.sync_started", name) << "\n";
     web::Json job;
     JobWaitOptions wo = wait_options(g);
     if (!wait_job(api, job_id, wo, &job, &err)) {
-      if (g.notify) desktop_notify("rpp-client: sync failed", name + ": " + err.message, true);
+      if (g.notify) desktop_notify(ctr("c.notify.sync_failed"), name + ": " + err.message, true);
       return report_error(g, err);
     }
     if (g.notify) {
-      desktop_notify("rpp-client: sync complete",
-                     name + " -> upload " + jstr(started, "upload_id", "?"), false);
+      desktop_notify(ctr("c.notify.sync_complete"),
+                     ctrf("c.progress.sync_upload", name,
+                          jstr(started, "upload_id", "?")),
+                     false);
     }
     web::Json upload_detail;
     if (!upload_id.empty()) {
@@ -1230,12 +1579,12 @@ int cmd_sync(const Api& api, const Global& g, const std::vector<std::string>& ar
         print_upload_detail(upload_detail, std::cout);
       }
       if (!upload_id.empty()) {
-        std::cout << "\nNext: rpp-client publish --upload " << upload_id << "\n";
+        std::cout << "\n" << ctrf("c.progress.next_publish", upload_id) << "\n";
       }
     }
     return kOk;
   }
-  return usage_error("unknown sync command: " + sub);
+  return usage_error(g, ctrf("c.err.sync_unknown", sub));
 }
 
 bool resolve_component(const Api& api, const std::string& repo, const std::string& codename,
@@ -1261,20 +1610,14 @@ bool resolve_component(const Api& api, const std::string& repo, const std::strin
         }
       }
       err->code = "target_invalid";
-      err->message = "distribution not found: " + codename;
+      err->message = ctrf("c.err.distribution_not_found", codename);
       return false;
     }
   }
   err->code = "repo_not_found";
-  err->message = "repository not found: " + repo;
+  err->message = ctrf("c.err.repo_not_found", repo);
   return false;
 }
-
-struct ManageItem {
-  std::string type;
-  std::string name;
-  std::string version;
-};
 
 bool parse_manage_item(const std::string& raw, ManageItem* item, std::string* err) {
   std::string text = raw;
@@ -1293,14 +1636,21 @@ bool parse_manage_item(const std::string& raw, ManageItem* item, std::string* er
   item->name = text.substr(0, eq == std::string::npos ? std::string::npos : eq);
   item->version = eq == std::string::npos ? "" : text.substr(eq + 1);
   if (item->name.empty()) {
-    *err = "invalid package item (empty name): " + raw;
+    *err = ctrf("c.err.manage_item", raw);
     return false;
   }
   if (eq != std::string::npos && item->version.empty()) {
-    *err = "invalid package item (empty version after '='): " + raw;
+    *err = ctrf("c.err.manage_version", raw);
     return false;
   }
   return true;
+}
+
+std::string action_label(const std::string& action) {
+  if (action == "delete") return ctr("c.manage.delete_action");
+  if (action == "clean") return ctr("c.manage.clean_action");
+  if (action == "export") return ctr("c.manage.export_action");
+  return action;
 }
 
 int run_manage(const Api& api, const Global& g, const std::string& action,
@@ -1317,11 +1667,11 @@ int run_manage(const Api& api, const Global& g, const std::string& action,
       confirm = confirm_arg;
     } else if (!g.non_interactive && ::isatty(STDIN_FILENO)) {
       std::string answer;
-      if (!read_line("Type the codename \"" + codename + "\" to confirm " + action + ": ",
+      if (!read_line(ctrf("c.confirm.repo_confirm_prompt", codename, action_label(action)),
                      &answer)) {
         ApiError e;
         e.code = "confirmation_required";
-        e.message = "operation canceled";
+        e.message = ctr("c.err.operation_canceled");
         return report_error(g, e);
       }
       confirm = trim_ws(answer);
@@ -1330,7 +1680,7 @@ int run_manage(const Api& api, const Global& g, const std::string& action,
       ApiError e;
       e.status = 422;
       e.code = "confirmation_required";
-      e.message = "typing the codename is required; pass --confirm " + codename;
+      e.message = ctrf("c.err.manage_confirm", codename);
       return report_error(g, e);
     }
   }
@@ -1358,25 +1708,26 @@ int run_manage(const Api& api, const Global& g, const std::string& action,
   if (job_id.empty()) {
     ApiError e;
     e.code = "invalid_response";
-    e.message = "manage response is missing job_id";
+    e.message = ctr("c.err.invalid_manage_response");
     return report_error(g, e);
   }
   if (!g.json && !g.quiet) {
-    std::cerr << "Starting " << action << " on " << repo << "/" << codename << "/" << component
-              << "...\n";
+    std::cerr << ctrf("c.progress.maintenance_started", action_label(action), repo, codename,
+                      component)
+              << "\n";
   }
   web::Json job;
   JobWaitOptions wo = wait_options(g);
   if (!wait_job(api, job_id, wo, &job, &err)) {
     if (g.notify) {
-      desktop_notify("rpp-client: repository " + action + " failed",
+      desktop_notify(ctrf("c.notify.repo_failed", action_label(action)),
                      repo + "/" + codename + ": " + err.message, true);
     }
     return report_error(g, err);
   }
   const std::string target = repo + "/" + codename + "/" + component;
   if (g.notify) {
-    desktop_notify("rpp-client: repository " + action + " complete", target, false);
+    desktop_notify(ctrf("c.notify.repo_complete", action_label(action)), target, false);
   }
   if (g.json) {
     web::Json out = web::Json::object();
@@ -1387,7 +1738,7 @@ int run_manage(const Api& api, const Global& g, const std::string& action,
     out["job"] = job;
     emit_json(out, std::cout);
   } else {
-    std::cout << "Maintenance " << action << " complete: " << target << "\n";
+    std::cout << ctrf("c.progress.maintenance_done", action_label(action), target) << "\n";
     print_job(job, false, std::cout);
   }
   return kOk;
@@ -1395,43 +1746,63 @@ int run_manage(const Api& api, const Global& g, const std::string& action,
 
 int cmd_repo(const Api& api, const Global& g, const std::vector<std::string>& args) {
   if (wants_help(args)) {
-    std::cout << kRepoHelp;
+    std::cout << repo_help();
     return kOk;
   }
-  if (args.empty()) return usage_error("repo needs a subcommand: export, clean, delete, override");
-  const std::string sub = args[0];
-  std::vector<std::string> rest(args.begin() + 1, args.end());
+  std::vector<std::string> argv = args;
+  if (argv.empty() && can_prompt(g)) {
+    std::vector<std::string> actions = {
+        ctr("c.prompt.repo.export"), ctr("c.prompt.repo.delete"),
+        ctr("c.prompt.repo.clean"), ctr("c.prompt.repo.override"),
+        ctr("c.prompt.cancel")};
+    int sel = -1;
+    if (!prompt_choice(g, ctr("c.prompt.repo_title"), actions, &sel)) return kConfirm;
+    if (sel == 0) argv = {"export"};
+    else if (sel == 1) argv = {"delete"};
+    else if (sel == 2) argv = {"clean"};
+    else if (sel == 3) argv = {"override"};
+    else return kConfirm;
+  }
+  if (argv.empty()) return usage_error(g, ctr("c.err.repo_need_sub"));
+  const std::string sub = argv[0];
+  std::vector<std::string> rest(argv.begin() + 1, argv.end());
   if (wants_help(rest)) {
-    std::cout << kRepoHelp;
+    std::cout << repo_help();
     return kOk;
   }
   if (sub == "override") {
-    if (wants_help(rest)) {
-      std::cout << kRepoHelp;
-      return kOk;
-    }
     Parsed pa = parse_args(rest, {{"--yes", false}});
-    if (!pa.error.empty()) return usage_error(pa.error);
+    if (!pa.error.empty()) return usage_error(g, pa.error);
+    if (pa.pos.empty() && can_prompt(g)) {
+      std::string repo;
+      int rc = kConfirm;
+      if (!choose_repo(api, g, &repo, &rc)) return rc;
+      pa.pos.push_back(repo);
+    }
+    if (pa.pos.size() < 2 && can_prompt(g)) {
+      std::string raw;
+      if (!prompt_text(ctr("c.prompt.packages"), "", &raw) || raw.empty()) return kConfirm;
+      for (const auto& tok : split_tokens(raw)) pa.pos.push_back(tok);
+    }
     if (pa.pos.size() < 2) {
-      return usage_error("repo override needs <repo> <package>...");
+      return usage_error(g, ctr("c.err.repo_override_args"));
     }
     const std::string repo = pa.pos[0];
     std::vector<std::string> packages(pa.pos.begin() + 1, pa.pos.end());
     if (!pa.has("--yes")) {
       if (!g.non_interactive && ::isatty(STDIN_FILENO)) {
         std::string answer;
-        if (!read_line("Append " + std::to_string(packages.size()) +
-                           " override(s) to " + repo + "'s conf/overrides? [y/N] ",
+        if (!read_line(ctrf("c.confirm.repo_override_prompt", repo, packages.size()),
                        &answer) ||
             !is_yes(answer)) {
-          if (!g.json) std::cout << "Canceled.\n";
+          if (!g.json) std::cout << ctr("c.progress.canceled") << "\n";
           return kConfirm;
         }
       } else {
         ApiError e;
         e.status = 422;
         e.code = "confirmation_required";
-        e.message = "confirmation required; pass --yes to append conf/overrides entries";
+        e.message = ctr("c.err.override_required");
         return report_error(g, e);
       }
     }
@@ -1451,21 +1822,26 @@ int cmd_repo(const Api& api, const Global& g, const std::vector<std::string>& ar
   }
 
   if (sub != "export" && sub != "clean" && sub != "delete") {
-    return usage_error("unknown repo command: " + sub);
+    return usage_error(g, ctrf("c.err.repo_unknown", sub));
   }
   std::map<std::string, bool> spec = {{"--component", true}};
   if (sub != "export") spec["--confirm"] = true;
   Parsed pa = parse_args(rest, spec);
-  if (!pa.error.empty()) return usage_error(pa.error);
-  const std::size_t min_pos = sub == "delete" ? 3 : 2;
-  if (pa.pos.size() < min_pos) {
-    if (sub == "delete") {
-      return usage_error("repo delete needs <repo> <codename> <item>...");
-    }
-    return usage_error("repo " + sub + " needs <repo> <codename>");
+  if (!pa.error.empty()) return usage_error(g, pa.error);
+  if (pa.pos.size() < 2 && can_prompt(g)) {
+    TargetSpec target;
+    int rc = kConfirm;
+    if (!choose_target(api, g, &target, false, &rc)) return rc;
+    pa.pos = {target.repo, target.codename};
+    if (!target.component.empty()) pa.opts["--component"] = {target.component};
+  }
+  if (pa.pos.size() < 2) {
+    if (sub == "delete") return usage_error(g, ctr("c.err.repo_delete_args"));
+    if (sub == "clean") return usage_error(g, ctr("c.err.repo_clean_args"));
+    return usage_error(g, ctr("c.err.repo_export_args"));
   }
   if (sub != "delete" && pa.pos.size() != 2) {
-    return usage_error("repo " + sub + " takes only <repo> <codename>");
+    return usage_error(g, ctrf("c.err.repo_extra_args", sub));
   }
   const std::string repo = pa.pos[0];
   const std::string codename = pa.pos[1];
@@ -1473,9 +1849,26 @@ int cmd_repo(const Api& api, const Global& g, const std::vector<std::string>& ar
   std::vector<ManageItem> items;
   std::string errmsg;
   if (sub == "delete") {
+    if (pa.pos.size() < 3 && can_prompt(g)) {
+      TargetSpec target;
+      target.specified = true;
+      target.repo = repo;
+      target.codename = codename;
+      target.component = component;
+      int rc = kConfirm;
+      if (!choose_package_items(api, g, target, &items, &rc)) return rc;
+      for (const auto& item : items) {
+        std::string raw = item.type == "source" ? "src:" : "deb:";
+        raw += item.name;
+        if (!item.version.empty()) raw += "=" + item.version;
+        pa.pos.push_back(raw);
+      }
+    } else if (pa.pos.size() < 3) {
+      return usage_error(g, ctr("c.err.repo_delete_args"));
+    }
     for (std::size_t i = 2; i < pa.pos.size(); ++i) {
       ManageItem item;
-      if (!parse_manage_item(pa.pos[i], &item, &errmsg)) return usage_error(errmsg);
+      if (!parse_manage_item(pa.pos[i], &item, &errmsg)) return usage_error(g, errmsg);
       items.push_back(std::move(item));
     }
   }
@@ -1483,21 +1876,66 @@ int cmd_repo(const Api& api, const Global& g, const std::vector<std::string>& ar
                     pa.has("--confirm"));
 }
 
+int run_interactive_menu(const Api& api, const Global& g) {
+  while (true) {
+    std::vector<std::string> actions = {
+        ctr("c.menu.upload"),       ctr("c.menu.preview"),
+        ctr("c.menu.publish"),      ctr("c.menu.uploads"),
+        ctr("c.menu.upload_show"),  ctr("c.menu.upload_fix"),
+        ctr("c.menu.packages"),     ctr("c.menu.jobs"),
+        ctr("c.menu.sync"),         ctr("c.menu.repo"),
+        ctr("c.menu.repos"),        ctr("c.menu.info"),
+        ctr("c.menu.quit")};
+    int sel = -1;
+    if (!prompt_choice(g, ctr("c.menu.title"), actions, &sel)) return kOk;
+    int rc = kOk;
+    switch (sel) {
+      case 0: rc = cmd_upload(api, g, {}); break;
+      case 1: rc = cmd_preview(api, g, {}); break;
+      case 2: rc = cmd_publish(api, g, {}); break;
+      case 3: rc = cmd_uploads(api, g, {}); break;
+      case 4: rc = cmd_upload_show(api, g, {}); break;
+      case 5: rc = cmd_upload_fix(api, g, {}); break;
+      case 6: rc = cmd_packages(api, g, {}); break;
+      case 7: rc = cmd_job(api, g, {}); break;
+      case 8: {
+        std::vector<std::string> sync_actions = {
+            ctr("c.prompt.sync.list"), ctr("c.prompt.sync.show"),
+            ctr("c.prompt.sync.run"), ctr("c.prompt.sync.packages"),
+            ctr("c.prompt.cancel")};
+        int ss = -1;
+        if (!prompt_choice(g, ctr("c.prompt.sync.title"), sync_actions, &ss)) break;
+        if (ss == 0) rc = cmd_sync(api, g, {});
+        else if (ss == 1) rc = cmd_sync(api, g, {"show"});
+        else if (ss == 2) rc = cmd_sync(api, g, {"run"});
+        else if (ss == 3) rc = cmd_sync(api, g, {"packages"});
+        break;
+      }
+      case 9: rc = cmd_repo(api, g, {}); break;
+      case 10: rc = cmd_repos(api, g, {}); break;
+      case 11: rc = cmd_info(api, g, {}); break;
+      default: return kOk;
+    }
+    if (rc == kUsage) return rc;
+    if (rc == kConfirm) std::cerr << ctr("c.err.operation_canceled") << "\n";
+  }
+}
+
 void print_usage_for(const std::string& command, const std::string& sub) {
-  if (command == "info") std::cout << kInfoHelp;
-  else if (command == "repos") std::cout << kReposHelp;
-  else if (command == "packages") std::cout << kPackagesHelp;
-  else if (command == "upload") std::cout << kUploadHelp;
-  else if (command == "uploads") std::cout << kUploadsHelp;
-  else if (command == "upload-show") std::cout << kUploadShowHelp;
-  else if (command == "upload-fix") std::cout << kUploadFixHelp;
-  else if (command == "preview") std::cout << kPreviewHelp;
-  else if (command == "publish") std::cout << kPublishHelp;
-  else if (command == "job") std::cout << kJobHelp;
-  else if (command == "sync") std::cout << kSyncHelp;
-  else if (command == "repo") std::cout << kRepoHelp;
-  else std::cout << kMainUsage;
   (void)sub;
+  if (command == "info") std::cout << info_help();
+  else if (command == "repos") std::cout << repos_help();
+  else if (command == "packages") std::cout << packages_help();
+  else if (command == "upload") std::cout << upload_help();
+  else if (command == "uploads") std::cout << uploads_help();
+  else if (command == "upload-show") std::cout << upload_show_help();
+  else if (command == "upload-fix") std::cout << upload_fix_help();
+  else if (command == "preview") std::cout << preview_help();
+  else if (command == "publish") std::cout << publish_help();
+  else if (command == "job") std::cout << job_help();
+  else if (command == "sync") std::cout << sync_help();
+  else if (command == "repo") std::cout << repo_help();
+  else std::cout << main_usage();
 }
 
 }  // namespace
@@ -1510,32 +1948,90 @@ int main(int argc, char** argv) {
   for (int i = 1; i < argc; ++i) raw.emplace_back(argv[i]);
   std::vector<std::string> remaining;
   Global g = prescan(raw, &remaining);
+
+  // Script mode is explicitly machine-oriented: JSON output, no prompts and
+  // exit immediately on the first failure.
+  if (g.non_interactive) g.json = true;
+
+  rpp::Lang lang = rpp::detect_lang();
+  bool lang_ok = true;
+  if (!g.lang.empty()) {
+    lang = rpp::parse_lang(g.lang, &lang_ok);
+    if (!lang_ok) lang = rpp::detect_lang();
+  }
+  rpp::set_lang(lang);
+  if (!g.lang.empty() && !lang_ok) {
+    std::string msg = ctrf("c.err.bad_lang", g.lang);
+    if (g.json) {
+      ApiError e;
+      e.code = "usage_error";
+      e.message = msg;
+      emit_error_json(e, std::cerr);
+    } else {
+      std::cerr << msg << "\n";
+    }
+    return kUsage;
+  }
+
   if (!g.error.empty()) {
-    std::cerr << "error: " << g.error << "\n";
+    if (g.json) {
+      ApiError e;
+      e.code = "usage_error";
+      e.message = g.error;
+      emit_error_json(e, std::cerr);
+    } else {
+      std::cerr << ctrf("c.err.usage", g.error) << "\n";
+    }
     return kUsage;
   }
   if (g.version) {
-    std::cout << "rpp-client " RPP_VERSION "\n";
+    if (g.json) {
+      rpp::web::Json v = rpp::web::Json::object();
+      v["name"] = rpp::web::Json::string("rpp-client");
+      v["version"] = rpp::web::Json::string(RPP_VERSION);
+      emit_json(v, std::cout);
+    } else {
+      std::cout << "rpp-client " RPP_VERSION << "\n";
+    }
     return kOk;
   }
-  if (remaining.empty()) {
-    std::cerr << kMainUsage;
-    return kUsage;
-  }
-  if (remaining[0] == "-h" || remaining[0] == "--help") {
-    std::cout << kMainUsage;
+  if (!remaining.empty() && (remaining[0] == "-h" || remaining[0] == "--help")) {
+    std::cout << main_usage();
     return kOk;
   }
-  if (remaining[0] == "help") {
-    if (remaining.size() == 1) std::cout << kMainUsage;
+  if (!remaining.empty() && remaining[0] == "help") {
+    if (remaining.size() == 1) std::cout << main_usage();
     else print_usage_for(remaining[1], remaining.size() > 2 ? remaining[2] : "");
     return kOk;
+  }
+  if (remaining.empty() && !can_prompt(g)) {
+    if (g.json) {
+      ApiError e;
+      e.code = "usage_error";
+      e.message = ctr("c.err.no_command");
+      emit_error_json(e, std::cerr);
+    } else {
+      std::cerr << main_usage();
+    }
+    return kUsage;
   }
 
   ClientConfig cfg;
   if (!load_client_config(g.config_path, &cfg)) {
-    std::cerr << "error: " << cfg.error << "\n";
+    if (g.json) {
+      ApiError e;
+      e.code = "config_error";
+      e.message = cfg.error;
+      emit_error_json(e, std::cerr);
+    } else {
+      std::cerr << ctrf("c.err.api", cfg.error) << "\n";
+    }
     return kConfig;
+  }
+  if (g.lang.empty() && !cfg.language.empty() && cfg.language != "auto") {
+    bool ok = false;
+    rpp::Lang configured = rpp::parse_lang(cfg.language, &ok);
+    if (ok) rpp::set_lang(configured);
   }
   if (g.server.empty()) {
     if (const char* env = std::getenv("RPP_SERVER"); env && *env) g.server = env;
@@ -1548,13 +2044,23 @@ int main(int argc, char** argv) {
   Endpoint ep;
   std::string ep_err;
   if (!parse_endpoint(g.server, &ep, &ep_err)) {
-    std::cerr << "error: invalid server address '" << g.server << "': " << ep_err << "\n";
+    std::string msg = ctrf("c.err.server_address", g.server, ep_err);
+    if (g.json) {
+      ApiError e;
+      e.code = "config_error";
+      e.message = msg;
+      emit_error_json(e, std::cerr);
+    } else {
+      std::cerr << ctrf("c.err.api", msg) << "\n";
+    }
     return kConfig;
   }
   Api api(ep);
 
+  if (remaining.empty()) return run_interactive_menu(api, g);
   std::vector<std::string> args(remaining.begin() + 1, remaining.end());
   const std::string command = remaining[0];
+  if (command == "menu") return run_interactive_menu(api, g);
   if (command == "info") return cmd_info(api, g, args);
   if (command == "repos") return cmd_repos(api, g, args);
   if (command == "packages") return cmd_packages(api, g, args);
@@ -1567,7 +2073,15 @@ int main(int argc, char** argv) {
   if (command == "job") return cmd_job(api, g, args);
   if (command == "sync") return cmd_sync(api, g, args);
   if (command == "repo") return cmd_repo(api, g, args);
-  std::cerr << "error: unknown command: " << command << "\n";
-  std::cerr << "Run 'rpp-client --help' for usage.\n";
+  std::string msg = ctrf("c.err.unknown_command", command);
+  if (g.json) {
+    ApiError e;
+    e.code = "usage_error";
+    e.message = msg;
+    emit_error_json(e, std::cerr);
+  } else {
+    std::cerr << ctrf("c.err.api", msg) << "\n";
+    std::cerr << ctr("c.err.run_help") << "\n";
+  }
   return kUsage;
 }

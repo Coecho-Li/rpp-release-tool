@@ -1,6 +1,8 @@
 #include "client/api.hpp"
 
 #include "client/json_util.hpp"
+#include "client/messages.hpp"
+#include "i18n.hpp"
 
 #include <unistd.h>
 
@@ -21,6 +23,13 @@ namespace {
 std::string prefix_path(const Endpoint& ep, const std::string& path) {
   if (ep.base_path.empty()) return path;
   return ep.base_path + path;
+}
+
+std::string with_lang(const std::string& path) {
+  std::string out = path;
+  out += out.find('?') == std::string::npos ? '?' : '&';
+  out += "lang=" + lang_code(current_lang());
+  return out;
 }
 
 std::string reason_for(int status) {
@@ -109,12 +118,13 @@ bool Api::send(const std::string& method, const std::string& path,
                std::string_view body, HttpResponse* resp, ApiError* err) const {
   HttpResponse r;
   std::string http_err;
-  if (!http_request(ep_, method, prefix_path(ep_, path), headers, body, &r, &http_err)) {
+  if (!http_request(ep_, method, prefix_path(ep_, with_lang(path)), headers, body, &r,
+                    &http_err)) {
     if (err) {
       ApiError e;
       e.transport = true;
       e.code = "network_error";
-      e.message = http_err.empty() ? "network error" : http_err;
+      e.message = http_err.empty() ? ctr("c.http.network") : http_err;
       *err = std::move(e);
     }
     return false;
@@ -141,7 +151,7 @@ bool Api::get(const std::string& path, web::Json* out, ApiError* err) const {
       ApiError e;
       e.status = resp.status;
       e.code = "invalid_response";
-      e.message = "invalid JSON response: " + perr;
+      e.message = ctrf("c.http.bad_json", perr);
       *err = std::move(e);
     }
     return false;
@@ -169,7 +179,7 @@ bool Api::post(const std::string& path, const web::Json& body, web::Json* out,
       ApiError e;
       e.status = resp.status;
       e.code = "invalid_response";
-      e.message = "invalid JSON response: " + perr;
+      e.message = ctrf("c.http.bad_json", perr);
       *err = std::move(e);
     }
     return false;
@@ -187,7 +197,7 @@ bool Api::post_multipart(
     if (err) {
       ApiError e;
       e.code = "no_files";
-      e.message = "no files selected";
+      e.message = ctr("c.http.no_files");
       *err = std::move(e);
     }
     return false;
@@ -227,7 +237,7 @@ bool Api::post_multipart(
       sent += heads[i].size();
       std::ifstream in(files[i].path, std::ios::binary);
       if (!in) {
-        if (werr) *werr = "cannot open " + files[i].path;
+        if (werr) *werr = ctrf("c.http.open_failed", files[i].path);
         return false;
       }
       char buf[64 * 1024];
@@ -255,13 +265,14 @@ bool Api::post_multipart(
 
   HttpResponse resp;
   std::string http_err;
-  if (!http_request_stream(ep_, "POST", prefix_path(ep_, path), {{"Content-Type", content_type}},
-                           total, writer, &resp, &http_err)) {
+  if (!http_request_stream(ep_, "POST", prefix_path(ep_, with_lang(path)),
+                           {{"Content-Type", content_type}}, total, writer, &resp,
+                           &http_err)) {
     if (err) {
       ApiError e;
       e.transport = true;
       e.code = "network_error";
-      e.message = http_err.empty() ? "network error" : http_err;
+      e.message = http_err.empty() ? ctr("c.http.network") : http_err;
       *err = std::move(e);
     }
     return false;
@@ -280,7 +291,7 @@ bool Api::post_multipart(
       ApiError e;
       e.status = resp.status;
       e.code = "invalid_response";
-      e.message = "invalid JSON response: " + perr;
+      e.message = ctrf("c.http.bad_json", perr);
       *err = std::move(e);
     }
     return false;
@@ -354,7 +365,7 @@ bool wait_job(const Api& api, const std::string& job_id, const JobWaitOptions& o
     if (state == "failed") {
       clear_progress();
       std::string msg = jstr(job, "error");
-      if (msg.empty()) msg = "job " + job_id + " failed";
+      if (msg.empty()) msg = ctrf("c.http.job_failed", job_id);
       if (err) {
         ApiError e;
         e.code = "job_failed";
