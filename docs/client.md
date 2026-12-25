@@ -24,7 +24,15 @@
 
 客户端配置文件默认为
 `${XDG_CONFIG_HOME:-~/.config}/rpp-release-tool/client.toml`（可用
-`--config` 或 `RPP_RELEASE_CLIENT_CONFIG` 覆盖），全部字段可选：
+`--config` 或 `RPP_RELEASE_CLIENT_CONFIG` 覆盖），全部字段可选。deb 包内提供
+示例文件 `/usr/share/doc/rpp-client/examples/client.toml`，可复制到该路径后修改：
+
+```bash
+mkdir -p ~/.config/rpp-release-tool
+cp /usr/share/doc/rpp-client/examples/client.toml ~/.config/rpp-release-tool/client.toml
+```
+
+示例内容：
 
 ```toml
 [client]

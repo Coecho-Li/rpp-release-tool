@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(rpp-release-tool VERSION 0.6.2 LANGUAGES CXX)
+project(rpp-release-tool VERSION 0.6.3 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -160,6 +160,8 @@ install(FILES README.md LICENSE docs/api-v1.md
         DESTINATION ${CMAKE_INSTALL_DOCDIR})
 install(FILES docs/client.md
         DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/doc/rpp-client)
+install(FILES examples/client.toml
+        DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/doc/rpp-client/examples)
 install(FILES examples/config.toml
         DESTINATION ${CMAKE_INSTALL_DOCDIR}/examples)
 install(FILES examples/nginx.conf
