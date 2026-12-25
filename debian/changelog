@@ -1,3 +1,12 @@
+rpp-release-tool (0.6.2) trixie; urgency=medium
+
+  * 将客户端拆分为独立的 `rpp-client` 二进制包；`rpp-release-tool` 服务端
+    包只安装 `/usr/bin/rpp-release-tool`，不再强制同时安装客户端。
+  * 发布产物现在包含 amd64/arm64 的服务端与客户端两个独立 deb，以及对应
+    的原始二进制；`make-release.sh` 从各自 deb 提取原始二进制。
+
+ -- Jianyin Li <jianyin@sparkorg.dpdns.org>  Fri, 25 Dec 2026 15:00:00 +0800
+
 rpp-release-tool (0.6.1) trixie; urgency=medium
 
   * `rpp-client` 新增脚本模式参数 `--non-interactive`（别名 `--script`）：
