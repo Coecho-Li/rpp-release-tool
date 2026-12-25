@@ -1,4 +1,7 @@
 #include <unistd.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <termios.h>
 
 #include <algorithm>
 #include <cctype>
@@ -319,8 +322,394 @@ std::vector<std::string> split_tokens(std::string raw) {
   return out;
 }
 
-bool prompt_choice(const Global& g, const std::string& title,
-                   const std::vector<std::string>& labels, int* out) {
+constexpr int kInlineWindow = 10;
+
+struct TerminalRaw {
+  termios saved{};
+  bool active = false;
+  TerminalRaw() {
+    if (tcgetattr(STDIN_FILENO, &saved) != 0) return;
+    termios raw = saved;
+    raw.c_lflag &= ~(ICANON | ECHO | ISIG);
+    raw.c_iflag &= ~(IXON | ICRNL);
+    raw.c_cc[VMIN] = 1;
+    raw.c_cc[VTIME] = 0;
+    active = tcsetattr(STDIN_FILENO, TCSANOW, &raw) == 0;
+  }
+  ~TerminalRaw() {
+    if (active) tcsetattr(STDIN_FILENO, TCSANOW, &saved);
+  }
+};
+
+struct CursorGuard {
+  bool hidden = false;
+  explicit CursorGuard(bool h) : hidden(h) {
+    if (hidden) std::cerr << "\x1b[?25l";
+  }
+  ~CursorGuard() {
+    if (hidden) std::cerr << "\x1b[?25h";
+  }
+};
+
+enum class KeyKind { Up, Down, Enter, Backspace, Esc, Cancel, Char };
+
+struct KeyEvent {
+  KeyKind kind = KeyKind::Cancel;
+  char ch = 0;
+};
+
+KeyEvent read_key() {
+  unsigned char c = 0;
+  if (::read(STDIN_FILENO, &c, 1) <= 0) return {KeyKind::Cancel, 0};
+  if (c == 0x1b) {
+    fd_set fds;
+    FD_ZERO(&fds);
+    FD_SET(STDIN_FILENO, &fds);
+    timeval tv{0, 20000};
+    if (select(STDIN_FILENO + 1, &fds, nullptr, nullptr, &tv) <= 0) {
+      return {KeyKind::Esc, 0};
+    }
+    unsigned char b = 0;
+    if (::read(STDIN_FILENO, &b, 1) <= 0) return {KeyKind::Esc, 0};
+    if (b == '[' || b == 'O') {
+      unsigned char c2 = 0;
+      if (::read(STDIN_FILENO, &c2, 1) <= 0) return {KeyKind::Cancel, 0};
+      if (c2 == 'A') return {KeyKind::Up, 0};
+      if (c2 == 'B') return {KeyKind::Down, 0};
+      return {KeyKind::Cancel, 0};
+    }
+    return {KeyKind::Esc, 0};
+  }
+  if (c == '\r' || c == '\n') return {KeyKind::Enter, 0};
+  if (c == 127 || c == 8) return {KeyKind::Backspace, 0};
+  if (c == 3 || c == 4) return {KeyKind::Cancel, 0};
+  if (c == 16) return {KeyKind::Up, 0};
+  if (c == 14) return {KeyKind::Down, 0};
+  if (c >= 32) return {KeyKind::Char, static_cast<char>(c)};
+  return {KeyKind::Cancel, 0};
+}
+
+bool is_numeric_query(const std::string& q) {
+  bool digit = false;
+  for (char c : q) {
+    if (c >= '0' && c <= '9') digit = true;
+    else if (c != ',' && c != ' ' && c != '\t') return false;
+  }
+  return digit;
+}
+
+bool parse_numeric_indices(const std::string& q, std::size_t count,
+                           std::vector<int>* out) {
+  out->clear();
+  std::vector<bool> seen(count, false);
+  for (const auto& tok : split_tokens(q)) {
+    try {
+      std::size_t pos = 0;
+      int n = std::stoi(tok, &pos);
+      if (pos != tok.size() || n < 1 || n > static_cast<int>(count)) return false;
+      if (!seen[static_cast<std::size_t>(n - 1)]) {
+        seen[static_cast<std::size_t>(n - 1)] = true;
+        out->push_back(n - 1);
+      }
+    } catch (...) {
+      return false;
+    }
+  }
+  return !out->empty();
+}
+
+bool contains_ci(const std::string& hay, const std::string& needle) {
+  if (needle.empty()) return true;
+  if (needle.size() > hay.size()) return false;
+  auto lower = [](unsigned char c) { return static_cast<char>(std::tolower(c)); };
+  std::string h;
+  std::string n;
+  h.reserve(hay.size());
+  n.reserve(needle.size());
+  for (unsigned char c : hay) h.push_back(lower(c));
+  for (unsigned char c : needle) n.push_back(lower(c));
+  return h.find(n) != std::string::npos;
+}
+
+int codepoint_width(unsigned cp) {
+  if (cp == 0 || cp < 32 || (cp >= 0x7f && cp < 0xa0)) return 0;
+  if (cp >= 0x1100 &&
+      (cp <= 0x115f || cp == 0x2329 || cp == 0x232a ||
+       (cp >= 0x2e80 && cp <= 0xa4cf && cp != 0x303f) ||
+       (cp >= 0xac00 && cp <= 0xd7a3) || (cp >= 0xf900 && cp <= 0xfaff) ||
+       (cp >= 0xfe10 && cp <= 0xfe19) || (cp >= 0xfe30 && cp <= 0xfe6f) ||
+       (cp >= 0xff00 && cp <= 0xff60) || (cp >= 0xffe0 && cp <= 0xffe6) ||
+       (cp >= 0x1f300 && cp <= 0x1f64f) || (cp >= 0x1f900 && cp <= 0x1f9ff) ||
+       (cp >= 0x20000 && cp <= 0x3fffd))) {
+    return 2;
+  }
+  return 1;
+}
+
+std::string fit_display(const std::string& s, int max_cols) {
+  if (max_cols <= 1) return "";
+  int cols = 0;
+  std::string out;
+  for (std::size_t i = 0; i < s.size();) {
+    unsigned char c = static_cast<unsigned char>(s[i]);
+    std::size_t len = 1;
+    unsigned cp = c;
+    if ((c & 0xe0) == 0xc0 && i + 1 < s.size()) {
+      len = 2;
+      cp = ((c & 0x1f) << 6) | (static_cast<unsigned char>(s[i + 1]) & 0x3f);
+    } else if ((c & 0xf0) == 0xe0 && i + 2 < s.size()) {
+      len = 3;
+      cp = ((c & 0x0f) << 12) |
+           ((static_cast<unsigned char>(s[i + 1]) & 0x3f) << 6) |
+           (static_cast<unsigned char>(s[i + 2]) & 0x3f);
+    } else if ((c & 0xf8) == 0xf0 && i + 3 < s.size()) {
+      len = 4;
+      cp = ((c & 0x07) << 18) |
+           ((static_cast<unsigned char>(s[i + 1]) & 0x3f) << 12) |
+           ((static_cast<unsigned char>(s[i + 2]) & 0x3f) << 6) |
+           (static_cast<unsigned char>(s[i + 3]) & 0x3f);
+    }
+    int w = codepoint_width(cp);
+    if (cols + w > max_cols - 1) {
+      out += "…";
+      break;
+    }
+    out.append(s, i, len);
+    cols += w;
+    i += len;
+  }
+  return out;
+}
+
+int terminal_columns() {
+  winsize ws{};
+  if (ioctl(STDERR_FILENO, TIOCGWINSZ, &ws) == 0 && ws.ws_col > 20) return ws.ws_col;
+  return 80;
+}
+
+// Returns 0 on selection, 1 on cancel, -1 when raw terminal mode is not
+// available (the caller then falls back to the numbered line prompt).
+int inline_select(const std::string& title, const std::vector<std::string>& labels,
+                  bool multi, std::vector<int>* chosen_out) {
+  if (labels.empty() || !::isatty(STDIN_FILENO)) return -1;
+  TerminalRaw raw;
+  if (!raw.active) return -1;
+  CursorGuard cursor_guard(true);
+
+  const int width = terminal_columns();
+  const int total_lines = 4 + kInlineWindow;
+  std::vector<bool> marked(labels.size(), false);
+  std::vector<int> filtered;
+  std::string query;
+  int cursor = 0;
+  int scroll = 0;
+  bool printed = false;
+
+  auto draw = [&]() {
+    filtered.clear();
+    const bool numeric = is_numeric_query(query);
+    for (std::size_t i = 0; i < labels.size(); ++i) {
+      if (numeric || query.empty() || contains_ci(labels[i], query)) {
+        filtered.push_back(static_cast<int>(i));
+      }
+    }
+    if (filtered.empty()) {
+      cursor = 0;
+    } else {
+      if (cursor < 0) cursor = 0;
+      if (cursor >= static_cast<int>(filtered.size())) {
+        cursor = static_cast<int>(filtered.size()) - 1;
+      }
+    }
+    if (cursor < scroll) scroll = cursor;
+    if (cursor >= scroll + kInlineWindow) scroll = cursor - kInlineWindow + 1;
+    const int max_scroll = std::max(0, static_cast<int>(filtered.size()) - kInlineWindow);
+    if (scroll > max_scroll) scroll = max_scroll;
+    if (scroll < 0) scroll = 0;
+
+    std::vector<std::string> lines;
+    lines.reserve(static_cast<std::size_t>(total_lines));
+    lines.push_back("\x1b[1m" + fit_display(title, width) + "\x1b[0m");
+    const std::string hint =
+        multi ? ctr("c.prompt.hint_multi") : ctr("c.prompt.hint_single");
+    lines.push_back("\x1b[2m" + fit_display(hint, width) + "\x1b[0m");
+    std::string status;
+    if (query.empty()) {
+      if (multi) {
+        int count = 0;
+        for (bool b : marked) {
+          if (b) ++count;
+        }
+        status = ctrf("c.prompt.selected_count", count, labels.size());
+      } else {
+        status = ctrf("c.prompt.total_count", labels.size());
+      }
+    } else if (is_numeric_query(query)) {
+      status = ctrf("c.prompt.query_number", query);
+    } else {
+      status = ctrf("c.prompt.query_filter", query);
+    }
+    lines.push_back(fit_display(status, width));
+    for (int row = 0; row < kInlineWindow; ++row) {
+      const int fi = scroll + row;
+      if (fi >= static_cast<int>(filtered.size())) {
+        if (fi == 0 && filtered.empty() && !query.empty()) {
+          lines.push_back(fit_display(ctr("c.prompt.no_match"), width));
+        } else {
+          lines.push_back("");
+        }
+        continue;
+      }
+      const int idx = filtered[static_cast<std::size_t>(fi)];
+      std::string line = (fi == cursor) ? "> " : "  ";
+      if (multi) line += marked[static_cast<std::size_t>(idx)] ? "[x] " : "[ ] ";
+      line += std::to_string(idx + 1) + ") " + labels[static_cast<std::size_t>(idx)];
+      line = fit_display(line, width);
+      if (fi == cursor) line = "\x1b[36m" + line + "\x1b[0m";
+      lines.push_back(std::move(line));
+    }
+    std::string footer;
+    if (filtered.empty()) {
+      footer = ctr("c.prompt.no_match");
+    } else {
+      const int lo = scroll + 1;
+      const int hi = std::min(static_cast<int>(filtered.size()), scroll + kInlineWindow);
+      footer = ctrf("c.prompt.window", lo, hi, filtered.size());
+    }
+    lines.push_back("\x1b[2m" + fit_display(footer, width) + "\x1b[0m");
+
+    if (printed) std::cerr << "\x1b[" << total_lines << "A";
+    for (const auto& line : lines) std::cerr << "\r\x1b[2K" << line << "\n";
+    printed = true;
+    std::cerr.flush();
+  };
+
+  auto clear_menu = [&]() {
+    if (!printed) return;
+    std::cerr << "\x1b[" << total_lines << "A";
+    for (int i = 0; i < total_lines; ++i) {
+      std::cerr << "\r\x1b[2K";
+      if (i + 1 < total_lines) std::cerr << "\n";
+    }
+    std::cerr << "\x1b[" << (total_lines - 1) << "A";
+    printed = false;
+    std::cerr.flush();
+  };
+
+  auto finish = [&](int rc, const std::vector<int>& chosen) -> int {
+    clear_menu();
+    if (rc == 0 && !chosen.empty()) {
+      std::string text;
+      for (std::size_t i = 0; i < chosen.size(); ++i) {
+        if (i) text += ", ";
+        text += labels[static_cast<std::size_t>(chosen[i])];
+      }
+      std::cerr << fit_display(ctrf("c.prompt.selected", text), width) << "\n";
+      std::cerr.flush();
+    }
+    return rc;
+  };
+
+  draw();
+  while (true) {
+    KeyEvent key = read_key();
+    if (key.kind == KeyKind::Cancel) return finish(1, {});
+    if (key.kind == KeyKind::Esc) {
+      if (!query.empty()) {
+        query.clear();
+        cursor = 0;
+        scroll = 0;
+        draw();
+        continue;
+      }
+      return finish(1, {});
+    }
+    if (key.kind == KeyKind::Up) {
+      if (!filtered.empty()) {
+        cursor = (cursor - 1 + static_cast<int>(filtered.size())) %
+                 static_cast<int>(filtered.size());
+        draw();
+      }
+      continue;
+    }
+    if (key.kind == KeyKind::Down) {
+      if (!filtered.empty()) {
+        cursor = (cursor + 1) % static_cast<int>(filtered.size());
+        draw();
+      }
+      continue;
+    }
+    if (key.kind == KeyKind::Backspace) {
+      if (!query.empty()) {
+        while (!query.empty()) {
+          const unsigned char last = static_cast<unsigned char>(query.back());
+          query.pop_back();
+          if ((last & 0xc0) != 0x80) break;
+        }
+        cursor = 0;
+        scroll = 0;
+        draw();
+      }
+      continue;
+    }
+    if (key.kind == KeyKind::Char) {
+      if (multi && key.ch == ' ' && query.empty()) {
+        if (!filtered.empty()) {
+          const int idx = filtered[static_cast<std::size_t>(cursor)];
+          marked[static_cast<std::size_t>(idx)] =
+              !marked[static_cast<std::size_t>(idx)];
+          draw();
+        }
+        continue;
+      }
+      if (static_cast<unsigned char>(key.ch) >= 32) {
+        query.push_back(key.ch);
+        cursor = 0;
+        scroll = 0;
+        draw();
+      }
+      continue;
+    }
+    if (key.kind == KeyKind::Enter) {
+      if (!query.empty() && is_numeric_query(query)) {
+        std::vector<int> nums;
+        if (parse_numeric_indices(query, labels.size(), &nums) &&
+            (multi || nums.size() == 1)) {
+          *chosen_out = std::move(nums);
+          return finish(0, *chosen_out);
+        }
+        std::cerr << "\a";
+        continue;
+      }
+      if (multi && (query == "all" || query == "*")) {
+        chosen_out->clear();
+        for (std::size_t i = 0; i < labels.size(); ++i) {
+          chosen_out->push_back(static_cast<int>(i));
+        }
+        return finish(0, *chosen_out);
+      }
+      if (filtered.empty()) {
+        std::cerr << "\a";
+        continue;
+      }
+      if (!multi) {
+        *chosen_out = {filtered[static_cast<std::size_t>(cursor)]};
+        return finish(0, *chosen_out);
+      }
+      chosen_out->clear();
+      for (std::size_t i = 0; i < labels.size(); ++i) {
+        if (marked[i]) chosen_out->push_back(static_cast<int>(i));
+      }
+      if (chosen_out->empty()) {
+        chosen_out->push_back(filtered[static_cast<std::size_t>(cursor)]);
+      }
+      return finish(0, *chosen_out);
+    }
+  }
+}
+
+bool prompt_choice_numbered(const Global& g, const std::string& title,
+                            const std::vector<std::string>& labels, int* out) {
   (void)g;
   if (labels.empty()) {
     std::cerr << ctr("c.prompt.no_choices") << "\n";
@@ -352,8 +741,9 @@ bool prompt_choice(const Global& g, const std::string& title,
   }
 }
 
-bool prompt_multi_choice(const Global& g, const std::string& title,
-                         const std::vector<std::string>& labels, std::vector<int>* out) {
+bool prompt_multi_choice_numbered(const Global& g, const std::string& title,
+                                  const std::vector<std::string>& labels,
+                                  std::vector<int>* out) {
   (void)g;
   if (labels.empty()) {
     std::cerr << ctr("c.prompt.no_choices") << "\n";
@@ -398,6 +788,38 @@ bool prompt_multi_choice(const Global& g, const std::string& title,
     if (!bad && !out->empty()) return true;
     std::cerr << ctr("c.prompt.invalid") << "\n";
   }
+}
+
+bool prompt_choice(const Global& g, const std::string& title,
+                   const std::vector<std::string>& labels, int* out) {
+  if (labels.empty()) {
+    std::cerr << ctr("c.prompt.no_choices") << "\n";
+    return false;
+  }
+  std::vector<int> chosen;
+  const int rc = inline_select(title, labels, false, &chosen);
+  if (rc == 0 && !chosen.empty()) {
+    *out = chosen.front();
+    return true;
+  }
+  if (rc == 1) return false;
+  return prompt_choice_numbered(g, title, labels, out);
+}
+
+bool prompt_multi_choice(const Global& g, const std::string& title,
+                         const std::vector<std::string>& labels, std::vector<int>* out) {
+  if (labels.empty()) {
+    std::cerr << ctr("c.prompt.no_choices") << "\n";
+    return false;
+  }
+  std::vector<int> chosen;
+  const int rc = inline_select(title, labels, true, &chosen);
+  if (rc == 0 && !chosen.empty()) {
+    *out = std::move(chosen);
+    return true;
+  }
+  if (rc == 1) return false;
+  return prompt_multi_choice_numbered(g, title, labels, out);
 }
 
 bool prompt_text(const std::string& label, const std::string& fallback, std::string* out) {

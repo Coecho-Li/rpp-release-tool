@@ -141,6 +141,15 @@ constexpr Ent kTable[] = {
 
     // ---- prompts / interactive ----
     {"c.prompt.select", "请输入编号", "Select"},
+    {"c.prompt.hint_single", "↑/↓ 选择 · Enter 确认 · 输入文字筛选 · 输入编号+Enter（备用）· Esc 取消", "↑/↓ select · Enter confirm · type to filter · number+Enter (fallback) · Esc cancel"},
+    {"c.prompt.hint_multi", "↑/↓ 移动 · 空格勾选 · Enter 确认 · 输入文字筛选 · 输入编号+Enter（备用）· Esc 取消", "↑/↓ move · Space toggle · Enter confirm · type to filter · numbers+Enter (fallback) · Esc cancel"},
+    {"c.prompt.query_filter", "筛选: {}", "Filter: {}"},
+    {"c.prompt.query_number", "编号: {}", "Number: {}"},
+    {"c.prompt.selected", "已选择: {}", "Selected: {}"},
+    {"c.prompt.window", "第 {}-{} 项 / 共 {} 项", "items {}-{} of {}"},
+    {"c.prompt.no_match", "没有匹配项", "No matches"},
+    {"c.prompt.total_count", "共 {} 项", "{} items"},
+    {"c.prompt.selected_count", "已勾选 {} / {} 项", "{} / {} selected"},
     {"c.prompt.invalid", "无效选择，请重试。", "Invalid selection, try again."},
     {"c.prompt.multi", "选择编号（逗号或空格分隔，可输入 all，留空取消）", "Select numbers (comma or space separated, 'all', blank to cancel)"},
     {"c.prompt.blank_cancel", "留空取消", "blank to cancel"},
@@ -390,7 +399,8 @@ constexpr Ent kTable[] = {
      "  --yes                  跳过最终发布确认\n"
      "  --target/--repo/--codename/--component  预览时显式指定目标\n\n"
      "交互使用:\n"
-     "  在终端中省略 ID 或参数时，rpp-client 会列出可选项并使用表单提示；\n"
+     "  在终端中省略 ID 或参数时，rpp-client 会显示行内选择列表：\n"
+     "  ↑/↓ 移动、Enter 确认、输入文字筛选、空格多选；输入编号+Enter 作为 fallback。\n"
      "  例如直接运行 rpp-client 会打开菜单，repo delete 会选择具体包和版本。\n\n"
      "退出码:\n"
      "  0 成功, 1 预览阻塞, 2 需要确认/取消, 3 配置错误, 4 用法错误,\n"
@@ -460,9 +470,10 @@ constexpr Ent kTable[] = {
      "  --yes                  Skip the final publish confirmation prompt\n"
      "  --target/--repo/--codename/--component  Explicit target when previewing\n\n"
      "Interactive use:\n"
-     "  On a terminal, omitted IDs and arguments are selected from numbered lists;\n"
-     "  running rpp-client without a command opens a menu, and repo delete lets you\n"
-     "  pick individual packages and versions.\n\n"
+     "  On a terminal, omitted IDs and arguments use an inline selector: \u2191/\u2193 to move,\n"
+     "  Enter to confirm, type to filter, Space to multi-select, or type a number + Enter\n"
+     "  as a fallback. No full-screen TUI is used. Running rpp-client without a command\n"
+     "  opens a menu, and repo delete lets you pick individual packages and versions.\n\n"
      "Exit codes:\n"
      "  0 ok, 1 preview blocked, 2 confirmation required/canceled, 3 config/usage\n"
      "  config, 4 usage, 5 API or job failed, 6 network/protocol error\n\n"

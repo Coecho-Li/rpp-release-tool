@@ -155,6 +155,29 @@ expect_eq "$(jget "$WORK/upload.json" upload.target_pinned.codename)" "trixie" "
 rpp uploads | grep -q "$UP" || fail "uploads listing missing $UP"
 rpp --json upload-show "$UP" > "$WORK/show.json"
 expect_eq "$(jget "$WORK/show.json" id)" "$UP" "upload-show id"
+python3 - "$CLIENT" "$WORK/client.toml" "$UP" <<'PYEOF' || fail "interactive inline selector failed"
+import os, pty, subprocess, sys, time
+client, cfg, up = sys.argv[1:4]
+for keys, label in ((b"\x1b[B\x1b[A\r", "arrow+enter"), (b"1\r", "number fallback")):
+    master, slave = pty.openpty()
+    p = subprocess.Popen([client, "--config", cfg, "--lang", "en-US", "upload-show"],
+                         stdin=slave, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         close_fds=True)
+    os.close(slave)
+    time.sleep(0.3)
+    os.write(master, keys)
+    try:
+        out, err = p.communicate(timeout=5)
+    except subprocess.TimeoutExpired:
+        p.kill(); out, err = p.communicate()
+        raise SystemExit(f"{label} timed out")
+    finally:
+        os.close(master)
+    if p.returncode != 0:
+        raise SystemExit(f"{label} returned {p.returncode}: {err.decode(errors='replace')}")
+    if up.encode() not in out:
+        raise SystemExit(f"{label} did not print selected upload: {out.decode(errors='replace')}")
+PYEOF
 rpp job "$JOB" | grep -q 'State: done' || fail "job output did not show done"
 rpp --json job "$JOB" > "$WORK/job.json"
 expect_eq "$(jget "$WORK/job.json" kind)" "extract" "extract job kind"
