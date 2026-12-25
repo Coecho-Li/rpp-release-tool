@@ -1,6 +1,6 @@
 # rpp-release-tool
 
-版本：**0.6.3**
+版本：**0.6.4**
 
 reprepro 的**发布前置闸门**：扫描产物目录（默认向下 3 级，可识别按扩展名分目录的发布包；扫描结果按 `Source`/`Version` 自动归类成多个包） → 校验 `.deb` / `.dsc` → 预检目标仓库 → 预览变更树 → 确认 → 真正执行 reprepro → 发布后核对。
 
@@ -72,13 +72,13 @@ bash scripts/make-repo-tar.sh build-out dist
 
 输出：
 
-- `rpp-release-tool_0.6.3_<arch>.deb`：服务端，只安装 `/usr/bin/rpp-release-tool`，文档与示例配置在 `/usr/share/doc/rpp-release-tool/`（示例配置为 `examples/config.toml`）。
-- `rpp-client_0.6.3_<arch>.deb`：客户端，只安装 `/usr/bin/rpp-client`，文档与示例配置在 `/usr/share/doc/rpp-client/`（示例配置为 `examples/client.toml`）；可按需单独安装，不会强制安装服务端。
-- `rpp-release-tool-0.6.3-linux-<arch>`、`rpp-client-0.6.3-linux-<arch>`：原始二进制（dh_strip 已 strip）。
-- `rpp-release-tool_0.6.3_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
-- `rpp-release-tool-0.6.3-repo.tar`：**不压缩**，包含：
+- `rpp-release-tool_0.6.4_<arch>.deb`：服务端，安装 `/usr/bin/rpp-release-tool`、文档与示例配置（`/usr/share/doc/rpp-release-tool/`，示例配置为 `examples/config.toml`），以及 bash/zsh/fish 自动补全（`/usr/share/bash-completion/completions/rpp-release-tool`、`/usr/share/zsh/vendor-completions/_rpp-release-tool`、`/usr/share/fish/vendor_completions.d/rpp-release-tool.fish`）。
+- `rpp-client_0.6.4_<arch>.deb`：客户端，安装 `/usr/bin/rpp-client`、文档与示例配置（`/usr/share/doc/rpp-client/`，示例配置为 `examples/client.toml`），以及 bash/zsh/fish 自动补全（`/usr/share/bash-completion/completions/rpp-client`、`/usr/share/zsh/vendor-completions/_rpp-client`、`/usr/share/fish/vendor_completions.d/rpp-client.fish`）；可按需单独安装，不会强制安装服务端。
+- `rpp-release-tool-0.6.4-linux-<arch>`、`rpp-client-0.6.4-linux-<arch>`：原始二进制（dh_strip 已 strip）。
+- `rpp-release-tool_0.6.4_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
+- `rpp-release-tool-0.6.4-repo.tar`：**不压缩**，包含：
   - 全部架构的 `.deb`
-  - `rpp-release-tool_0.6.3.dsc` + 源码 `rpp-release-tool_0.6.3.tar.xz`
+  - `rpp-release-tool_0.6.4.dsc` + 源码 `rpp-release-tool_0.6.4.tar.xz`
   - 每个架构的 `.buildinfo`
   
   解包后直接指向该目录，本工具会看到完整源码 + 两个二进制 + buildinfo，不再有 “only .deb / missing .buildinfo” 警告。
@@ -91,7 +91,7 @@ CI（`.github/workflows/ci.yml`）用 matrix 在 Debian trixie 里构建两种�
 | amd64 | `linux/amd64` |
 | arm64 | `linux/arm64`（QEMU） |
 
-每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.6.3-repo.tar`、`rpp-release-tool_0.6.3_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：amd64/arm64 的服务端与客户端 `.deb`（共 4 个）、`rpp-release-tool` 与 `rpp-client` 的原始二进制、repo tar、all tar、校验和文件。
+每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.6.4-repo.tar`、`rpp-release-tool_0.6.4_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：amd64/arm64 的服务端与客户端 `.deb`（共 4 个）、`rpp-release-tool` 与 `rpp-client` 的原始二进制、repo tar、all tar、校验和文件。
 
 ---
 
@@ -340,7 +340,7 @@ rpp-release-tool /tmp/pub/ccid
 | `esc` | 返回仓库树 |
 
 - 底栏显示 `待删除: N 项`。
-- 删除二进制：`reprepro -C <component> -T deb remove <codename> <pkg>`（不带 `-A`，删除该包的所有架构）。
+- 删除二进制：`reprepro -C <component> -T deb remove <codename> <pkg> <version>`（按条目中的版本删除该版本，不带 `-A`，会删掉该版本的二进制；也可在 CLI/API/网页里用 `NAME=VERSION` 指定单一版本）。
 - 删除源码：`reprepro removesrc <codename> <source> <version>`。注意 **`removesrc` 不能限定 component**，并且会连同该源码构建的二进制一起删掉；界面会显式提示。
 - 删除后会自动再执行一次 `reprepro export <codename>`，保证 `dists/`、签名和 db 一致。
 - 所有维护动作都会先展示将执行的完整命令；删除/清理必须手动输入 codename 才会执行。执行结果（每条命令的 stdout/stderr）会在只读弹窗里列出。
@@ -469,11 +469,13 @@ rpp-client repo override spark hello --yes
 rpp-client repo delete spark trixie --confirm trixie hello=1.0-1
 ```
 
-- 默认交互式：在终端里提示警告确认、输入 codename 和最终发布确认；脚本模式加 `--non-interactive`（别名 `--script`），保证绝不读取 stdin，所有确认必须通过参数给出。
+- 默认交互式且人类可读：直接运行 `rpp-client` 会打开交互菜单；在终端中省略 ID、目标、包或任务名时会列出编号选项让用户选择；`preview`/`publish` 仍会提示确认。
+- 脚本模式加 `--non-interactive`（别名 `--script`）：自动使用 JSON 机器可读输出（等价于 `--json`）、绝不读取 stdin 或弹出提示、任何失败立即以非零退出码结束，所有确认必须通过参数给出。
 - 警告需 `--ack`、同版本覆盖需输入 codename（或 `--typed <codename>`），最后发布默认还要确认（`--yes` 跳过）；被拒绝的确认不会消费预览。
 - `repo clean/delete` 需要输入 codename 或 `--confirm <codename>`；`repo override` 追加 `conf/overrides` 默认需要确认，脚本模式用 `--yes`。
 - 发布、同步和维护任务完成/失败时通过 `notify-send` 发 Linux 桌面通知（缺失自动跳过，`--no-notify` 可关闭）。
-- 默认配置 `~/.config/rpp-release-tool/client.toml`（`RPP_SERVER`、`--server`、`--config` 可覆盖），`--json` 输出单文档 JSON。完整命令、配置与退出码见 [`docs/client.md`](docs/client.md)。
+- 输出语言自动跟随 locale，可用 `--lang zh-CN|en-US|auto` 或 `client.toml` 的 `language` 覆盖；`rpp-client` 的帮助、提示、错误和表格标签会与语言一致。
+- 默认配置 `~/.config/rpp-release-tool/client.toml`（`RPP_SERVER`、`--server`、`--config` 可覆盖），`--json` 输出单文档 JSON；默认包提供 bash/zsh/fish 补全。完整命令、配置与退出码见 [`docs/client.md`](docs/client.md)。
 
 ### 非交互（CI）
 
@@ -543,7 +545,8 @@ ctest --test-dir build --output-on-failure
 - `tests/integration.sh`：用真实 `dpkg-source` / `dpkg-deb` 造包，跑 `--check-only` 的各种场景（含多源码包目录、重复 `.dsc`、嵌套目录、`.changes`）
 - `tests/web_smoke.sh`：启动真实 HTTP 服务，上传 tar.gz、解包扫描、生成预览、浏览/下载仓库，并验证路径穿越被拒绝（缺少 curl/tar/dpkg-deb/python3 时自动跳过）
 - `tests/api_smoke.sh`：端到端验证 `/api/v1` 错误信封、上传/预览/确认门控、智能修复、同步配置、overrides 与兼容路由
-- `tests/client_smoke.sh`：启动真实服务测试 `rpp-client` 的 TCP/Unix socket 连接、上传/任务日志、预览/发布确认门控、智能修复、同步、overrides、JSON 输出和退出码
+- `tests/client_smoke.sh`：启动真实服务测试 `rpp-client` 的 TCP/Unix socket 连接、短选项/语言/脚本模式、上传/任务日志、预览/发布确认门控、智能修复、同步、overrides、JSON 输出和退出码
+- `tests/completion_smoke.sh`：验证 bash 补全脚本的语法与关键补全项（命令、子命令、选项、`--lang`、`help`）
 - `tests/make_pkg.sh`：可复用的小包生成器
 - `tests/make_fixtures.sh`：生成完整测试矩阵（见下）
 

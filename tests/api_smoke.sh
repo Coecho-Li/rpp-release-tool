@@ -275,6 +275,11 @@ expect_eq "$(jget result_url)" "/repo/smoke/trixie/main" "export result url"
 CODE=$(api_get "/api/v1/jobs/$MJOB")
 expect_eq "$CODE" "200" "maintenance job lookup"
 expect_eq "$(jget kind)" "maintenance" "maintenance job kind"
+CODE=$(api_get /api/v1/jobs)
+expect_eq "$CODE" "200" "jobs list status"
+grep -q "$MJOB" "$WORK/resp.json" || fail "jobs list does not include $MJOB"
+CODE=$(api_get /api/v1/previews)
+expect_eq "$CODE" "200" "previews list status"
 CODE=$(api_get /api/v1/repos/smoke/trixie/main/manage)
 expect_eq "$CODE" "405" "manage GET status"
 expect_eq "$(jget error.code)" "method_not_allowed" "manage GET code"

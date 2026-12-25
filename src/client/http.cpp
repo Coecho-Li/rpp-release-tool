@@ -1,5 +1,7 @@
 #include "client/http.hpp"
 
+#include "client/messages.hpp"
+
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <sys/socket.h>
@@ -52,13 +54,13 @@ int connect_endpoint(const Endpoint& ep, std::string* err) {
     sockaddr_un addr{};
     addr.sun_family = AF_UNIX;
     if (ep.socket_path.size() >= sizeof(addr.sun_path)) {
-      if (err) *err = "unix socket path is too long";
+      if (err) *err = ctr("c.http.socket_too_long");
       ::close(fd);
       return -1;
     }
     std::strncpy(addr.sun_path, ep.socket_path.c_str(), sizeof(addr.sun_path) - 1);
     if (::connect(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) != 0) {
-      if (err) *err = "cannot connect to " + ep.socket_path + ": " + std::strerror(errno);
+      if (err) *err = ctrf("c.http.connect_failed", ep.socket_path) + ": " + std::strerror(errno);
       ::close(fd);
       return -1;
     }
@@ -71,11 +73,11 @@ int connect_endpoint(const Endpoint& ep, std::string* err) {
   addrinfo* res = nullptr;
   int rc = ::getaddrinfo(ep.host.c_str(), ep.port.c_str(), &hints, &res);
   if (rc != 0) {
-    if (err) *err = std::string("cannot resolve ") + ep.host + ": " + gai_strerror(rc);
+    if (err) *err = ctrf("c.http.resolve_failed", ep.host, gai_strerror(rc));
     return -1;
   }
   int fd = -1;
-  std::string last_error = "connection failed";
+  std::string last_error = ctr("c.http.network");
   for (addrinfo* ai = res; ai; ai = ai->ai_next) {
     fd = ::socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
     if (fd < 0) {
@@ -116,7 +118,7 @@ bool decode_chunked(const std::string& raw, std::string* out, std::string* err) 
   while (true) {
     std::size_t line_end = raw.find("\r\n", pos);
     if (line_end == std::string::npos) {
-      if (err) *err = "malformed chunked response";
+      if (err) *err = ctrf("c.http.bad_response", "chunked");
       return false;
     }
     std::string size_line = trim(raw.substr(pos, line_end - pos));
@@ -136,13 +138,13 @@ bool decode_chunked(const std::string& raw, std::string* out, std::string* err) 
     pos = line_end + 2;
     if (size == 0) return true;
     if (pos + size > raw.size()) {
-      if (err) *err = "truncated chunked response";
+      if (err) *err = ctrf("c.http.bad_response", "truncated");
       return false;
     }
     out->append(raw, pos, static_cast<std::size_t>(size));
     pos += static_cast<std::size_t>(size);
     if (pos + 2 > raw.size() || raw[pos] != '\r' || raw[pos + 1] != '\n') {
-      if (err) *err = "malformed chunk terminator";
+      if (err) *err = ctrf("c.http.bad_response", "terminator");
       return false;
     }
     pos += 2;
@@ -152,7 +154,7 @@ bool decode_chunked(const std::string& raw, std::string* out, std::string* err) 
 bool parse_response(const std::string& raw, HttpResponse* out, std::string* err) {
   std::size_t hdr_end = raw.find("\r\n\r\n");
   if (hdr_end == std::string::npos) {
-    if (err) *err = "incomplete HTTP response headers";
+    if (err) *err = ctrf("c.http.bad_response", "headers");
     return false;
   }
   std::string head = raw.substr(0, hdr_end);
@@ -168,7 +170,7 @@ bool parse_response(const std::string& raw, HttpResponse* out, std::string* err)
       std::string version;
       is >> version >> out->status;
       if (!starts_with(version, "HTTP/") || out->status <= 0) {
-        if (err) *err = "invalid HTTP status line";
+        if (err) *err = ctrf("c.http.bad_response", "status");
         return false;
       }
       std::getline(is, out->reason);
@@ -194,11 +196,11 @@ bool parse_response(const std::string& raw, HttpResponse* out, std::string* err)
     errno = 0;
     unsigned long long n = std::strtoull(cl->second.c_str(), &end, 10);
     if (errno != 0 || !end || *end != '\0') {
-      if (err) *err = "invalid Content-Length";
+      if (err) *err = ctrf("c.http.bad_response", "Content-Length");
       return false;
     }
     if (raw_body.size() < n) {
-      if (err) *err = "truncated HTTP response body";
+      if (err) *err = ctrf("c.http.bad_response", "body");
       return false;
     }
     out->body = raw_body.substr(0, static_cast<std::size_t>(n));
@@ -214,14 +216,14 @@ bool parse_endpoint(const std::string& raw, Endpoint* out, std::string* err) {
   if (!out) return false;
   *out = Endpoint{};
   if (raw.empty()) {
-    if (err) *err = "server address is empty";
+    if (err) *err = ctr("c.http.empty_address");
     return false;
   }
   if (starts_with(raw, "unix:")) {
     out->unix_socket = true;
     std::string path = starts_with(raw, "unix://") ? raw.substr(7) : raw.substr(5);
     if (path.empty()) {
-      if (err) *err = "unix: server needs a socket path";
+      if (err) *err = ctr("c.http.unix_path");
       return false;
     }
     out->socket_path = path;
@@ -230,12 +232,12 @@ bool parse_endpoint(const std::string& raw, Endpoint* out, std::string* err) {
   }
   if (starts_with(raw, "https://")) {
     if (err) {
-      *err = "https:// is not supported; use http://127.0.0.1:<port> or unix:/path";
+      *err = ctr("c.http.https");
     }
     return false;
   }
   if (!starts_with(raw, "http://")) {
-    if (err) *err = "server address must start with http:// or unix:";
+    if (err) *err = ctr("c.http.scheme");
     return false;
   }
   std::string rest = raw.substr(7);
@@ -243,13 +245,13 @@ bool parse_endpoint(const std::string& raw, Endpoint* out, std::string* err) {
   std::string authority = slash == std::string::npos ? rest : rest.substr(0, slash);
   std::string path = slash == std::string::npos ? "" : rest.substr(slash);
   if (authority.empty()) {
-    if (err) *err = "server address has no host";
+    if (err) *err = ctr("c.http.no_host");
     return false;
   }
   if (path == "/") path.clear();
   if (!path.empty() && path.back() == '/') path.pop_back();
   if (path.find('?') != std::string::npos || path.find('#') != std::string::npos) {
-    if (err) *err = "server address must not contain a query or fragment";
+    if (err) *err = ctr("c.http.query");
     return false;
   }
 
@@ -258,13 +260,13 @@ bool parse_endpoint(const std::string& raw, Endpoint* out, std::string* err) {
   if (authority.front() == '[') {
     std::size_t close = authority.find(']');
     if (close == std::string::npos) {
-      if (err) *err = "unterminated IPv6 address in server address";
+      if (err) *err = ctr("c.http.ipv6_unterminated");
       return false;
     }
     host = authority.substr(1, close - 1);
     if (close + 1 < authority.size()) {
       if (authority[close + 1] != ':') {
-        if (err) *err = "invalid characters after IPv6 address";
+        if (err) *err = ctr("c.http.ipv6_chars");
         return false;
       }
       port = authority.substr(close + 2);
@@ -274,7 +276,7 @@ bool parse_endpoint(const std::string& raw, Endpoint* out, std::string* err) {
     if (colon != std::string::npos) {
       // A bare IPv6 address without brackets is ambiguous; reject it.
       if (authority.find(':') != colon) {
-        if (err) *err = "put IPv6 addresses in brackets, e.g. http://[::1]:8787";
+        if (err) *err = ctr("c.http.ipv6_brackets");
         return false;
       }
       host = authority.substr(0, colon);
@@ -284,7 +286,7 @@ bool parse_endpoint(const std::string& raw, Endpoint* out, std::string* err) {
     }
   }
   if (host.empty()) {
-    if (err) *err = "server address has no host";
+    if (err) *err = ctr("c.http.no_host");
     return false;
   }
   if (port.empty()) port = "80";
@@ -292,7 +294,7 @@ bool parse_endpoint(const std::string& raw, Endpoint* out, std::string* err) {
   errno = 0;
   long p = std::strtol(port.c_str(), &end, 10);
   if (errno != 0 || !end || *end != '\0' || p <= 0 || p > 65535) {
-    if (err) *err = "invalid port: " + port;
+    if (err) *err = ctrf("c.http.bad_port", port);
     return false;
   }
   out->host = host;

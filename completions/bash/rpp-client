@@ -1,0 +1,95 @@
+# bash completion for rpp-client
+# Installed as /usr/share/bash-completion/completions/rpp-client
+
+_rpp_client_global_opts="-s --server -c --config --lang --json --no-notify -q --quiet --non-interactive --script --show-unchanged -V --version -h --help"
+_rpp_client_commands="info repos packages upload uploads upload-show upload-fix preview publish job sync repo menu help"
+
+_rpp_client_complete_files() {
+  local cur="$1"
+  COMPREPLY=()
+  local IFS=$'\n'
+  COMPREPLY=( $(compgen -f -- "$cur") )
+  compopt -o filenames 2>/dev/null || true
+}
+
+_rpp_client() {
+  local cur="${COMP_WORDS[COMP_CWORD]}"
+  local prev=""
+  if (( COMP_CWORD > 0 )); then prev="${COMP_WORDS[COMP_CWORD-1]}"; fi
+  COMPREPLY=()
+
+  if [[ "$cur" == --config=* ]]; then
+    local val="${cur#--config=}" m
+    local -a matches=()
+    local IFS=$'\n'
+    matches=( $(compgen -f -- "$val") )
+    for m in "${matches[@]}"; do COMPREPLY+=("--config=$m"); done
+    compopt -o filenames 2>/dev/null || true
+    return
+  fi
+
+  case "$prev" in
+    --config|-c) _rpp_client_complete_files "$cur"; return ;;
+    --lang) COMPREPLY=( $(compgen -W "zh-CN en-US auto" -- "$cur") ); return ;;
+    --server|-s|--target|--repo|--codename|--component|--sets|--confirm|--typed|--upload|--preview) return ;;
+  esac
+
+  local -a pos=()
+  local skip=0 i w
+  for ((i=1; i<COMP_CWORD; i++)); do
+    w="${COMP_WORDS[i]}"
+    if (( skip )); then skip=0; continue; fi
+    case "$w" in
+      --server|-s|--config|-c|--lang|--target|--repo|--codename|--component|--sets|--confirm|--typed|--upload|--preview)
+        skip=1 ;;
+      -*) ;;
+      *) pos+=("$w") ;;
+    esac
+  done
+  local cmd="${pos[0]:-}"
+
+  if [[ "$cur" == -* ]]; then
+    local opts="$_rpp_client_global_opts"
+    case "$cmd" in
+      upload) opts+=" --target --repo --codename --component" ;;
+      upload-fix) opts+=" --all" ;;
+      preview) opts+=" --target --repo --codename --component --sets" ;;
+      publish) opts+=" --upload --preview --target --repo --codename --component --sets --yes --ack --dry-run --typed" ;;
+      job) opts+=" --follow" ;;
+      repo) opts+=" --component --confirm --yes" ;;
+    esac
+    COMPREPLY=( $(compgen -W "$opts" -- "$cur") )
+    return
+  fi
+
+  case "$cmd" in
+    "")
+      COMPREPLY=( $(compgen -W "$_rpp_client_commands" -- "$cur") )
+      ;;
+    help)
+      if (( ${#pos[@]} == 1 )); then
+        COMPREPLY=( $(compgen -W "$_rpp_client_commands" -- "$cur") )
+      fi
+      ;;
+    upload|publish)
+      _rpp_client_complete_files "$cur"
+      ;;
+    sync)
+      if (( ${#pos[@]} == 1 )); then
+        COMPREPLY=( $(compgen -W "list show packages run" -- "$cur") )
+      fi
+      ;;
+    repo)
+      if (( ${#pos[@]} == 1 )); then
+        COMPREPLY=( $(compgen -W "export clean delete override" -- "$cur") )
+      fi
+      ;;
+    preview)
+      if (( ${#pos[@]} == 1 )); then
+        COMPREPLY=( $(compgen -W "show" -- "$cur") )
+      fi
+      ;;
+  esac
+}
+
+complete -F _rpp_client rpp-client

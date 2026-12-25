@@ -1,5 +1,6 @@
 #include "smart.hpp"
 
+#include "i18n.hpp"
 #include <algorithm>
 #include <map>
 #include <set>
@@ -271,8 +272,8 @@ std::vector<FixSuggestion> suggest_fixes(const Artifacts& art, const Overrides& 
       f.id = "dedup:" + d->path.string();
       f.kind = "dedup_dsc";
       f.title = key.first + " " + key.second;
-      f.detail = "keep " + keep->path.filename().string() + ", move " +
-                 d->path.filename().string() + " to rejected/";
+      f.detail = trf("fix.dedup.detail", keep->path.filename().string(),
+                     d->path.filename().string());
       f.path = d->path;
       f.package = key.first;
       out.push_back(std::move(f));
@@ -304,10 +305,10 @@ std::vector<FixSuggestion> suggest_fixes(const Artifacts& art, const Overrides& 
         f.id = "dedup:" + d->path.string();
         f.kind = "dedup_deb";
         f.title = std::get<0>(key) + " " + std::get<1>(key) + " (" + std::get<2>(key) + ")";
-        f.detail = "keep " + keep->path.filename().string() + ", move " +
-                   d->path.filename().string() + " to rejected/";
+        f.detail = trf("fix.dedup.detail", keep->path.filename().string(),
+                       d->path.filename().string());
         if (!identical) {
-          f.detail += " (contents differ: review which build to keep)";
+          f.detail += tr("fix.dedup.differ");
           f.selected = false;
         }
         f.path = d->path;
@@ -326,7 +327,7 @@ std::string apply_fixes(const std::vector<FixSuggestion>& fixes, const fs::path&
   std::error_code ec;
   fs::path canonical_root = fs::weakly_canonical(root, ec);
   if (ec) {
-    log << "cannot resolve upload root: " << ec.message() << "\n";
+    log << trf("fix.cannot_root", ec.message()) << "\n";
     return log.str();
   }
   fs::path rejected = canonical_root / "rejected";
@@ -339,7 +340,7 @@ std::string apply_fixes(const std::vector<FixSuggestion>& fixes, const fs::path&
     }
     auto rel = target.lexically_relative(canonical_root);
     if (rel.empty() || rel.native().rfind("..", 0) == 0 || rel.is_absolute()) {
-      log << f.path.string() << ": outside upload directory, skipped\n";
+      log << trf("fix.outside", f.path.string()) << "\n";
       continue;
     }
     fs::create_directories(rejected, ec);
@@ -357,8 +358,7 @@ std::string apply_fixes(const std::vector<FixSuggestion>& fixes, const fs::path&
     if (ec) {
       log << f.path.string() << ": " << ec.message() << "\n";
     } else {
-      log << "moved " << f.path.filename().string() << " -> rejected/"
-          << dest.filename().string() << "\n";
+      log << trf("fix.moved", f.path.filename().string(), dest.filename().string()) << "\n";
     }
   }
   return log.str();

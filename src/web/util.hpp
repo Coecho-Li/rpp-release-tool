@@ -60,6 +60,7 @@ class JobManager {
  public:
   std::string start(std::string kind, std::function<void(Job&)> fn);
   std::shared_ptr<Job> get(const std::string& id) const;
+  std::vector<std::shared_ptr<Job>> list() const;
   bool running_for(const std::string& result_prefix) const;
   // Give in-flight jobs a chance to finish during shutdown.  Returns true when
   // every job reached a terminal state before the timeout.

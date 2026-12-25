@@ -6,6 +6,7 @@ namespace rpp::client {
 
 struct ClientConfig {
   std::string server;
+  std::string language = "auto";
   bool notify = true;
   bool show_unchanged = false;
 

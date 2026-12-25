@@ -132,7 +132,12 @@ say "version, help, info, repos, packages"
 same_version=$("$CLIENT" --version)
 case "$same_version" in rpp-client\ *) ;; *) fail "unexpected --version output: $same_version" ;; esac
 "$CLIENT" --help | grep -q 'Command-line client' || fail "help text missing"
+"$CLIENT" -c "$WORK/client.toml" -s "$BASE" --lang en-US info | grep -q 'API version: 1' ||
+  fail "short -c/-s options or --lang failed"
 rpp info | grep -q 'API version: 1' || fail "info output missing API version"
+rpp --lang zh-CN info | grep -q 'API 版本: 1' || fail "zh-CN info output missing localized API version"
+rpp --script info > "$WORK/script-info.json"
+expect_eq "$(jget "$WORK/script-info.json" api_version)" "1" "script mode implies JSON output"
 rpp --json info > "$WORK/info.json"
 expect_eq "$(jget "$WORK/info.json" name)" "rpp-release-tool" "info name"
 expect_eq "$(jget "$WORK/info.json" api_version)" "1" "info api_version"

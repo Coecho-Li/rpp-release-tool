@@ -1,3 +1,20 @@
+rpp-release-tool (0.6.4) trixie; urgency=medium
+
+  * 为 `rpp-client` 和 `rpp-release-tool` 增加 bash、zsh、fish 自动补全，
+    并随各自 deb 包安装。
+  * `rpp-client` 默认交互式：无命令时打开菜单，省略上传/预览/任务 ID 或
+    仓库目标时用编号列表询问；`repo delete` 可选择具体包和单一版本。
+    脚本模式 `--non-interactive`/`--script` 自动启用 JSON、不交互，失败退出。
+  * 统一中英文输出：`rpp-client` 支持 `--lang` 和 `client.toml` 的
+    `language`，并随 locale 自动选择；服务端检查/任务日志与 Web/TUI
+    状态标签按当前语言显示。
+  * 修复 TUI 删除二进制包时未传版本号、导致删除所有版本的问题；现在按
+    选中条目删除单一版本。
+  * 新增 `GET /api/v1/previews`、`GET /api/v1/jobs` 列表接口供交互选择使用；
+    修复 `rpp-client -s` / `-c` 短选项未生效的问题。
+
+ -- Jianyin Li <jianyin@sparkorg.dpdns.org>  Fri, 25 Dec 2026 18:00:00 +0800
+
 rpp-release-tool (0.6.3) trixie; urgency=medium
 
   * 在 deb 包中附带示例配置文件：服务端包提供

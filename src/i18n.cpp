@@ -599,6 +599,29 @@ constexpr Ent kTable[] = {
     {"web.upload.empty", "上传目录为空", "upload directory is empty"},
     {"web.repo.error", "读取仓库失败", "failed to read repository"},
     {"web.job.log", "日志", "log"},
+    {"web.status.extracting", "解包中", "extracting"},
+    {"web.status.uploaded", "已上传", "uploaded"},
+    {"web.status.ready", "就绪", "ready"},
+    {"web.status.failed", "失败", "failed"},
+    {"web.status.published", "已发布", "published"},
+    {"web.status.syncing", "同步中", "syncing"},
+    {"web.type.source", "源码", "source"},
+    {"web.type.binary", "二进制", "binary"},
+    {"web.job.kind.extract", "解包", "extract"},
+    {"web.job.kind.publish", "发布", "publish"},
+    {"web.job.kind.sync", "同步", "sync"},
+    {"web.job.kind.maintenance", "维护", "maintenance"},
+    {"web.job.state.queued", "排队中", "queued"},
+    {"web.job.state.running", "运行中", "running"},
+    {"web.job.state.done", "完成", "done"},
+    {"web.job.state.failed", "失败", "failed"},
+    {"web.fix.kind.dedup_dsc", "重复源码包", "duplicate source"},
+    {"web.fix.kind.dedup_deb", "重复二进制包", "duplicate binary"},
+    {"fix.dedup.detail", "保留 {}，将 {} 移到 rejected/", "keep {}, move {} to rejected/"},
+    {"fix.dedup.differ", "（内容不同：请确认保留哪个构建）", " (contents differ: review which build to keep)"},
+    {"fix.cannot_root", "无法解析上传根目录: {}", "cannot resolve upload root: {}"},
+    {"fix.outside", "{} 位于上传目录之外，已跳过", "{}: outside upload directory, skipped"},
+    {"fix.moved", "已移动 {} -> rejected/{}", "moved {} -> rejected/{}"},
 
     // ---- CLI / errors ----
     {"cli.usage", "用法", "usage"},
@@ -634,7 +657,7 @@ constexpr Ent kTable[] = {
 
 constexpr std::size_t kCount = sizeof(kTable) / sizeof(kTable[0]);
 
-Lang g_lang = Lang::ZhCN;
+thread_local Lang g_lang = Lang::ZhCN;
 
 const Ent* find_ent(std::string_view key) {
   for (std::size_t i = 0; i < kCount; ++i) {

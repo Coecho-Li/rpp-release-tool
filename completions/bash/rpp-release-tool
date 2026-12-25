@@ -1,0 +1,36 @@
+# bash completion for rpp-release-tool
+# Installed as /usr/share/bash-completion/completions/rpp-release-tool
+
+_rpp_release_tool_complete_files() {
+  local cur="$1"
+  COMPREPLY=()
+  local IFS=$'\n'
+  COMPREPLY=( $(compgen -f -- "$cur") )
+  compopt -o filenames 2>/dev/null || true
+}
+
+_rpp_release_tool() {
+  local cur="${COMP_WORDS[COMP_CWORD]}"
+  local prev=""
+  if (( COMP_CWORD > 0 )); then prev="${COMP_WORDS[COMP_CWORD-1]}"; fi
+  COMPREPLY=()
+
+  local opts="-h --help -V --version --config --repo --codename --component --no-tui --check-only --show-config --print-cmd --print-systemd --print-nginx --ack --replace --no-cache --detail --lang --depth --web --listen --sync --sync-dir"
+
+  case "$prev" in
+    --config|--sync-dir) _rpp_release_tool_complete_files "$cur"; return ;;
+    --detail) COMPREPLY=( $(compgen -W "summary normal full" -- "$cur") ); return ;;
+    --lang) COMPREPLY=( $(compgen -W "zh-CN en-US" -- "$cur") ); return ;;
+    --repo|--codename|--component|--listen|--depth|--sync) return ;;
+  esac
+
+  if [[ "$cur" == -* ]]; then
+    COMPREPLY=( $(compgen -W "$opts" -- "$cur") )
+    return
+  fi
+
+  COMPREPLY=( $(compgen -d -- "$cur") )
+  compopt -o filenames 2>/dev/null || true
+}
+
+complete -F _rpp_release_tool rpp-release-tool

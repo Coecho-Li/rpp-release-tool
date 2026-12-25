@@ -11,6 +11,10 @@ namespace rpp::client {
 
 std::string human_bytes(std::uint64_t bytes);
 std::string target_string(const web::Json& target);
+std::string status_label(const std::string& status);
+std::string set_status_label(const std::string& status);
+std::string job_state_label(const std::string& state);
+std::string job_kind_label(const std::string& kind);
 
 void print_info(const web::Json& info, std::ostream& out);
 void print_repos(const web::Json& repos, std::ostream& out);

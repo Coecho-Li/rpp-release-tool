@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(rpp-release-tool VERSION 0.6.3 LANGUAGES CXX)
+project(rpp-release-tool VERSION 0.6.4 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -120,6 +120,8 @@ target_compile_definitions(rpp-release-tool PRIVATE RPP_VERSION="${PROJECT_VERSI
 # Standalone command-line client for /api/v1.  It has no FTXUI or browser-UI
 # dependency and talks to the existing --web process over TCP or a Unix socket.
 add_library(rpp_client_core STATIC
+  src/i18n.cpp
+  src/client/messages.cpp
   src/client/http.cpp
   src/client/notify.cpp
   src/client/api.cpp
@@ -143,6 +145,7 @@ if(RPP_HAVE_WEB)
 endif()
 add_test(NAME unit COMMAND rpp_tests)
 add_test(NAME integration COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/integration.sh $<TARGET_FILE:rpp-release-tool>)
+add_test(NAME completion_smoke COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/completion_smoke.sh)
 if(RPP_HAVE_WEB)
   add_test(NAME web_smoke COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/web_smoke.sh $<TARGET_FILE:rpp-release-tool>)
   set_tests_properties(web_smoke PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
@@ -171,6 +174,14 @@ install(FILES
         examples/systemd/rpp-release-tool-web.socket
         examples/systemd/rpp-release-tool-web-unix.socket
         DESTINATION ${CMAKE_INSTALL_DOCDIR}/examples/systemd)
+
+# --- shell completions ------------------------------------------------------
+install(FILES completions/bash/rpp-client completions/bash/rpp-release-tool
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/bash-completion/completions)
+install(FILES completions/zsh/_rpp-client completions/zsh/_rpp-release-tool
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/zsh/vendor-completions)
+install(FILES completions/fish/rpp-client.fish completions/fish/rpp-release-tool.fish
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/fish/vendor_completions.d)
 
 set(CPACK_PACKAGE_NAME "rpp-release-tool")
 set(CPACK_PACKAGE_VENDOR "Jianyin Li")
