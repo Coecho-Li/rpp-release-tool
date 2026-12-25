@@ -1,0 +1,18 @@
+# rpp-client example configuration
+#
+# Copy this file to ~/.config/rpp-release-tool/client.toml (or pass
+# --config <path>).  All settings are optional; missing keys use defaults.
+
+[client]
+# Server address.  Supported forms:
+#   http://127.0.0.1:8787
+#   http://host:port/prefix
+#   http://[::1]:8787
+#   unix:/run/rpp-release-tool/web.sock
+server = "http://127.0.0.1:8787"
+
+# Send Linux desktop notifications via notify-send when available.
+notify = true
+
+# Show unchanged entries in preview trees.
+show_unchanged = false

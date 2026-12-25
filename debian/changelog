@@ -1,3 +1,11 @@
+rpp-release-tool (0.6.3) trixie; urgency=medium
+
+  * 在 deb 包中附带示例配置文件：服务端包提供
+    `/usr/share/doc/rpp-release-tool/examples/config.toml`，客户端包提供
+    `/usr/share/doc/rpp-client/examples/client.toml`。
+
+ -- Jianyin Li <jianyin@sparkorg.dpdns.org>  Fri, 25 Dec 2026 16:00:00 +0800
+
 rpp-release-tool (0.6.2) trixie; urgency=medium
 
   * 将客户端拆分为独立的 `rpp-client` 二进制包；`rpp-release-tool` 服务端
