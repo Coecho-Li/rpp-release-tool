@@ -1,6 +1,6 @@
 # rpp-release-tool
 
-版本：**0.5.0**
+版本：**0.6.0**
 
 reprepro 的**发布前置闸门**：扫描产物目录（默认向下 3 级，可识别按扩展名分目录的发布包；扫描结果按 `Source`/`Version` 自动归类成多个包） → 校验 `.deb` / `.dsc` → 预检目标仓库 → 预览变更树 → 确认 → 真正执行 reprepro → 发布后核对。
 
@@ -72,12 +72,12 @@ bash scripts/make-repo-tar.sh build-out dist
 
 输出：
 
-- `rpp-release-tool_0.5.0_<arch>.deb`：安装到 `/usr/bin/rpp-release-tool`，文档在 `/usr/share/doc/rpp-release-tool/`。
-- `rpp-release-tool-0.5.0-linux-<arch>`：原始二进制（dh_strip 已 strip）。
-- `rpp-release-tool_0.5.0_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
-- `rpp-release-tool-0.5.0-repo.tar`：**不压缩**，包含：
+- `rpp-release-tool_0.6.0_<arch>.deb`：安装 `/usr/bin/rpp-release-tool` 和 `/usr/bin/rpp-client`，文档在 `/usr/share/doc/rpp-release-tool/`。
+- `rpp-release-tool-0.6.0-linux-<arch>`、`rpp-client-0.6.0-linux-<arch>`：原始二进制（dh_strip 已 strip）。
+- `rpp-release-tool_0.6.0_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
+- `rpp-release-tool-0.6.0-repo.tar`：**不压缩**，包含：
   - 全部架构的 `.deb`
-  - `rpp-release-tool_0.5.0.dsc` + 源码 `rpp-release-tool_0.5.0.tar.xz`
+  - `rpp-release-tool_0.6.0.dsc` + 源码 `rpp-release-tool_0.6.0.tar.xz`
   - 每个架构的 `.buildinfo`
   
   解包后直接指向该目录，本工具会看到完整源码 + 两个二进制 + buildinfo，不再有 “only .deb / missing .buildinfo” 警告。
@@ -90,7 +90,7 @@ CI（`.github/workflows/ci.yml`）用 matrix 在 Debian trixie 里构建两种�
 | amd64 | `linux/amd64` |
 | arm64 | `linux/arm64`（QEMU） |
 
-每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.5.0-repo.tar`、`rpp-release-tool_0.5.0_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：两个 `.deb`、两个原始二进制、repo tar、all tar、校验和文件。
+每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.6.0-repo.tar`、`rpp-release-tool_0.6.0_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：两个 `.deb`、`rpp-release-tool` 与 `rpp-client` 的原始二进制、repo tar、all tar、校验和文件。
 
 ---
 
@@ -410,7 +410,7 @@ rpp-release-tool --print-nginx       # 打印可选的反向代理样例
 
 ### HTTP API（`/api/v1`）
 
-同一个 `--web` 进程还提供版本化 JSON API，供后续 Linux 客户端使用；它与浏览器界面共享上传目录、预览、后台任务和发布逻辑，现有 HTML 路由以及 `/healthz`、`/api/jobs/{id}` 保持兼容。认证沿用部署边界：API 本身没有内置认证，请通过 systemd socket、Unix socket、loopback 或带认证的反向代理暴露。
+同一个 `--web` 进程还提供版本化 JSON API，供 `rpp-client` 等 Linux 客户端使用；它与浏览器界面共享上传目录、预览、后台任务和发布逻辑，现有 HTML 路由以及 `/healthz`、`/api/jobs/{id}` 保持兼容。认证沿用部署边界：API 本身没有内置认证，请通过 systemd socket、Unix socket、loopback 或带认证的反向代理暴露。
 
 主要接口（完整字段、示例和错误码见 [`docs/api-v1.md`](docs/api-v1.md)）：
 
@@ -440,6 +440,38 @@ curl -sS -H 'Content-Type: application/json' \
 ```
 
 异步操作返回 `202` 和 `job_id`，轮询 `GET /api/v1/jobs/{id}` 即可；错误统一为 `{"error":{"code":"...","message":"..."}}`。
+
+### 命令行客户端（`rpp-client`）
+
+`rpp-client` 是独立的 Linux CLI 客户端（不依赖 FTXUI/浏览器），直接调用上面的 `/api/v1`，支持 loopback TCP、反向代理路径前缀和 Unix socket；认证沿用服务端的部署边界：
+
+```bash
+# 连接正在运行的 --web 服务（也可写 unix:/run/rpp-release-tool/web.sock）
+rpp-client --server http://127.0.0.1:8787 info
+rpp-client repos
+
+# 上传、查看详情、应用智能修复
+rpp-client upload --target spark|trixie|main hello_1.0-1_amd64.deb
+rpp-client upload-show <upload-id>
+rpp-client upload-fix <upload-id> --all
+
+# 预览 / 单步发布（交互终端会提示确认；非交互用 --dry-run 或显式参数）
+rpp-client preview <upload-id> --repo spark --codename trixie
+rpp-client publish --upload <upload-id> --dry-run
+rpp-client publish --upload <upload-id> --ack --typed trixie --yes
+
+# 任务、同步、仓库维护
+rpp-client job <job-id> --follow
+rpp-client sync list
+rpp-client sync packages sid-extra hello world=2.0-1
+rpp-client repo override spark hello --yes
+rpp-client repo delete spark trixie --confirm trixie hello=1.0-1
+```
+
+- 警告需 `--ack`、同版本覆盖需输入 codename（或 `--typed <codename>`），最后发布默认还要确认（`--yes` 跳过）；被拒绝的确认不会消费预览。
+- `repo clean/delete` 需要输入 codename 或 `--confirm <codename>`；`repo override` 追加 `conf/overrides` 默认需要确认，非交互用 `--yes`。
+- 发布、同步和维护任务完成/失败时通过 `notify-send` 发 Linux 桌面通知（缺失自动跳过，`--no-notify` 可关闭）。
+- 默认配置 `~/.config/rpp-release-tool/client.toml`（`RPP_SERVER`、`--server`、`--config` 可覆盖），`--json` 输出单文档 JSON。完整命令、配置与退出码见 [`docs/client.md`](docs/client.md)。
 
 ### 非交互（CI）
 
@@ -508,6 +540,8 @@ ctest --test-dir build --output-on-failure
 - `tests/unit_tests.cpp`：dsc 解析（clearsign）、配置往返、diff、折叠阈值、检查规则、i18n、目标推断/状态分类、上传目录修复，以及（启用浏览器界面时）归档安全解包（路径穿越、绝对路径、符号链接、大小限制）
 - `tests/integration.sh`：用真实 `dpkg-source` / `dpkg-deb` 造包，跑 `--check-only` 的各种场景（含多源码包目录、重复 `.dsc`、嵌套目录、`.changes`）
 - `tests/web_smoke.sh`：启动真实 HTTP 服务，上传 tar.gz、解包扫描、生成预览、浏览/下载仓库，并验证路径穿越被拒绝（缺少 curl/tar/dpkg-deb/python3 时自动跳过）
+- `tests/api_smoke.sh`：端到端验证 `/api/v1` 错误信封、上传/预览/确认门控、智能修复、同步配置、overrides 与兼容路由
+- `tests/client_smoke.sh`：启动真实服务测试 `rpp-client` 的 TCP/Unix socket 连接、上传/任务日志、预览/发布确认门控、智能修复、同步、overrides、JSON 输出和退出码
 - `tests/make_pkg.sh`：可复用的小包生成器
 - `tests/make_fixtures.sh`：生成完整测试矩阵（见下）
 
@@ -562,6 +596,7 @@ docker exec rpp-trixie /work/build/rpp-release-tool --no-tui --ack --config /rea
 - `.asc` 签名不强制；`.buildinfo` 缺失默认只提示（CPack 可能只有 `_source.buildinfo`）
 - `conf/overrides` 只用来补 Priority；Section 仍以 control 为准，也不会替你生成这个文件
 - 未实现 `incoming/` + `processincoming` 路径（配置里保留了 `incoming` 字段）
+- `rpp-client` 暂不直接支持 `https://`，请连接本机 `--web`、Unix socket 或本机反向代理
 
 ---
 

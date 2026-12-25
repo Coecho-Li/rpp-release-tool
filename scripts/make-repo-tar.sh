@@ -56,13 +56,13 @@ esac
 ( cd "$ALL_STAGE" && tar -czf "$ALL_TAR" ./* )
 
 cp "${debs[@]}" "$DIST"/
-for f in "$SRC"/rpp-release-tool-*-linux-*; do
+for f in "$SRC"/rpp-release-tool-*-linux-* "$SRC"/rpp-client-*-linux-*; do
   [ -f "$f" ] && cp "$f" "$DIST"/
 done
 
 cd "$DIST"
 files=(./*.deb ./*.tar ./*.tar.gz)
-for f in ./rpp-release-tool-*-linux-*; do
+for f in ./rpp-release-tool-*-linux-* ./rpp-client-*-linux-*; do
   [ -f "$f" ] && files+=("$f")
 done
 sha256sum "${files[@]}" > sha256sums.txt

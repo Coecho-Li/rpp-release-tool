@@ -139,4 +139,5 @@ jobs:
             dist/*.tar
             dist/*all.tar.gz
             dist/rpp-release-tool-*-linux-*
+            dist/rpp-client-*-linux-*
             dist/sha256sums.txt

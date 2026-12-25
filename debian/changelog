@@ -1,3 +1,20 @@
+rpp-release-tool (0.6.0) trixie; urgency=medium
+
+  * 新增独立的 Linux 命令行客户端 `rpp-client`：直接调用 `/api/v1`，
+    不依赖 FTXUI/浏览器，支持 TCP（含反向代理路径前缀）和 Unix socket。
+  * 客户端覆盖上传、任务轮询与日志、上传详情/智能修复、预览、显式发布
+    确认（警告 `--ack`、同版本覆盖需输入 codename、`--yes`）、外部源同步
+    配置与运行、已发布包浏览、仓库维护（export/clean/delete）以及
+    `conf/overrides` 追加；支持人类可读输出和 `--json`。
+  * 发布、同步与维护任务完成/失败时通过 `notify-send` 发送 Linux 桌面
+    通知（缺失时静默跳过，可用 `--no-notify` 或客户端配置关闭）。
+  * 客户端配置位于 `~/.config/rpp-release-tool/client.toml`，可用
+    `--config`、`--server` 或 `RPP_SERVER` 覆盖。
+  * 新增 `tests/client_smoke.sh` 覆盖 TCP/Unix socket 传输、发布确认门控、
+    智能修复、同步配置、overrides、退出码与 JSON 错误信封。
+
+ -- Jianyin Li <jianyin@sparkorg.dpdns.org>  Fri, 25 Dec 2026 12:00:00 +0800
+
 rpp-release-tool (0.5.0) trixie; urgency=medium
 
   * 新增版本化 JSON API `/api/v1/*`，由可选 `--web` 进程提供，与浏览器
