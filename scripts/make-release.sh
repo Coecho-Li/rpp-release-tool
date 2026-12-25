@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the release artifacts for the current architecture with dpkg-buildpackage:
-#   - .deb, .buildinfo, raw binary
+#   - .deb, .buildinfo, raw binaries
 #   - optionally the native source package (.dsc + source tar)
 #
 # Usage: scripts/make-release.sh [--source] [dist-dir]
@@ -70,6 +70,8 @@ trap 'rm -rf "$TMP"' EXIT
 dpkg-deb -x "$DEB" "$TMP"
 cp "$TMP/usr/bin/rpp-release-tool" "$DIST/rpp-release-tool-${VERSION}-linux-${ARCH}"
 chmod 755 "$DIST/rpp-release-tool-${VERSION}-linux-${ARCH}"
+cp "$TMP/usr/bin/rpp-client" "$DIST/rpp-client-${VERSION}-linux-${ARCH}"
+chmod 755 "$DIST/rpp-client-${VERSION}-linux-${ARCH}"
 
 echo "==> artifacts"
 ls -lh "$DIST"

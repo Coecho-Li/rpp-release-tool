@@ -1,0 +1,271 @@
+#!/usr/bin/env bash
+# Smoke-test the standalone rpp-client CLI against a real --web server.  It
+# covers the client config, TCP and Unix-socket transports, uploads, upload
+# details, smart fixes, preview/publish confirmation gates, sync config,
+# overrides, error/exit codes and JSON output without needing reprepro.
+set -euo pipefail
+
+CLIENT=${1:?usage: client_smoke.sh <rpp-client> <rpp-release-tool>}
+SERVER=${2:?usage: client_smoke.sh <rpp-client> <rpp-release-tool>}
+WORK=$(mktemp -d /tmp/rpp-client-XXXXXX)
+SERVER_PID=
+UNIX_PID=
+cleanup() {
+  for pid in "$SERVER_PID" "$UNIX_PID"; do
+    if [ -n "$pid" ]; then
+      kill "$pid" 2>/dev/null || true
+      wait "$pid" 2>/dev/null || true
+    fi
+  done
+  rm -rf "$WORK"
+}
+trap cleanup EXIT
+
+say() { printf '  %s\n' "$*"; }
+fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+
+for tool in curl tar dpkg-deb python3; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "SKIP: $tool not available"; exit 77; }
+done
+
+PORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')
+BASE="http://127.0.0.1:$PORT"
+
+cat > "$WORK/jget.py" <<'PYEOF'
+import json
+import sys
+
+value = json.load(open(sys.argv[1]))
+for part in sys.argv[2].split("."):
+    if not part:
+        continue
+    if isinstance(value, list):
+        value = value[int(part)]
+    else:
+        value = value[part]
+if isinstance(value, bool):
+    print("true" if value else "false")
+elif value is None:
+    print("null")
+else:
+    print(value)
+PYEOF
+
+jget() { python3 "$WORK/jget.py" "$1" "$2"; }
+expect_eq() { [ "$1" = "$2" ] || fail "$3: expected '$2', got '$1'"; }
+
+mkdir -p "$WORK/repo/conf"
+cat > "$WORK/repo/conf/distributions" <<'DISTEOF'
+Origin: smoke
+Label: smoke
+Codename: trixie
+Architectures: amd64 source
+Components: main
+Description: client smoke test
+DISTEOF
+
+cat > "$WORK/config.toml" <<CFGEOF
+version = 1
+default_repo = "smoke"
+
+[ui]
+language = "en-US"
+
+[web]
+upload_dir = "$WORK/uploads"
+max_upload_mb = 64
+listen = "127.0.0.1:$PORT"
+
+[[repo]]
+name = "smoke"
+base = "$WORK/repo"
+codename = "trixie"
+component = "main"
+
+[[sync]]
+name = "extras"
+uri = "http://mirror.example/debian"
+suite = "sid"
+components = ["main"]
+architectures = ["amd64"]
+packages = ["hello"]
+include_source = false
+target_repo = "smoke"
+target_codename = "trixie"
+target_component = "main"
+CFGEOF
+
+cat > "$WORK/client.toml" <<CLIENTEOF
+[client]
+server = "$BASE"
+notify = false
+CLIENTEOF
+
+rpp() { "$CLIENT" --config "$WORK/client.toml" "$@"; }
+
+mkdir -p "$WORK/pkg/DEBIAN" "$WORK/pkg/usr/share/doc/hello"
+cat > "$WORK/pkg/DEBIAN/control" <<CTRLEOF
+Package: hello
+Version: 1.0-1
+Architecture: amd64
+Maintainer: Test <test@example.com>
+Section: utils
+Priority: optional
+Description: client smoke package
+CTRLEOF
+printf 'hello\n' > "$WORK/pkg/usr/share/doc/hello/README"
+dpkg-deb --build --root-owner-group "$WORK/pkg" "$WORK/hello_1.0-1_amd64.deb" >/dev/null
+
+say "starting server on $BASE"
+"$SERVER" --web --config "$WORK/config.toml" >"$WORK/server.log" 2>&1 &
+SERVER_PID=$!
+for _ in $(seq 1 100); do
+  if curl -sS --max-time 1 "$BASE/api/v1/info" >/dev/null 2>&1; then break; fi
+  sleep 0.1
+done
+curl -sS --max-time 2 "$BASE/api/v1/info" >/dev/null || {
+  cat "$WORK/server.log" >&2
+  fail "server did not become healthy"
+}
+
+say "version, help, info, repos, packages"
+same_version=$("$CLIENT" --version)
+case "$same_version" in rpp-client\ *) ;; *) fail "unexpected --version output: $same_version" ;; esac
+"$CLIENT" --help | grep -q 'Command-line client' || fail "help text missing"
+rpp info | grep -q 'API version: 1' || fail "info output missing API version"
+rpp --json info > "$WORK/info.json"
+expect_eq "$(jget "$WORK/info.json" name)" "rpp-release-tool" "info name"
+expect_eq "$(jget "$WORK/info.json" api_version)" "1" "info api_version"
+rpp repos | grep -q 'trixie' || fail "repos output missing codename"
+rpp packages smoke trixie main | grep -q 'No published packages' || fail "packages output unexpected"
+
+say "upload and job polling"
+rpp --json upload --target 'smoke|trixie|main' "$WORK/hello_1.0-1_amd64.deb" > "$WORK/upload.json"
+UP=$(jget "$WORK/upload.json" upload_id)
+JOB=$(jget "$WORK/upload.json" job.id)
+[ -n "$UP" ] && [ -n "$JOB" ] || fail "upload JSON missing upload_id/job.id"
+expect_eq "$(jget "$WORK/upload.json" upload.sets.0.source)" "hello" "uploaded set source"
+expect_eq "$(jget "$WORK/upload.json" upload.sets.0.version)" "1.0-1" "uploaded set version"
+expect_eq "$(jget "$WORK/upload.json" upload.target_pinned.codename)" "trixie" "uploaded target pin"
+rpp uploads | grep -q "$UP" || fail "uploads listing missing $UP"
+rpp --json upload-show "$UP" > "$WORK/show.json"
+expect_eq "$(jget "$WORK/show.json" id)" "$UP" "upload-show id"
+rpp job "$JOB" | grep -q 'State: done' || fail "job output did not show done"
+rpp --json job "$JOB" > "$WORK/job.json"
+expect_eq "$(jget "$WORK/job.json" kind)" "extract" "extract job kind"
+
+say "preview and publish confirmation gates"
+rpp --json preview "$UP" --target 'smoke|trixie|main' > "$WORK/preview.json"
+PV=$(jget "$WORK/preview.json" id)
+[ -n "$PV" ] || fail "preview missing id"
+expect_eq "$(jget "$WORK/preview.json" target.codename)" "trixie" "preview target"
+expect_eq "$(jget "$WORK/preview.json" blocked)" "false" "preview blocked"
+rpp publish --preview "$PV" --dry-run | grep -q "Preview $PV" || fail "dry-run did not print preview"
+rpp --json preview show "$PV" > /dev/null || fail "dry-run consumed preview"
+
+rpp --json preview "$UP" > "$WORK/preview2.json"
+PV2=$(jget "$WORK/preview2.json" id)
+set +e
+rpp --json publish --preview "$PV2" --yes > "$WORK/out.json" 2> "$WORK/err.json"
+RC=$?
+set -e
+[ "$RC" = 2 ] || fail "publish without ack returned $RC (expected 2)"
+python3 - "$WORK/err.json" <<'PYEOF' || fail "expected ack_required JSON error"
+import json, sys
+e = json.load(open(sys.argv[1]))
+raise SystemExit(0 if e["error"]["code"] == "ack_required" else 1)
+PYEOF
+
+set +e
+rpp --json publish --preview "$PV2" --ack > "$WORK/out.json" 2> "$WORK/err.json"
+RC=$?
+set -e
+[ "$RC" = 2 ] || fail "publish without --yes returned $RC (expected 2)"
+python3 - "$WORK/err.json" <<'PYEOF' || fail "expected confirmation_required JSON error"
+import json, sys
+e = json.load(open(sys.argv[1]))
+raise SystemExit(0 if e["error"]["code"] == "confirmation_required" else 1)
+PYEOF
+rpp preview show "$PV2" | grep -q "Preview $PV2" || fail "failed publish gate consumed preview"
+
+say "smart fixes"
+mkdir -p "$WORK/dup/a" "$WORK/dup/b"
+printf 'Source: hello\nVersion: 1.0-1\n' > "$WORK/dup/a/hello_1.0-1.dsc"
+cp "$WORK/dup/a/hello_1.0-1.dsc" "$WORK/dup/b/hello_1.0-1.dsc"
+tar -C "$WORK/dup" -czf "$WORK/dup.tgz" a b
+rpp --json upload "$WORK/dup.tgz" > "$WORK/dup.json"
+DUP_UP=$(jget "$WORK/dup.json" upload_id)
+rpp --json upload-show "$DUP_UP" > "$WORK/dup-show.json"
+FIX_ID=$(jget "$WORK/dup-show.json" fixes.0.id)
+[ -n "$FIX_ID" ] || fail "no duplicate .dsc fix suggested"
+rpp upload-fix "$DUP_UP" --all | grep -q 'Applied fixes' || fail "upload-fix output unexpected"
+COUNT=$(find "$WORK/uploads/$DUP_UP/content" -name 'hello_1.0-1.dsc' ! -path '*/rejected/*' | wc -l)
+expect_eq "$COUNT" "1" "duplicate .dsc count after fix"
+
+say "overrides and dangerous confirmations"
+rpp repo override smoke hello --yes | grep -q 'Added: hello' || fail "override not added"
+rpp repo override smoke hello --yes | grep -q 'Skipped: hello' || fail "override duplicate not skipped"
+grep -q '^hello optional misc$' "$WORK/repo/conf/overrides" || fail "override not written"
+set +e
+rpp repo override smoke world > /dev/null 2> "$WORK/err.txt"
+RC=$?
+set -e
+[ "$RC" = 2 ] || fail "override without --yes returned $RC (expected 2)"
+set +e
+rpp repo delete smoke trixie hello=1.0-1 > /dev/null 2> "$WORK/err.txt"
+RC=$?
+set -e
+[ "$RC" = 2 ] || fail "delete without --confirm returned $RC (expected 2)"
+set +e
+rpp repo clean smoke trixie > /dev/null 2> "$WORK/err.txt"
+RC=$?
+set -e
+[ "$RC" = 2 ] || fail "clean without --confirm returned $RC (expected 2)"
+
+say "sync configuration"
+rpp sync list | grep -q 'Sync job extras' || fail "sync list missing extras"
+rpp sync packages extras hello world=2.0-1 | grep -q 'world=2.0-1' || fail "sync packages update failed"
+rpp --json sync show extras > "$WORK/sync.json"
+expect_eq "$(jget "$WORK/sync.json" packages.1)" "world=2.0-1" "saved sync package"
+
+say "unix socket transport"
+UNIX_SOCK="$WORK/web.sock"
+"$SERVER" --web --listen "unix:$UNIX_SOCK" --config "$WORK/config.toml" >"$WORK/server-unix.log" 2>&1 &
+UNIX_PID=$!
+UNIX_OK=0
+for _ in $(seq 1 100); do
+  if "$CLIENT" --no-notify --server "unix:$UNIX_SOCK" --json info > "$WORK/unix-info.json" 2>/dev/null; then
+    UNIX_OK=1
+    break
+  fi
+  sleep 0.1
+done
+[ "$UNIX_OK" = 1 ] || {
+  cat "$WORK/server-unix.log" >&2
+  fail "client could not talk over unix socket"
+}
+expect_eq "$(jget "$WORK/unix-info.json" api_version)" "1" "unix socket info"
+
+say "configuration and error exit codes"
+set +e
+"$CLIENT" --config "$WORK/missing.toml" info > /dev/null 2>&1
+RC=$?
+set -e
+expect_eq "$RC" "3" "missing explicit config exit code"
+set +e
+rpp unknown-command > /dev/null 2>&1
+RC=$?
+set -e
+expect_eq "$RC" "4" "unknown command exit code"
+set +e
+rpp --json --server "unix:$WORK/nope.sock" info > /dev/null 2> "$WORK/err.json"
+RC=$?
+set -e
+expect_eq "$RC" "6" "transport failure exit code"
+python3 - "$WORK/err.json" <<'PYEOF' || fail "expected network_error JSON error"
+import json, sys
+e = json.load(open(sys.argv[1]))
+raise SystemExit(0 if e["error"]["code"] == "network_error" else 1)
+PYEOF
+
+say "all client checks passed"

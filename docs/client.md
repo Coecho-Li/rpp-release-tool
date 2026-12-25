@@ -1,0 +1,140 @@
+# rpp-client
+
+`rpp-client` 是 `rpp-release-tool --web` 的独立 Linux 命令行客户端，直接调用
+[`/api/v1`](api-v1.md)。它不依赖 FTXUI、浏览器或 `curl`，通过普通 TCP
+（`http://`，可选反向代理路径前缀）或 Unix socket 连接服务端；认证沿用
+部署边界，客户端本身不保存认证信息。
+
+## 安装与连接
+
+`rpp-release-tool` 的 deb 包同时安装 `/usr/bin/rpp-client`。没有新增运行时
+库依赖；桌面通知使用可选的 `notify-send`（Debian/Ubuntu 的
+`libnotify-bin`），找不到时会静默跳过。
+
+服务端地址按以下优先级解析：
+
+1. `--server <url>`
+2. 环境变量 `RPP_SERVER`（兼容 `RPP_RELEASE_SERVER`）
+3. 客户端配置文件中的 `server`
+4. 默认 `http://127.0.0.1:8787`
+
+支持 `http://host[:port][/prefix]`、IPv6 `http://[::1]:8787` 和
+`unix:/run/rpp-release-tool/web.sock`。当前不支持直接连接 `https://`；
+需要 TLS 时请通过本机反向代理或 Unix socket 转发。
+
+客户端配置文件默认为
+`${XDG_CONFIG_HOME:-~/.config}/rpp-release-tool/client.toml`（可用
+`--config` 或 `RPP_RELEASE_CLIENT_CONFIG` 覆盖），全部字段可选：
+
+```toml
+[client]
+server = "http://127.0.0.1:8787"
+notify = true             # 是否发送桌面通知
+show_unchanged = false    # 预览变更树是否显示未变更项
+```
+
+## 全局选项
+
+```text
+-s, --server <url>     服务端地址
+-c, --config <path>    客户端配置文件
+    --json             在 stdout 输出单个 JSON 文档（错误 JSON 写入 stderr）
+    --no-notify        禁用桌面通知
+-q, --quiet            不输出上传/任务进度和流式日志
+    --show-unchanged   显示预览变更树中的未变更项
+-V, --version          显示版本
+-h, --help             显示帮助；也可用 `rpp-client help <command>`
+```
+
+## 常用命令
+
+```bash
+# 服务、仓库和已发布包
+rpp-client info
+rpp-client repos
+rpp-client packages <repo> <codename> [component]
+
+# 上传并等待解包/扫描；可固定目标
+rpp-client upload [--target repo|codename|component] <file>...
+rpp-client uploads
+rpp-client upload-show <upload-id>
+rpp-client upload-fix <upload-id> [fix-id...] [--all]
+
+# 预览并发布
+rpp-client preview <upload-id> [target options] [--sets i,j,...]
+rpp-client preview show <preview-id>
+rpp-client publish [options] <file>...
+rpp-client publish --upload <upload-id> [options]
+rpp-client publish --preview <preview-id> [options]
+
+# 任务、同步、仓库维护
+rpp-client job <job-id> [--follow]
+rpp-client sync list | show <name> | packages <name> <pkg>... | run <name>
+rpp-client repo export <repo> <codename> [--component C]
+rpp-client repo clean  <repo> <codename> [--component C] [--confirm C]
+rpp-client repo delete <repo> <codename> [--component C] [--confirm C] <item>...
+rpp-client repo override <repo> [--yes] <package>...
+```
+
+目标也可以用 `--repo <name> --codename <name> [--component <name>]` 指定；
+省略时由服务端根据上传内容或上传固定的目标推断。
+
+### 发布确认
+
+`publish` 会先上传（如果给了文件）、等待解包、创建并显示预览，然后执行确认：
+
+- 预览被阻塞（`blocked=true`）时直接以退出码 1 结束，不发布。
+- 需要警告确认（`needs_ack=true`）时，交互终端会提示确认；非交互必须加
+  `--ack`，否则退出码 2。
+- 同版本覆盖（`replace=true`）必须输入目标 codename（或用
+  `--typed <codename>`），否则退出码 2。被拒绝的确认不会消费预览。
+- 最后还需要发布确认；`--yes` 跳过这一步。`--ack`/`--typed` 不会被
+  `--yes` 自动补全，避免非交互误发布。
+- `--dry-run` 只创建并显示预览，不发布。
+
+非交互发布示例：
+
+```bash
+rpp-client publish --upload <upload-id> \
+  --ack --typed trixie --yes
+```
+
+`--sets 0,2` 可显式选择包集索引，覆盖服务端的智能默认选择。
+
+### 智能修复与维护
+
+```bash
+rpp-client upload-fix <upload-id>            # 应用服务端默认勾选的修复
+rpp-client upload-fix <upload-id> --all      # 应用所有建议修复
+rpp-client repo override spark hello --yes   # 追加 conf/overrides
+```
+
+`repo clean` 和 `repo delete` 必须在交互终端输入 codename，或非交互传入
+`--confirm <codename>`；否则在发送请求前就以退出码 2 结束。`remove` 的
+条目语法为 `[deb:|src:|source:]NAME[=VERSION]`。仓库写入仍只通过 reprepro，
+唯一例外是显式确认的 `conf/overrides` 追加流程。
+
+### 通知与任务日志
+
+`upload`、`publish`、`sync run` 和仓库维护会轮询异步任务并在终端显示日志；
+`publish`、`sync run`、`repo export|clean|delete` 完成或失败时调用
+`notify-send -a rpp-client` 发送桌面通知。`--no-notify` 或配置
+`notify = false` 可关闭。
+
+## 退出码
+
+| 码 | 含义 |
+|---|---|
+| 0 | 成功 |
+| 1 | 预览被阻塞 |
+| 2 | 需要确认或已取消（警告、覆盖、删除/清理、发布确认） |
+| 3 | 配置错误（配置文件、服务端地址） |
+| 4 | 用法错误 |
+| 5 | API 请求或后台任务失败 |
+| 6 | 网络或协议错误 |
+
+## JSON 模式
+
+`--json` 时成功结果在 stdout 输出一个 JSON 对象（服务端原始响应或包含
+`upload`/`job` 等字段的汇总）；错误在 stderr 输出统一的
+`{"error":{"code":"...","message":"..."}}` 信封，退出码仍按上表返回。

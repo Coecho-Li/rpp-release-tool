@@ -10,9 +10,11 @@ Rules-Requires-Root: no
 Package: rpp-release-tool
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}, reprepro, dpkg, gnupg
-Suggests: nginx
-Description: reprepro release gate TUI and optional web UI
+Suggests: nginx, libnotify-bin
+Description: reprepro release gate TUI, optional web UI, and CLI client
  Scan and validate .deb/.dsc artifacts, preview the reprepro diff, publish
  through reprepro, verify the result, and maintain published packages.  The
- TUI is the default interface; --web starts an optional browser UI using
- libmicrohttpd and libarchive (no authentication of its own).
+ TUI is the default interface; --web starts an optional browser UI and JSON
+ API using libmicrohttpd and libarchive (no authentication of its own).
+ rpp-client is a standalone command-line client for /api/v1 with optional
+ Linux desktop notifications via notify-send.

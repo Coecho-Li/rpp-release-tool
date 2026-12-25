@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(rpp-release-tool VERSION 0.5.0 LANGUAGES CXX)
+project(rpp-release-tool VERSION 0.6.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -32,6 +32,10 @@ if(NOT tomlplusplus_FOUND)
     GIT_SHALLOW TRUE)
   FetchContent_MakeAvailable(tomlplusplus)
 endif()
+
+# Self-contained JSON parser/serializer shared by the API server and client.
+add_library(rpp_json STATIC src/web/json.cpp)
+target_include_directories(rpp_json PUBLIC src)
 
 add_library(rpp_core STATIC
   src/i18n.cpp
@@ -76,7 +80,6 @@ endif()
 if(RPP_HAVE_WEB)
   add_library(rpp_web STATIC
     src/archive_util.cpp
-    src/web/json.cpp
     src/web/util.cpp
     src/web/uploads.cpp
     src/web/assets.cpp
@@ -90,6 +93,7 @@ if(RPP_HAVE_WEB)
     ${LIBARCHIVE_INCLUDE_DIR})
   target_link_libraries(rpp_web PUBLIC
     rpp_core
+    rpp_json
     ${MICROHTTPD_LIBRARY}
     ${LIBARCHIVE_LIBRARY}
     Threads::Threads)
@@ -112,6 +116,25 @@ if(RPP_HAVE_WEB)
 endif()
 target_compile_definitions(rpp-release-tool PRIVATE RPP_VERSION="${PROJECT_VERSION}")
 
+# --- Linux CLI client --------------------------------------------------------
+# Standalone command-line client for /api/v1.  It has no FTXUI or browser-UI
+# dependency and talks to the existing --web process over TCP or a Unix socket.
+add_library(rpp_client_core STATIC
+  src/client/http.cpp
+  src/client/notify.cpp
+  src/client/api.cpp
+  src/client/config.cpp
+  src/client/render.cpp
+)
+target_include_directories(rpp_client_core PUBLIC src)
+target_link_libraries(rpp_client_core PUBLIC rpp_json tomlplusplus::tomlplusplus)
+
+add_executable(rpp-client
+  src/client/main.cpp
+)
+target_link_libraries(rpp-client PRIVATE rpp_client_core)
+target_compile_definitions(rpp-client PRIVATE RPP_VERSION="${PROJECT_VERSION}")
+
 enable_testing()
 add_executable(rpp_tests tests/unit_tests.cpp)
 target_link_libraries(rpp_tests PRIVATE rpp_core)
@@ -125,12 +148,14 @@ if(RPP_HAVE_WEB)
   set_tests_properties(web_smoke PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
   add_test(NAME api_smoke COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/api_smoke.sh $<TARGET_FILE:rpp-release-tool>)
   set_tests_properties(api_smoke PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
+  add_test(NAME client_smoke COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/client_smoke.sh $<TARGET_FILE:rpp-client> $<TARGET_FILE:rpp-release-tool>)
+  set_tests_properties(client_smoke PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
 endif()
 
 # --- install / packaging ----------------------------------------------------
 include(GNUInstallDirs)
-install(TARGETS rpp-release-tool RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES README.md LICENSE docs/api-v1.md
+install(TARGETS rpp-release-tool rpp-client RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES README.md LICENSE docs/api-v1.md docs/client.md
         DESTINATION ${CMAKE_INSTALL_DOCDIR})
 install(FILES examples/config.toml
         DESTINATION ${CMAKE_INSTALL_DOCDIR}/examples)
