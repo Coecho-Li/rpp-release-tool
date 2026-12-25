@@ -989,6 +989,9 @@ static void test_default_set_selection() {
 }
 
 static void test_smart_fixes() {
+  // Assertions below check the move/refusal log messages, which follow the
+  // active interface language.
+  rpp::set_lang(rpp::Lang::EnUS);
   fs::path dir = make_tmp();
   fs::create_directories(dir / "a");
   fs::create_directories(dir / "b");
@@ -1073,6 +1076,7 @@ static void test_smart_fixes() {
   for (const auto& f : fixes) CHECK(f.kind != "dedup_deb");
 
   fs::remove_all(dir);
+  rpp::set_lang(rpp::Lang::ZhCN);
 }
 
 static void test_sync_source_lines() {
