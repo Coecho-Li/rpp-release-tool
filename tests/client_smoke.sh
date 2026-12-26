@@ -306,6 +306,94 @@ rpp sync packages extras hello world=2.0-1 | grep -q 'world=2.0-1' || fail "sync
 rpp --json sync show extras > "$WORK/sync.json"
 expect_eq "$(jget "$WORK/sync.json" packages.1)" "world=2.0-1" "saved sync package"
 
+say "package name selection"
+mkdir -p "$WORK/repo/dists/trixie/main/binary-amd64"
+cat > "$WORK/repo/dists/trixie/main/binary-amd64/Packages" <<'PKGEOF'
+Package: hello
+Version: 1.0-1
+Architecture: amd64
+Filename: pool/main/h/hello/hello_1.0-1_amd64.deb
+Size: 123
+SHA256: 0000000000000000000000000000000000000000000000000000000000000000
+
+Package: foo
+Version: 1.0-1
+Architecture: amd64
+Filename: pool/main/f/foo/foo_1.0-1_amd64.deb
+Size: 123
+SHA256: 0000000000000000000000000000000000000000000000000000000000000000
+
+Package: foobar
+Version: 2.0-1
+Architecture: amd64
+Filename: pool/main/f/foobar/foobar_2.0-1_amd64.deb
+Size: 123
+SHA256: 0000000000000000000000000000000000000000000000000000000000000000
+PKGEOF
+python3 - "$CLIENT" "$WORK/client.toml" <<'PYEOF' || fail "package name selector failed"
+import os, pty, subprocess, sys, time
+client, cfg = sys.argv[1:3]
+
+def run_case(name, steps, expect_rc, must, must_not_selected=()):
+    master, slave = pty.openpty()
+    p = subprocess.Popen([client, "--config", cfg, "--lang", "en-US",
+                          "repo", "delete", "smoke", "trixie", "--component", "main"],
+                         stdin=slave, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         close_fds=True)
+    os.close(slave)
+    time.sleep(0.4)
+    for data, delay in steps:
+        os.write(master, data)
+        time.sleep(delay)
+    try:
+        out, err = p.communicate(timeout=6)
+    except subprocess.TimeoutExpired:
+        p.kill(); out, err = p.communicate()
+        raise SystemExit(f"{name}: timed out")
+    finally:
+        os.close(master)
+    text = err.decode(errors="replace")
+    if p.returncode != expect_rc:
+        raise SystemExit(f"{name}: returned {p.returncode}: {text}")
+    for needle in must:
+        if needle not in text:
+            raise SystemExit(f"{name}: missing {needle!r}: {text}")
+    pos = text.rfind("Selected:")
+    selected = text[pos:] if pos >= 0 else ""
+    for needle in must_not_selected:
+        if needle in selected:
+            raise SystemExit(f"{name}: unexpected {needle!r} in selection: {selected}")
+
+# Single exact match auto-selects, then wrong codename aborts with code 2.
+run_case("exact", [(b"hello\r", 0.3), (b"wrong\r", 0.0)], 2,
+         ["Selected: hello 1.0-1"])
+# Unknown name re-prompts instead of aborting; then exact match works.
+run_case("no-match-retry",
+         [(b"nope\r", 0.3), (b"hello\r", 0.3), (b"wrong\r", 0.0)], 2,
+         ["No package name matching: nope", "Selected: hello 1.0-1"])
+# Separator-only input re-prompts instead of aborting.
+run_case("separator-only",
+         [(b",,,\r", 0.3), (b"hello\r", 0.3), (b"wrong\r", 0.0)], 2,
+         ["No package name matching: ,,,", "Selected: hello 1.0-1"])
+# Multi-select: Space toggles with a non-empty filter, and the filtered status
+# still shows the selected count.
+run_case("multi-filter-space",
+         [(b"fo\r", 0.3), (b" ", 0.3), (b"bar", 0.3), (b" ", 0.3), (b"\r", 0.3),
+          (b"wrong\r", 0.0)], 2,
+         ["Filter: bar · 1 / 2 selected", "Selected: foo 1.0-1", "foobar 2.0-1"])
+# "all" is not a hidden shortcut in the inline multi-selector; it is only a
+# filter, so Enter selects just the highlighted item.
+run_case("all-is-filter",
+         [(b"fo\r", 0.3), (b"all\r", 0.3), (b"\x1b", 0.3), (b"\r", 0.3),
+          (b"wrong\r", 0.0)], 2,
+         ["Selected: foo 1.0-1"], ["foobar"])
+# Blank package prompt browses all packages; arrow navigation picks foobar.
+run_case("blank-browse",
+         [(b"\r", 0.3), (b"\x1b[B", 0.2), (b"\r", 0.3), (b"wrong\r", 0.0)], 2,
+         ["Selected: foobar 2.0-1"])
+PYEOF
+rm -rf "$WORK/repo/dists"
+
 say "unix socket transport"
 UNIX_SOCK="$WORK/web.sock"
 "$SERVER" --web --listen "unix:$UNIX_SOCK" --config "$WORK/config.toml" >"$WORK/server-unix.log" 2>&1 &

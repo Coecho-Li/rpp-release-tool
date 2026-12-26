@@ -116,14 +116,16 @@ rpp-client repo override <repo> [--yes] <package>...
 默认是交互式、人类可读输出。直接运行 `rpp-client` 会打开交互菜单；也可以在具体
 命令中省略 ID 或参数，客户端会从服务端读取可选项并显示**行内选择列表**（不是全屏
 TUI）：用 `↑/↓` 移动、`Enter` 确认，直接输入文字可实时筛选，多选列表用`空格`
-勾选；直接输入编号后回车仍作为 fallback。这样可以免去手工查询和复制 `upload_id`、
+勾选（筛选状态下空格同样用于勾选，状态栏始终显示已选数量）；直接输入编号后回车仍作为
+fallback。这样可以免去手工查询和复制 `upload_id`、
 `preview_id`、`job_id` 或同步任务名：
 
 - `upload-show`、`upload-fix`、`preview`、`publish`、`job`：省略 ID 时选择上传/预览/任务。
 - `upload`、`preview`、`publish`：未指定目标时列出仓库/codename/component，可选自动推断。
 - `packages`、`repo export|clean|delete`：选择仓库目标和 component。
-- `repo delete`：列出已发布的每个包及其版本，可多选；每一项都绑定具体版本，
-  支持只删除某个单一版本，而不是整个包的所有版本。
+- `repo delete`：先按包名匹配（精确优先，其次前缀/模糊；可输入多个，留空浏览全部），
+  再列出匹配到的具体版本供选择，可多选；每一项都绑定具体版本，支持只删除某个单一版本，
+  而不是整个包的所有版本。
 - `sync show|run|packages`：从已配置的 `[[sync]]` 任务中选择。
 - `upload`/`publish` 缺文件时可输入空格分隔的文件路径；`publish` 未给 `--upload`/
   `--preview` 或文件时会先询问发布方式。

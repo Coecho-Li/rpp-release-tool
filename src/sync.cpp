@@ -120,9 +120,20 @@ DebSource source_of_deb(const fs::path& deb, const std::string& fallback) {
   if (out.name.empty()) out.name = package.empty() ? fallback : package;
   if (out.version.empty()) {
     out.version = version;
-    // Binary-only uploads (binNMU) append +bN to the source version.
-    auto b = out.version.find("+b");
-    if (b != std::string::npos) out.version.erase(b);
+    // Binary-only uploads (binNMU) append a trailing +bN to the source version.
+    // Only strip that suffix (1.0-1+b1 -> 1.0-1), not an earlier "+b" such as
+    // 1.0+beta1-1.
+    std::size_t plus = out.version.rfind('+');
+    if (plus != std::string::npos && plus + 2 < out.version.size() && out.version[plus + 1] == 'b') {
+      bool digits = true;
+      for (std::size_t i = plus + 2; i < out.version.size(); ++i) {
+        if (!std::isdigit(static_cast<unsigned char>(out.version[i]))) {
+          digits = false;
+          break;
+        }
+      }
+      if (digits) out.version.erase(plus);
+    }
   }
   return out;
 }

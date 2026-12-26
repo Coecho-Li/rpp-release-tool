@@ -339,7 +339,9 @@ std::string apply_fixes(const std::vector<FixSuggestion>& fixes, const fs::path&
       continue;
     }
     auto rel = target.lexically_relative(canonical_root);
-    if (rel.empty() || rel.native().rfind("..", 0) == 0 || rel.is_absolute()) {
+    const std::string rel_native = rel.native();
+    if (rel.empty() || rel.is_absolute() || rel_native == ".." ||
+        rel_native.rfind("../", 0) == 0 || rel_native.rfind("..\\", 0) == 0) {
       log << trf("fix.outside", f.path.string()) << "\n";
       continue;
     }
