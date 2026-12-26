@@ -40,6 +40,7 @@ constexpr Ent kTable[] = {
     {"c.http.https", "不支持 https://；请使用 http://127.0.0.1:<port> 或 unix:/path", "https:// is not supported; use http://127.0.0.1:<port> or unix:/path"},
     {"c.http.scheme", "服务端地址必须以 http:// 或 unix: 开头", "server address must start with http:// or unix:"},
     {"c.http.no_host", "服务端地址缺少主机名", "server address has no host"},
+    {"c.http.bad_chars", "服务端地址包含非法字符", "server address contains invalid characters"},
     {"c.http.query", "服务端地址不能包含查询串或片段", "server address must not contain a query or fragment"},
     {"c.http.ipv6_unterminated", "服务端地址里的 IPv6 地址没有闭合", "unterminated IPv6 address in server address"},
     {"c.http.ipv6_chars", "IPv6 地址后存在非法字符", "invalid characters after IPv6 address"},
@@ -51,6 +52,8 @@ constexpr Ent kTable[] = {
     {"c.http.connect_failed", "无法连接 {}", "cannot connect to {}"},
     {"c.http.resolve_failed", "无法解析主机 {}: {}", "cannot resolve {}: {}"},
     {"c.http.bad_response", "HTTP 响应格式错误: {}", "malformed HTTP response: {}"},
+    {"c.http.response_too_large", "服务端响应过大", "server response is too large"},
+    {"c.http.job_timeout", "任务 {} 超时", "job {} timed out"},
     {"c.http.no_files", "没有选择文件", "no files selected"},
     {"c.http.job_failed", "任务 {} 失败", "job {} failed"},
     {"c.http.open_failed", "无法打开 {}", "cannot open {}"},
@@ -162,6 +165,8 @@ constexpr Ent kTable[] = {
     {"c.prompt.sync", "选择同步任务", "Select sync job"},
     {"c.prompt.repo", "选择仓库", "Select repository"},
     {"c.prompt.packages_item", "选择要删除的包（支持多选，每一项是一个版本）", "Select packages to delete (one entry per version)"},
+    {"c.prompt.package_name", "包名（逗号/空格分隔多个，支持精确/前缀/模糊匹配；留空浏览全部）", "Package name(s) (comma/space separated; exact, prefix or substring; blank to browse all)"},
+    {"c.prompt.package_no_match", "没有匹配的包名: {}（请重新输入，留空浏览全部）", "No package name matching: {} (try again, or leave blank to browse all)"},
     {"c.prompt.publish_mode_title", "发布方式", "Publish mode"},
     {"c.prompt.publish_mode_upload", "发布已有上传", "Publish an existing upload"},
     {"c.prompt.publish_mode_preview", "发布已有预览", "Publish an existing preview"},
@@ -401,6 +406,7 @@ constexpr Ent kTable[] = {
      "交互使用:\n"
      "  在终端中省略 ID 或参数时，rpp-client 会显示行内选择列表：\n"
      "  ↑/↓ 移动、Enter 确认、输入文字筛选、空格多选；输入编号+Enter 作为 fallback。\n"
+     "  repo delete 等选包操作可直接输入包名（精确/前缀/模糊匹配）并选择版本。\n"
      "  例如直接运行 rpp-client 会打开菜单，repo delete 会选择具体包和版本。\n\n"
      "退出码:\n"
      "  0 成功, 1 预览阻塞, 2 需要确认/取消, 3 配置错误, 4 用法错误,\n"
@@ -472,8 +478,9 @@ constexpr Ent kTable[] = {
      "Interactive use:\n"
      "  On a terminal, omitted IDs and arguments use an inline selector: \u2191/\u2193 to move,\n"
      "  Enter to confirm, type to filter, Space to multi-select, or type a number + Enter\n"
-     "  as a fallback. No full-screen TUI is used. Running rpp-client without a command\n"
-     "  opens a menu, and repo delete lets you pick individual packages and versions.\n\n"
+     "  as a fallback. No full-screen TUI is used. Package selection such as repo delete\n"
+     "  accepts package names (exact, prefix or substring match) before choosing a version.\n"
+     "  Running rpp-client without a command opens a menu.\n\n"
      "Exit codes:\n"
      "  0 ok, 1 preview blocked, 2 confirmation required/canceled, 3 config/usage\n"
      "  config, 4 usage, 5 API or job failed, 6 network/protocol error\n\n"

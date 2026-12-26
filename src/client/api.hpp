@@ -56,6 +56,7 @@ struct JobWaitOptions {
   bool stream_log = true;
   std::ostream* log = nullptr;  // defaults to std::cerr
   int poll_ms = 150;
+  int timeout_seconds = 3600;  // 0 disables the overall wait deadline
 };
 
 // Polls GET /api/v1/jobs/{id} until it is done or failed.  While waiting it

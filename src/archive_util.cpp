@@ -75,7 +75,9 @@ bool safe_relative(const char* raw, const ExtractLimits& limits, fs::path* out,
 
 bool within(const fs::path& root, const fs::path& p) {
   auto rel = p.lexically_relative(root);
-  return !rel.empty() && rel.native().rfind("..", 0) != 0 && !rel.is_absolute();
+  if (rel.empty() || rel.is_absolute()) return false;
+  const std::string native = rel.native();
+  return native != ".." && native.rfind("../", 0) != 0 && native.rfind("..\\", 0) != 0;
 }
 
 bool write_all(int fd, const void* data, std::size_t len) {

@@ -69,6 +69,7 @@ struct Server : std::enable_shared_from_this<Server> {
   std::mutex preview_mu;
   std::map<std::string, std::shared_ptr<Preview>> previews;
   std::mutex publish_mu;
+  std::mutex cfg_mu;  // guards mutable sync package lists in cfg
   std::string listen_desc;
 };
 
@@ -78,6 +79,7 @@ Resp make_json(int status, std::string body);
 
 std::string safe_id(const std::string& id);
 fs::path upload_dir_for(Server& s, const std::string& id);
+bool upload_is_ready(const Server& s, const web::UploadMeta& meta);
 bool resolve_target(Server& s, const std::string& target, Repo* repo, RepoConf* conf,
                     const Distribution** dist, std::vector<std::string>* archs, std::string* err,
                     Lang lang);

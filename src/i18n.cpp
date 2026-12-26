@@ -597,6 +597,7 @@ constexpr Ent kTable[] = {
     {"web.confirm_required", "需要确认后才能继续", "confirmation required"},
     {"web.stage_failed", "暂存文件失败", "failed to stage files"},
     {"web.upload.empty", "上传目录为空", "upload directory is empty"},
+    {"web.upload.not_ready", "上传尚未就绪或仍在处理中", "upload is not ready yet"},
     {"web.repo.error", "读取仓库失败", "failed to read repository"},
     {"web.job.log", "日志", "log"},
     {"web.status.extracting", "解包中", "extracting"},

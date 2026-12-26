@@ -97,7 +97,9 @@ struct Conn {
 
 bool path_within(const fs::path& base, const fs::path& p) {
   auto rel = p.lexically_relative(base);
-  return !rel.empty() && !rel.is_absolute() && rel.native().rfind("..", 0) != 0;
+  if (rel.empty() || rel.is_absolute()) return false;
+  const std::string native = rel.native();
+  return native != ".." && native.rfind("../", 0) != 0 && native.rfind("..\\", 0) != 0;
 }
 
 std::string get_header(MHD_Connection* c, const char* name) {
@@ -236,6 +238,15 @@ fs::path upload_dir_for(Server& s, const std::string& id) {
   return p;
 }
 
+bool upload_is_ready(const Server& s, const web::UploadMeta& meta) {
+  if (meta.id.empty()) return false;
+  if (meta.status == "extracting" || meta.status == "syncing" || meta.status == "failed") {
+    return false;
+  }
+  if (s.jobs.running_for("/uploads/" + meta.id)) return false;
+  return true;
+}
+
 bool resolve_target(Server& s, const std::string& target, Repo* repo, RepoConf* conf,
                     const Distribution** dist, std::vector<std::string>* archs, std::string* err,
                     Lang lang) {
@@ -311,6 +322,7 @@ std::vector<std::string> set_archs(const Artifacts& art, const PackageSet& set) 
 web::UploadView build_upload_view(Server& s, const web::UploadMeta& meta) {
   web::UploadView v;
   v.meta = meta;
+  if (!upload_is_ready(s, meta)) return v;
   fs::path content = meta.content_dir();
   std::error_code ec;
   if (!fs::is_directory(content, ec)) return v;
@@ -468,7 +480,11 @@ std::string target_url(const Repo& repo) {
 
 std::string job_log_json(const web::Job& job) {
   std::string log = job.snapshot_log();
-  if (log.size() > kMaxJobLogJson) log = "…\n" + log.substr(log.size() - kMaxJobLogJson);
+  if (log.size() > kMaxJobLogJson) {
+    std::size_t start = log.size() - kMaxJobLogJson;
+    while (start < log.size() && (static_cast<unsigned char>(log[start]) & 0xc0) == 0x80) ++start;
+    log = "…\n" + log.substr(start);
+  }
   return json_escape(log);
 }
 
@@ -569,6 +585,7 @@ Resp handle_get(Server& s, Req& req, Lang lang, MHD_Connection* c) {
     return make_html(MHD_HTTP_OK, web::render_uploads(lang, upload_rows(s), s.csrf, flash(req)));
   }
   if (url == "/sync") {
+    std::lock_guard<std::mutex> lg(s.cfg_mu);
     return make_html(MHD_HTTP_OK, web::render_sync(lang, s.cfg, s.csrf, flash(req)));
   }
 
@@ -627,6 +644,9 @@ Resp handle_get(Server& s, Req& req, Lang lang, MHD_Connection* c) {
     std::error_code ec;
     fs::path content_c = fs::weakly_canonical(meta.content_dir(), ec);
     if (!ec && (action == "browse" || action == "download")) {
+      if (!upload_is_ready(s, meta)) {
+        return error_page(lang, MHD_HTTP_CONFLICT, "409", tr_lang("web.upload.not_ready", lang));
+      }
       if (!fs::is_directory(content_c, ec)) {
         return error_page(lang, MHD_HTTP_BAD_REQUEST, "400", tr_lang("web.upload.empty", lang));
       }
@@ -689,7 +709,17 @@ Resp handle_get(Server& s, Req& req, Lang lang, MHD_Connection* c) {
     if (!job) return error_page(lang, MHD_HTTP_NOT_FOUND, "404", tr_lang("web.job_not_found", lang));
     auto q = req.query.find("next");
     std::string next = q == req.query.end() ? "" : q->second;
-    if (!next.empty() && (next.front() != '/' || next.rfind("//", 0) == 0)) next.clear();
+    if (!next.empty()) {
+      bool unsafe = next.front() != '/' || next.rfind("//", 0) == 0 ||
+                    next.find('\\') != std::string::npos;
+      for (unsigned char ch : next) {
+        if (ch < 0x20 || ch == 0x7f) {
+          unsafe = true;
+          break;
+        }
+      }
+      if (unsafe) next.clear();
+    }
     return make_html(MHD_HTTP_OK, web::render_job(lang, id, job->kind, next, s.csrf));
   }
 
@@ -886,8 +916,8 @@ std::vector<std::string> split_form_list(const std::string& raw) {
 SyncSaveOutcome save_sync_packages(Server& s, const std::string& name,
                                    const std::vector<std::string>& packages, Lang lang) {
   SyncSaveOutcome out;
-  SyncJob* job = find_sync(s.cfg, name);
-  if (!job) {
+  std::lock_guard<std::mutex> lg(s.cfg_mu);
+  if (!find_sync(s.cfg, name)) {
     out.status = 404;
     out.code = "sync_job_not_found";
     out.message = tr_lang("web.sync.no_job", lang);
@@ -899,14 +929,45 @@ SyncSaveOutcome save_sync_packages(Server& s, const std::string& name,
     out.message = tr_lang("web.sync.empty_packages", lang);
     return out;
   }
-  job->packages = packages;
+  for (const auto& p : packages) {
+    if (p.empty()) {
+      out.status = 400;
+      out.code = "invalid_argument";
+      out.message = "package names must not be empty";
+      return out;
+    }
+    if (p.front() == '-') {
+      out.status = 400;
+      out.code = "invalid_argument";
+      out.message = "package names must not start with '-': " + p;
+      return out;
+    }
+    for (unsigned char c : p) {
+      if (std::isspace(c) || c < 0x20 || c == 0x7f) {
+        out.status = 400;
+        out.code = "invalid_argument";
+        out.message = "package names must not contain whitespace: " + p;
+        return out;
+      }
+    }
+  }
+  Config updated = s.cfg;
+  SyncJob* updated_job = find_sync(updated, name);
+  if (!updated_job) {
+    out.status = 404;
+    out.code = "sync_job_not_found";
+    out.message = tr_lang("web.sync.no_job", lang);
+    return out;
+  }
+  updated_job->packages = packages;
   std::string err;
-  if (!save_config(s.cfg, s.cfg_path, &err)) {
+  if (!save_config(updated, s.cfg_path, &err)) {
     out.status = 500;
     out.code = "config_save_failed";
     out.message = tr_lang("web.sync.save_failed", lang) + ": " + err;
     return out;
   }
+  s.cfg.syncs = std::move(updated.syncs);
   out.ok = true;
   out.status = 200;
   return out;
@@ -930,6 +991,7 @@ Resp handle_sync_save(Server& s, Req& req, Lang lang) {
 
 SyncRunOutcome start_sync_run(Server& s, const std::string& name, Lang lang) {
   SyncRunOutcome out;
+  std::lock_guard<std::mutex> cfg_lg(s.cfg_mu);
   const SyncJob* found = find_sync(s.cfg, name);
   if (!found) {
     out.status = 404;
@@ -1083,6 +1145,9 @@ Resp handle_fix(Server& s, Req& req, Lang lang, const std::string& id) {
   fs::path dir = upload_dir_for(s, id);
   if (dir.empty()) return error_page(lang, MHD_HTTP_NOT_FOUND, "404", tr_lang("web.not_found", lang));
   web::UploadMeta meta = web::read_meta(dir);
+  if (!upload_is_ready(s, meta)) {
+    return error_page(lang, MHD_HTTP_CONFLICT, "409", tr_lang("web.upload.not_ready", lang));
+  }
   std::vector<std::string> ids;
   for (const auto& [k, v] : req.pairs) {
     if (k == "fix") ids.push_back(v);
@@ -1105,6 +1170,12 @@ PreviewOutcome create_preview(Server& s, const std::string& upload_id, const std
     return out;
   }
   web::UploadMeta meta = web::read_meta(dir);
+  if (!upload_is_ready(s, meta)) {
+    out.status = 409;
+    out.code = "upload_not_ready";
+    out.message = tr_lang("web.upload.not_ready", lang);
+    return out;
+  }
   fs::path content = meta.content_dir();
   std::error_code ec;
   if (!fs::is_directory(content, ec)) {
@@ -1399,13 +1470,30 @@ Resp handle_publish(Server& s, Req& req, Lang lang, const std::string& id) {
 
 bool valid_package_name(const std::string& name) {
   if (name.empty() || name.size() > 200) return false;
+  auto alnum = [](unsigned char c) {
+    return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
+  };
+  if (!alnum(static_cast<unsigned char>(name.front()))) return false;
   for (char c : name) {
-    if (!(c >= 'a' && c <= 'z') && !(c >= '0' && c <= '9') && c != '+' && c != '-' && c != '.' &&
-        c != '_')
+    if (!alnum(static_cast<unsigned char>(c)) && c != '+' && c != '-' && c != '.' && c != '_') {
       return false;
+    }
   }
   return true;
 }
+
+namespace {
+bool valid_manage_version(const std::string& v) {
+  if (v.empty() || v.size() > 200 || v.front() == '-') return false;
+  for (unsigned char c : v) {
+    if (std::isalnum(c) || c == '.' || c == '+' || c == '-' || c == '~' || c == ':' || c == '_') {
+      continue;
+    }
+    return false;
+  }
+  return true;
+}
+}  // namespace
 
 ManageOutcome start_manage(Server& s, const std::string& repo_name, const std::string& codename,
                            const std::string& component, const std::string& action,
@@ -1447,6 +1535,26 @@ ManageOutcome start_manage(Server& s, const std::string& repo_name, const std::s
     out.code = "invalid_action";
     out.message = tr_lang("web.bad_request", lang);
     return out;
+  }
+  for (const auto& item : items) {
+    if (item.type != "deb" && item.type != "source") {
+      out.status = 400;
+      out.code = "invalid_argument";
+      out.message = "item type must be 'deb' or 'source'";
+      return out;
+    }
+    if (!valid_package_name(item.name)) {
+      out.status = 400;
+      out.code = "invalid_argument";
+      out.message = "invalid package name: " + item.name;
+      return out;
+    }
+    if (!item.version.empty() && !valid_manage_version(item.version)) {
+      out.status = 400;
+      out.code = "invalid_argument";
+      out.message = "invalid package version: " + item.version;
+      return out;
+    }
   }
   if (action != "export" && confirm != codename) {
     out.status = 422;
@@ -2096,10 +2204,10 @@ int run_web(const Config& cfg, const fs::path& cfg_path, const std::string& list
   g_stop = nullptr;
 
   maintenance.join();
-  cleanup_previews(*s, true);
   MHD_stop_daemon(daemon);
   // Let a publish/maintenance job finish instead of leaving reprepro half-way.
   s->jobs.wait_all(30);
+  cleanup_previews(*s, true);
   if (own_unix) {
     std::error_code ec;
     fs::remove(unix_path, ec);

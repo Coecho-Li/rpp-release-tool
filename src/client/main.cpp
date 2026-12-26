@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cerrno>
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
@@ -351,16 +352,27 @@ struct CursorGuard {
   }
 };
 
-enum class KeyKind { Up, Down, Enter, Backspace, Esc, Cancel, Char };
+enum class KeyKind { Up, Down, Enter, Backspace, Esc, Cancel, Char, Ignore };
 
 struct KeyEvent {
   KeyKind kind = KeyKind::Cancel;
   char ch = 0;
 };
 
+int read_byte() {
+  unsigned char b = 0;
+  while (true) {
+    ssize_t n = ::read(STDIN_FILENO, &b, 1);
+    if (n == 1) return b;
+    if (n < 0 && errno == EINTR) continue;
+    return -1;
+  }
+}
+
 KeyEvent read_key() {
-  unsigned char c = 0;
-  if (::read(STDIN_FILENO, &c, 1) <= 0) return {KeyKind::Cancel, 0};
+  int first = read_byte();
+  if (first < 0) return {KeyKind::Cancel, 0};
+  unsigned char c = static_cast<unsigned char>(first);
   if (c == 0x1b) {
     fd_set fds;
     FD_ZERO(&fds);
@@ -369,14 +381,29 @@ KeyEvent read_key() {
     if (select(STDIN_FILENO + 1, &fds, nullptr, nullptr, &tv) <= 0) {
       return {KeyKind::Esc, 0};
     }
-    unsigned char b = 0;
-    if (::read(STDIN_FILENO, &b, 1) <= 0) return {KeyKind::Esc, 0};
+    int second = read_byte();
+    if (second < 0) return {KeyKind::Esc, 0};
+    unsigned char b = static_cast<unsigned char>(second);
     if (b == '[' || b == 'O') {
-      unsigned char c2 = 0;
-      if (::read(STDIN_FILENO, &c2, 1) <= 0) return {KeyKind::Cancel, 0};
-      if (c2 == 'A') return {KeyKind::Up, 0};
-      if (c2 == 'B') return {KeyKind::Down, 0};
-      return {KeyKind::Cancel, 0};
+      // Consume the complete CSI/SS3 sequence so leftover bytes cannot leak
+      // into the query as text.  A/B (including modified arrows) map to
+      // Up/Down; unsupported sequences are ignored instead of canceling.
+      unsigned char final = 0;
+      bool complete = false;
+      for (int i = 0; i < 32; ++i) {
+        int next = read_byte();
+        if (next < 0) return {KeyKind::Cancel, 0};
+        unsigned char ch = static_cast<unsigned char>(next);
+        if (ch >= 0x40 && ch <= 0x7e) {
+          final = ch;
+          complete = true;
+          break;
+        }
+      }
+      if (!complete) return {KeyKind::Ignore, 0};
+      if (final == 'A') return {KeyKind::Up, 0};
+      if (final == 'B') return {KeyKind::Down, 0};
+      return {KeyKind::Ignore, 0};
     }
     return {KeyKind::Esc, 0};
   }
@@ -534,20 +561,28 @@ int inline_select(const std::string& title, const std::vector<std::string>& labe
         multi ? ctr("c.prompt.hint_multi") : ctr("c.prompt.hint_single");
     lines.push_back("\x1b[2m" + fit_display(hint, width) + "\x1b[0m");
     std::string status;
+    int selected_count = 0;
+    if (multi) {
+      for (bool b : marked) {
+        if (b) ++selected_count;
+      }
+    }
     if (query.empty()) {
       if (multi) {
-        int count = 0;
-        for (bool b : marked) {
-          if (b) ++count;
-        }
-        status = ctrf("c.prompt.selected_count", count, labels.size());
+        status = ctrf("c.prompt.selected_count", selected_count, labels.size());
       } else {
         status = ctrf("c.prompt.total_count", labels.size());
       }
     } else if (is_numeric_query(query)) {
       status = ctrf("c.prompt.query_number", query);
+      if (multi) {
+        status += " · " + ctrf("c.prompt.selected_count", selected_count, labels.size());
+      }
     } else {
       status = ctrf("c.prompt.query_filter", query);
+      if (multi) {
+        status += " · " + ctrf("c.prompt.selected_count", selected_count, labels.size());
+      }
     }
     lines.push_back(fit_display(status, width));
     for (int row = 0; row < kInlineWindow; ++row) {
@@ -613,6 +648,7 @@ int inline_select(const std::string& title, const std::vector<std::string>& labe
   draw();
   while (true) {
     KeyEvent key = read_key();
+    if (key.kind == KeyKind::Ignore) continue;
     if (key.kind == KeyKind::Cancel) return finish(1, {});
     if (key.kind == KeyKind::Esc) {
       if (!query.empty()) {
@@ -653,7 +689,7 @@ int inline_select(const std::string& title, const std::vector<std::string>& labe
       continue;
     }
     if (key.kind == KeyKind::Char) {
-      if (multi && key.ch == ' ' && query.empty()) {
+      if (multi && key.ch == ' ') {
         if (!filtered.empty()) {
           const int idx = filtered[static_cast<std::size_t>(cursor)];
           marked[static_cast<std::size_t>(idx)] =
@@ -680,13 +716,6 @@ int inline_select(const std::string& title, const std::vector<std::string>& labe
         }
         std::cerr << "\a";
         continue;
-      }
-      if (multi && (query == "all" || query == "*")) {
-        chosen_out->clear();
-        for (std::size_t i = 0; i < labels.size(); ++i) {
-          chosen_out->push_back(static_cast<int>(i));
-        }
-        return finish(0, *chosen_out);
       }
       if (filtered.empty()) {
         std::cerr << "\a";
@@ -1090,8 +1119,8 @@ bool choose_package_items(const Api& api, const Global& g, const TargetSpec& tar
       item.name = jstr(it, "name");
       item.version = jstr(it, "version");
       if (item.name.empty()) continue;
-      std::string label = std::string(jbool(it, "source") ? ctr("c.source") : ctr("c.binary")) +
-                          "  " + item.name + "  " + item.version;
+      std::string label = item.name + "  " + item.version + "  " +
+                          std::string(jbool(it, "source") ? ctr("c.source") : ctr("c.binary"));
       const auto archs = jstrs(it, "archs");
       if (!archs.empty()) label += "  [" + join(archs, ",") + "]";
       items.push_back(std::move(item));
@@ -1103,19 +1132,88 @@ bool choose_package_items(const Api& api, const Global& g, const TargetSpec& tar
     *rc = kConfirm;
     return false;
   }
-  std::vector<int> indices;
-  if (!prompt_multi_choice(g, ctr("c.prompt.packages_item"), labels, &indices)) {
-    *rc = kConfirm;
-    return false;
+
+  std::vector<int> candidates;
+  while (true) {
+    std::string raw_names;
+    if (!prompt_text(ctr("c.prompt.package_name"), "", &raw_names)) {
+      *rc = kConfirm;
+      return false;
+    }
+    if (raw_names.empty()) {
+      candidates.resize(labels.size());
+      for (std::size_t i = 0; i < labels.size(); ++i) candidates[i] = static_cast<int>(i);
+      break;
+    }
+    candidates.clear();
+    std::vector<bool> seen(labels.size(), false);
+    bool ok = true;
+    const std::vector<std::string> tokens = split_tokens(raw_names);
+    if (tokens.empty()) {
+      std::cerr << ctrf("c.prompt.package_no_match", raw_names) << "\n";
+      continue;
+    }
+    for (const auto& token : tokens) {
+      std::vector<int> exact;
+      std::vector<int> prefix;
+      std::vector<int> substr;
+      auto lower = [](const std::string& s) {
+        std::string out;
+        out.reserve(s.size());
+        for (unsigned char c : s) out.push_back(static_cast<char>(std::tolower(c)));
+        return out;
+      };
+      const std::string needle = lower(token);
+      for (std::size_t i = 0; i < items.size(); ++i) {
+        const std::string name = lower(items[i].name);
+        if (name == needle) exact.push_back(static_cast<int>(i));
+        else if (name.rfind(needle, 0) == 0) prefix.push_back(static_cast<int>(i));
+        else if (name.find(needle) != std::string::npos) substr.push_back(static_cast<int>(i));
+      }
+      const std::vector<int>& matches =
+          !exact.empty() ? exact : (!prefix.empty() ? prefix : substr);
+      if (matches.empty()) {
+        std::cerr << ctrf("c.prompt.package_no_match", token) << "\n";
+        ok = false;
+        break;
+      }
+      for (int idx : matches) {
+        if (!seen[static_cast<std::size_t>(idx)]) {
+          seen[static_cast<std::size_t>(idx)] = true;
+          candidates.push_back(idx);
+        }
+      }
+    }
+    if (ok) break;
   }
-  for (int idx : indices) {
+
+  std::vector<int> selected;
+  if (candidates.size() == 1) {
+    selected = candidates;
+    std::cerr << ctrf("c.prompt.selected", labels[static_cast<std::size_t>(selected.front())])
+              << "\n";
+  } else {
+    std::vector<std::string> sublabels;
+    sublabels.reserve(candidates.size());
+    for (int idx : candidates) sublabels.push_back(labels[static_cast<std::size_t>(idx)]);
+    std::vector<int> subchosen;
+    if (!prompt_multi_choice(g, ctr("c.prompt.packages_item"), sublabels, &subchosen)) {
+      *rc = kConfirm;
+      return false;
+    }
+    for (int idx : subchosen) {
+      if (idx >= 0 && idx < static_cast<int>(candidates.size())) {
+        selected.push_back(candidates[static_cast<std::size_t>(idx)]);
+      }
+    }
+  }
+  for (int idx : selected) {
     if (idx >= 0 && idx < static_cast<int>(items.size())) {
       items_out->push_back(items[static_cast<std::size_t>(idx)]);
     }
   }
   return !items_out->empty();
 }
-
 
 JobWaitOptions wait_options(const Global& g) {
   JobWaitOptions o;

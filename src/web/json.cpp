@@ -364,7 +364,11 @@ bool Json::parse(std::string_view text, Json* out, std::string* error, int max_d
 
 std::int64_t Json::as_int(std::int64_t fallback) const {
   if (type_ == Type::Int) return int_;
-  if (type_ == Type::Double) return static_cast<std::int64_t>(double_);
+  if (type_ == Type::Double) {
+    if (!std::isfinite(double_)) return fallback;
+    if (double_ < -9223372036854775808.0 || double_ >= 9223372036854775808.0) return fallback;
+    return static_cast<std::int64_t>(double_);
+  }
   return fallback;
 }
 

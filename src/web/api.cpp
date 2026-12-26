@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <ctime>
 #include <map>
+#include <mutex>
 #include <set>
 #include <sstream>
 #include <string>
@@ -451,8 +452,17 @@ web::Json job_json(const std::string& id, const web::Job& job) {
   o["state"] = web::Json::string(job.snapshot_state());
   o["progress"] = web::Json::integer(job.snapshot_progress());
   std::string log = job.snapshot_log();
-  if (log.size() > kApiJobLogLimit) log = "…\n" + log.substr(log.size() - kApiJobLogLimit);
+  const std::size_t total_log = log.size();
+  bool log_truncated = false;
+  if (log.size() > kApiJobLogLimit) {
+    std::size_t start = log.size() - kApiJobLogLimit;
+    while (start < log.size() && (static_cast<unsigned char>(log[start]) & 0xc0) == 0x80) ++start;
+    log = "…\n" + log.substr(start);
+    log_truncated = true;
+  }
   o["log"] = web::Json::string(std::move(log));
+  o["log_bytes"] = web::Json::integer(static_cast<std::int64_t>(total_log));
+  o["log_truncated"] = web::Json::boolean(log_truncated);
   o["error"] = web::Json::string(job.snapshot_error());
   o["created_at"] = web::Json::string(iso_time(job.created));
 
@@ -624,7 +634,7 @@ web::Json packages_json(Server& s, const Repo& repo, const RepoConf& conf, const
 }
 
 bool valid_version_string(const std::string& v) {
-  if (v.empty() || v.size() > 200) return false;
+  if (v.empty() || v.size() > 200 || v.front() == '-') return false;
   for (unsigned char c : v) {
     if (std::isalnum(c) || c == '.' || c == '+' || c == '-' || c == '~' || c == ':' || c == '_') {
       continue;
@@ -864,6 +874,10 @@ Resp handle_api(Server& s, Req& req, Lang lang) {
     std::vector<std::string> fix_ids;
     if (!read_string_array(body, "fix_ids", true, &fix_ids, &err)) return err;
     web::UploadMeta meta = web::read_meta(dir);
+    if (!upload_is_ready(s, meta)) {
+      return api_error(MHD_HTTP_CONFLICT, "upload_not_ready",
+                       tr_lang("web.upload.not_ready", lang));
+    }
     FixApplyOutcome res = apply_upload_fixes(s, meta, fix_ids);
     web::Json o = web::Json::object();
     o["applied"] = string_array(res.applied);
@@ -979,17 +993,25 @@ Resp handle_api(Server& s, Req& req, Lang lang) {
     if (!is_get) return method_not_allowed("GET");
     web::Json root = web::Json::object();
     web::Json arr = web::Json::array();
-    for (const auto& job : s.cfg.syncs) arr.push_back(sync_json(job));
+    {
+      std::lock_guard<std::mutex> lg(s.cfg_mu);
+      for (const auto& job : s.cfg.syncs) arr.push_back(sync_json(job));
+    }
     root["jobs"] = std::move(arr);
     return json_response(MHD_HTTP_OK, root);
   }
   if (seg.size() == 2 && seg[0] == "sync") {
     if (!is_get) return method_not_allowed("GET");
-    const SyncJob* job = find_sync(s.cfg, seg[1]);
-    if (!job) {
-      return api_error(MHD_HTTP_NOT_FOUND, "sync_job_not_found", "sync job not found");
+    web::Json out = web::Json::object();
+    {
+      std::lock_guard<std::mutex> lg(s.cfg_mu);
+      const SyncJob* job = find_sync(s.cfg, seg[1]);
+      if (!job) {
+        return api_error(MHD_HTTP_NOT_FOUND, "sync_job_not_found", "sync job not found");
+      }
+      out = sync_json(*job);
     }
-    return json_response(MHD_HTTP_OK, sync_json(*job));
+    return json_response(MHD_HTTP_OK, out);
   }
   if (seg.size() == 3 && seg[0] == "sync" && seg[2] == "packages") {
     if (!is_post) return method_not_allowed("POST");
@@ -1016,10 +1038,15 @@ Resp handle_api(Server& s, Req& req, Lang lang) {
     }
     SyncSaveOutcome res = save_sync_packages(s, seg[1], packages, lang);
     if (!res.ok) return api_error(res.status, res.code, res.message);
-    const SyncJob* job = find_sync(s.cfg, seg[1]);
-    if (!job) return api_error(MHD_HTTP_INTERNAL_SERVER_ERROR, "internal_error",
-                               "sync job disappeared after save");
-    return json_response(MHD_HTTP_OK, sync_json(*job));
+    web::Json out = web::Json::object();
+    {
+      std::lock_guard<std::mutex> lg(s.cfg_mu);
+      const SyncJob* job = find_sync(s.cfg, seg[1]);
+      if (!job) return api_error(MHD_HTTP_INTERNAL_SERVER_ERROR, "internal_error",
+                                 "sync job disappeared after save");
+      out = sync_json(*job);
+    }
+    return json_response(MHD_HTTP_OK, out);
   }
   if (seg.size() == 3 && seg[0] == "sync" && seg[2] == "run") {
     if (!is_post) return method_not_allowed("POST");

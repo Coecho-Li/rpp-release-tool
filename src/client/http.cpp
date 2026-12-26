@@ -3,8 +3,11 @@
 #include "client/messages.hpp"
 
 #include <arpa/inet.h>
+#include <fcntl.h>
 #include <netdb.h>
+#include <poll.h>
 #include <sys/socket.h>
+#include <sys/time.h>
 #include <sys/types.h>
 #include <sys/un.h>
 #include <unistd.h>
@@ -17,8 +20,61 @@
 namespace rpp::client {
 namespace {
 
+constexpr int kConnectTimeoutMs = 10000;
+constexpr int kIoTimeoutSeconds = 60;
+constexpr std::size_t kMaxResponseBytes = 64 * 1024 * 1024;
+
 bool starts_with(std::string_view s, std::string_view p) {
   return s.size() >= p.size() && s.substr(0, p.size()) == p;
+}
+
+bool set_nonblocking(int fd, bool on) {
+  int flags = ::fcntl(fd, F_GETFL, 0);
+  if (flags < 0) return false;
+  int next = on ? (flags | O_NONBLOCK) : (flags & ~O_NONBLOCK);
+  return ::fcntl(fd, F_SETFL, next) == 0;
+}
+
+bool connect_with_timeout(int fd, const sockaddr* addr, socklen_t len) {
+  if (!set_nonblocking(fd, true)) return ::connect(fd, addr, len) == 0;
+  int rc = ::connect(fd, addr, len);
+  if (rc != 0 && errno != EINPROGRESS) {
+    set_nonblocking(fd, false);
+    return false;
+  }
+  if (rc != 0) {
+    pollfd pfd{fd, POLLOUT, 0};
+    int pr = 0;
+    do {
+      pr = ::poll(&pfd, 1, kConnectTimeoutMs);
+    } while (pr < 0 && errno == EINTR);
+    if (pr <= 0) {
+      if (pr == 0) errno = ETIMEDOUT;
+      set_nonblocking(fd, false);
+      return false;
+    }
+    int so_error = 0;
+    socklen_t so_len = sizeof(so_error);
+    if (::getsockopt(fd, SOL_SOCKET, SO_ERROR, &so_error, &so_len) != 0) {
+      set_nonblocking(fd, false);
+      return false;
+    }
+    if (so_error != 0) {
+      errno = so_error;
+      set_nonblocking(fd, false);
+      return false;
+    }
+  }
+  set_nonblocking(fd, false);
+  return true;
+}
+
+void configure_io_timeouts(int fd) {
+  timeval tv{};
+  tv.tv_sec = kIoTimeoutSeconds;
+  tv.tv_usec = 0;
+  ::setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+  ::setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
 }
 
 std::string trim(std::string s) {
@@ -59,11 +115,12 @@ int connect_endpoint(const Endpoint& ep, std::string* err) {
       return -1;
     }
     std::strncpy(addr.sun_path, ep.socket_path.c_str(), sizeof(addr.sun_path) - 1);
-    if (::connect(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) != 0) {
+    if (!connect_with_timeout(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr))) {
       if (err) *err = ctrf("c.http.connect_failed", ep.socket_path) + ": " + std::strerror(errno);
       ::close(fd);
       return -1;
     }
+    configure_io_timeouts(fd);
     return fd;
   }
 
@@ -84,7 +141,10 @@ int connect_endpoint(const Endpoint& ep, std::string* err) {
       last_error = std::string("socket: ") + std::strerror(errno);
       continue;
     }
-    if (::connect(fd, ai->ai_addr, ai->ai_addrlen) == 0) break;
+    if (connect_with_timeout(fd, ai->ai_addr, ai->ai_addrlen)) {
+      configure_io_timeouts(fd);
+      break;
+    }
     last_error = std::string("connect to ") + ep.host + ":" + ep.port + ": " + std::strerror(errno);
     ::close(fd);
     fd = -1;
@@ -100,6 +160,10 @@ bool read_all(int fd, std::string* out, std::string* err) {
   while (true) {
     ssize_t n = ::recv(fd, buf, sizeof(buf), 0);
     if (n > 0) {
+      if (out->size() + static_cast<std::size_t>(n) > kMaxResponseBytes) {
+        if (err) *err = ctr("c.http.response_too_large");
+        return false;
+      }
       out->append(buf, static_cast<std::size_t>(n));
     } else if (n == 0) {
       return true;
@@ -287,6 +351,16 @@ bool parse_endpoint(const std::string& raw, Endpoint* out, std::string* err) {
   }
   if (host.empty()) {
     if (err) *err = ctr("c.http.no_host");
+    return false;
+  }
+  auto has_bad_chars = [](const std::string& s) {
+    for (unsigned char c : s) {
+      if (c < 0x20 || c == 0x7f || c == ' ' || c == '\t') return true;
+    }
+    return false;
+  };
+  if (has_bad_chars(host) || has_bad_chars(path)) {
+    if (err) *err = ctr("c.http.bad_chars");
     return false;
   }
   if (port.empty()) port = "80";

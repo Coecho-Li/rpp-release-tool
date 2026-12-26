@@ -305,8 +305,12 @@ bool wait_job(const Api& api, const std::string& job_id, const JobWaitOptions& o
   std::ostream* log = opts.log ? opts.log : &std::cerr;
   const bool tty = opts.progress_on_tty && ::isatty(STDERR_FILENO);
   std::string last_log;
+  std::uint64_t last_bytes = 0;
   std::string progress_text;
   std::string path = "/api/v1/jobs/" + url_encode(job_id);
+  const bool has_deadline = opts.timeout_seconds > 0;
+  const auto deadline =
+      std::chrono::steady_clock::now() + std::chrono::seconds(std::max(1, opts.timeout_seconds));
 
   auto clear_progress = [&]() {
     if (!progress_text.empty()) {
@@ -330,20 +334,57 @@ bool wait_job(const Api& api, const std::string& job_id, const JobWaitOptions& o
   };
 
   while (true) {
+    if (has_deadline && std::chrono::steady_clock::now() >= deadline) {
+      clear_progress();
+      if (err) {
+        ApiError e;
+        e.code = "job_timeout";
+        e.message = ctrf("c.http.job_timeout", job_id);
+        *err = std::move(e);
+      }
+      return false;
+    }
     web::Json job;
     if (!api.get(path, &job, err)) return false;
     std::string state = jstr(job, "state");
 
     if (!opts.quiet) {
       std::string current_log = jstr(job, "log");
-      if (opts.stream_log && current_log != last_log) {
+      std::uint64_t total = current_log.size();
+      const web::Json* lb = job.find("log_bytes");
+      const bool have_bytes = lb && lb->is_number();
+      if (have_bytes) {
+        const std::int64_t v = lb->as_int();
+        if (v >= 0) total = static_cast<std::uint64_t>(v);
+      }
+      const bool truncated =
+          have_bytes && jbool(job, "log_truncated", current_log.compare(0, 4, "…\n") == 0);
+      if (opts.stream_log && (current_log != last_log || total != last_bytes)) {
         std::string chunk;
-        if (last_log.empty()) {
+        if (truncated) {
+          const std::string kPrefix = "…\n";
+          const bool has_prefix = current_log.compare(0, kPrefix.size(), kPrefix) == 0;
+          const std::string tail = has_prefix ? current_log.substr(kPrefix.size()) : current_log;
+          const std::uint64_t tail_len = tail.size();
+          if (last_log.empty() && last_bytes == 0) {
+            chunk = current_log;
+          } else if (last_bytes > total) {
+            chunk = current_log;
+          } else {
+            const std::uint64_t window_start = total > tail_len ? total - tail_len : 0;
+            if (last_bytes <= window_start) {
+              chunk = has_prefix ? current_log : (kPrefix + tail);
+            } else {
+              const std::uint64_t off = last_bytes - window_start;
+              if (off < tail_len) chunk = tail.substr(static_cast<std::size_t>(off));
+            }
+          }
+        } else if (last_log.empty()) {
           chunk = current_log;
         } else if (current_log.size() > last_log.size() &&
                    current_log.compare(0, last_log.size(), last_log) == 0) {
           chunk = current_log.substr(last_log.size());
-        } else {
+        } else if (current_log != last_log) {
           chunk = current_log;
         }
         if (!chunk.empty()) {
@@ -353,6 +394,7 @@ bool wait_job(const Api& api, const std::string& job_id, const JobWaitOptions& o
           log->flush();
         }
         last_log = std::move(current_log);
+        last_bytes = total;
       }
       show_progress(job);
     }
