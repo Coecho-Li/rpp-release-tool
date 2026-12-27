@@ -1,7 +1,7 @@
 Source: rpp-release-tool
 Section: utils
 Priority: optional
-Maintainer: Jianyin Li <lixiaotumail@163.com>
+Maintainer: Coecho Li <jianyin@sparkorg.dpdns.org>
 Build-Depends: debhelper-compat (= 13), cmake, libftxui-dev, libtomlplusplus-dev, libmicrohttpd-dev, libarchive-dev, dpkg-dev, file, xz-utils
 Standards-Version: 4.6.2
 Homepage: https://github.com/Coecho-Li/rpp-release-tool

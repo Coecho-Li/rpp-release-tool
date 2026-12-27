@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(rpp-release-tool VERSION 0.6.7 LANGUAGES CXX)
+project(rpp-release-tool VERSION 0.6.8 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -186,8 +186,8 @@ install(FILES completions/fish/rpp-client.fish completions/fish/rpp-release-tool
         DESTINATION ${CMAKE_INSTALL_DATADIR}/fish/vendor_completions.d)
 
 set(CPACK_PACKAGE_NAME "rpp-release-tool")
-set(CPACK_PACKAGE_VENDOR "Jianyin Li")
-set(CPACK_PACKAGE_CONTACT "Jianyin Li <lixiaotumail@163.com>")
+set(CPACK_PACKAGE_VENDOR "Coecho Li")
+set(CPACK_PACKAGE_CONTACT "Coecho Li <jianyin@sparkorg.dpdns.org>")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "reprepro release gate TUI")
 set(CPACK_PACKAGE_DESCRIPTION "Scan and validate .deb/.dsc artifacts, preview the reprepro diff, publish through reprepro, verify the result, and maintain published packages.")
 set(CPACK_DEBIAN_PACKAGE_DESCRIPTION "${CPACK_PACKAGE_DESCRIPTION}")
@@ -200,7 +200,7 @@ set(CPACK_STRIP_FILES ON)
 
 set(CPACK_GENERATOR "DEB")
 set(CPACK_DEBIAN_PACKAGE_NAME "rpp-release-tool")
-set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Jianyin Li <lixiaotumail@163.com>")
+set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Coecho Li <jianyin@sparkorg.dpdns.org>")
 set(CPACK_DEBIAN_PACKAGE_SECTION "utils")
 set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
 set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "${CPACK_PACKAGE_HOMEPAGE_URL}")
