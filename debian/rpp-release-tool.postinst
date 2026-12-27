@@ -1,0 +1,110 @@
+#!/bin/sh
+# Restart an administratively deployed browser/API unit after an upgrade.
+#
+# The package ships systemd unit examples instead of enabling a fixed unit.
+# Deployments use names such as rpp-web.{socket,service} or
+# rpp-release-tool-web.{socket,service}, and custom names are possible.
+# Prefer an active socket (including one that triggers a service running
+# /usr/bin/rpp-release-tool); otherwise restart an active service.  If
+# neither is deployed, do nothing.
+set -e
+
+unit_active() {
+    systemctl --quiet is-active "$1" 2>/dev/null
+}
+
+unit_runs_web() {
+    systemctl show --property=ExecStart --value "$1" 2>/dev/null |
+        grep -Eq 'path=/usr/bin/rpp-release-tool([ ;]|$)'
+}
+
+restart_unit() {
+    if ! systemctl --no-ask-password --quiet restart "$1"; then
+        echo "rpp-release-tool: warning: failed to restart $1" >&2
+    fi
+}
+
+# Fallback for unit names outside the common lists.  Active sockets are few,
+# so inspect the services they trigger and accept only sockets that actually
+# front this binary.
+discover_active_sockets() {
+    systemctl list-units --type=socket --state=active --no-legend --plain \
+        --no-pager 2>/dev/null |
+    while read -r unit rest; do
+        case "$unit" in
+            *.socket) ;;
+            *) continue ;;
+        esac
+        triggers=$(systemctl show --property=Triggers --value "$unit" 2>/dev/null || true)
+        for service in $triggers; do
+            if unit_runs_web "$service"; then
+                printf '%s\n' "$unit"
+                break
+            fi
+        done
+    done
+}
+
+discover_active_services() {
+    systemctl list-units --type=service --state=active --no-legend --plain \
+        --no-pager '*rpp*' 2>/dev/null |
+    while read -r unit rest; do
+        case "$unit" in
+            *.service) ;;
+            *) continue ;;
+        esac
+        if unit_runs_web "$unit"; then
+            printf '%s\n' "$unit"
+        fi
+    done
+}
+
+restart_deployment() {
+    found=0
+
+    # Socket deployment wins even if the triggered service is also active:
+    # restarting the socket makes the next connection use the new binary.
+    for unit in rpp-web.socket rpp-release-tool-web.socket; do
+        if unit_active "$unit"; then
+            restart_unit "$unit"
+            found=1
+        fi
+    done
+    if [ "$found" = 0 ]; then
+        extra_sockets=$(discover_active_sockets)
+        for unit in $extra_sockets; do
+            restart_unit "$unit"
+            found=1
+        done
+    fi
+    if [ "$found" = 1 ]; then
+        return 0
+    fi
+
+    for unit in rpp-web.service rpp-release-tool-web.service; do
+        if unit_active "$unit"; then
+            restart_unit "$unit"
+            found=1
+        fi
+    done
+    if [ "$found" = 0 ]; then
+        extra_services=$(discover_active_services)
+        for unit in $extra_services; do
+            restart_unit "$unit"
+        done
+    fi
+}
+
+case "${1:-}" in
+    configure)
+        # Only act when systemd is really running as PID 1.  In chroots,
+        # containers and non-systemd environments configuration still succeeds.
+        if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+            restart_deployment
+        fi
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

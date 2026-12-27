@@ -1,3 +1,13 @@
+rpp-release-tool (0.6.7) trixie; urgency=medium
+
+  * 服务端 deb 安装/升级时自动检测已部署的 systemd 单元：优先重启活动的 socket
+    （支持 `rpp-web.socket` / `rpp-release-tool-web.socket`，以及触发运行
+    `/usr/bin/rpp-release-tool` 服务的其他活动 socket），没有活动 socket 时
+    才重启活动的 service；两者都未部署则不做任何操作。非 systemd 环境
+    （如容器、chroot）自动跳过，不阻断安装；重启失败只告警不影响包配置。
+
+ -- Jianyin Li <jianyin@sparkorg.dpdns.org>  Sat, 26 Dec 2026 17:35:00 +0800
+
 rpp-release-tool (0.6.6) trixie; urgency=medium
 
   * `rpp-client` 选包交互改进：`repo delete` 等操作先按包名匹配（精确优先，

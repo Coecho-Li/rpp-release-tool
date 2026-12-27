@@ -1,6 +1,6 @@
 # rpp-release-tool
 
-版本：**0.6.6**
+版本：**0.6.7**
 
 reprepro 的**发布前置闸门**：扫描产物目录（默认向下 3 级，可识别按扩展名分目录的发布包；扫描结果按 `Source`/`Version` 自动归类成多个包） → 校验 `.deb` / `.dsc` → 预检目标仓库 → 预览变更树 → 确认 → 真正执行 reprepro → 发布后核对。
 
@@ -72,13 +72,13 @@ bash scripts/make-repo-tar.sh build-out dist
 
 输出：
 
-- `rpp-release-tool_0.6.6_<arch>.deb`：服务端，安装 `/usr/bin/rpp-release-tool`、文档与示例配置（`/usr/share/doc/rpp-release-tool/`，示例配置为 `examples/config.toml`），以及 bash/zsh/fish 自动补全（`/usr/share/bash-completion/completions/rpp-release-tool`、`/usr/share/zsh/vendor-completions/_rpp-release-tool`、`/usr/share/fish/vendor_completions.d/rpp-release-tool.fish`）。
-- `rpp-client_0.6.6_<arch>.deb`：客户端，安装 `/usr/bin/rpp-client`、文档与示例配置（`/usr/share/doc/rpp-client/`，示例配置为 `examples/client.toml`），以及 bash/zsh/fish 自动补全（`/usr/share/bash-completion/completions/rpp-client`、`/usr/share/zsh/vendor-completions/_rpp-client`、`/usr/share/fish/vendor_completions.d/rpp-client.fish`）；可按需单独安装，不会强制安装服务端。
-- `rpp-release-tool-0.6.6-linux-<arch>`、`rpp-client-0.6.6-linux-<arch>`：原始二进制（dh_strip 已 strip）。
-- `rpp-release-tool_0.6.6_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
-- `rpp-release-tool-0.6.6-repo.tar`：**不压缩**，包含：
+- `rpp-release-tool_0.6.7_<arch>.deb`：服务端，安装 `/usr/bin/rpp-release-tool`、文档与示例配置（`/usr/share/doc/rpp-release-tool/`，示例配置为 `examples/config.toml`），以及 bash/zsh/fish 自动补全（`/usr/share/bash-completion/completions/rpp-release-tool`、`/usr/share/zsh/vendor-completions/_rpp-release-tool`、`/usr/share/fish/vendor_completions.d/rpp-release-tool.fish`）；安装/升级时自动检测已运行的 systemd 部署：活动 socket 存在时只重启 socket，否则活动 service 存在时重启 service，均未部署则跳过。
+- `rpp-client_0.6.7_<arch>.deb`：客户端，安装 `/usr/bin/rpp-client`、文档与示例配置（`/usr/share/doc/rpp-client/`，示例配置为 `examples/client.toml`），以及 bash/zsh/fish 自动补全（`/usr/share/bash-completion/completions/rpp-client`、`/usr/share/zsh/vendor-completions/_rpp-client`、`/usr/share/fish/vendor_completions.d/rpp-client.fish`）；可按需单独安装，不会强制安装服务端。
+- `rpp-release-tool-0.6.7-linux-<arch>`、`rpp-client-0.6.7-linux-<arch>`：原始二进制（dh_strip 已 strip）。
+- `rpp-release-tool_0.6.7_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
+- `rpp-release-tool-0.6.7-repo.tar`：**不压缩**，包含：
   - 全部架构的 `.deb`
-  - `rpp-release-tool_0.6.6.dsc` + 源码 `rpp-release-tool_0.6.6.tar.xz`
+  - `rpp-release-tool_0.6.7.dsc` + 源码 `rpp-release-tool_0.6.7.tar.xz`
   - 每个架构的 `.buildinfo`
   
   解包后直接指向该目录，本工具会看到完整源码 + 两个二进制 + buildinfo，不再有 “only .deb / missing .buildinfo” 警告。
@@ -91,7 +91,7 @@ CI（`.github/workflows/ci.yml`）用 matrix 在 Debian trixie 里构建两种�
 | amd64 | `linux/amd64` |
 | arm64 | `linux/arm64`（QEMU） |
 
-每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.6.6-repo.tar`、`rpp-release-tool_0.6.6_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：amd64/arm64 的服务端与客户端 `.deb`（共 4 个）、`rpp-release-tool` 与 `rpp-client` 的原始二进制、repo tar、all tar、校验和文件。
+每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.6.7-repo.tar`、`rpp-release-tool_0.6.7_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：amd64/arm64 的服务端与客户端 `.deb`（共 4 个）、`rpp-release-tool` 与 `rpp-client` 的原始二进制、repo tar、all tar、校验和文件。
 
 ---
 
@@ -394,6 +394,8 @@ rpp-release-tool --print-nginx       # 打印可选的反向代理样例
 
 同样的样例也装在 `/usr/share/doc/rpp-release-tool/examples/`（`systemd/` 与 `nginx.conf`）。
 
+服务端 deb 不会自动安装或启用 systemd 单元；按上面的样例部署到 `/etc/systemd/system/` 即可。`apt install`/`dpkg -i` 配置或升级服务端包时，包脚本会检测当前部署：如果存在活动的 socket（`rpp-web.socket`、`rpp-release-tool-web.socket`，或触发运行 `/usr/bin/rpp-release-tool` 的活动 socket），只重启该 socket；否则如果存在活动的 service（`rpp-web.service`、`rpp-release-tool-web.service`，或名称含 `rpp` 且运行该二进制的活动 service），重启该 service；两者都未部署时不做任何操作。无 systemd 的容器/chroot 会自动跳过，不影响安装成功。
+
 能力：
 
 - 上传归档（`tar` / `tar.gz` / `tgz` / `tar.xz` / `tar.zst` / `zip`），每个上传一个独立目录；安全解包（拒绝绝对路径、`..`、符号链接/硬链接、设备文件、稀疏文件、重复条目），可有限层解嵌套归档。
@@ -547,6 +549,7 @@ ctest --test-dir build --output-on-failure
 - `tests/api_smoke.sh`：端到端验证 `/api/v1` 错误信封、上传/预览/确认门控、智能修复、同步配置、overrides 与兼容路由
 - `tests/client_smoke.sh`：启动真实服务测试 `rpp-client` 的 TCP/Unix socket 连接、短选项/语言/脚本模式、上传/任务日志、预览/发布确认门控、智能修复、同步、overrides、JSON 输出和退出码
 - `tests/completion_smoke.sh`：验证 bash 补全脚本的语法与关键补全项（命令、子命令、选项、`--lang`、`help`）
+- `tests/deb_postinst_smoke.sh`：用假 `systemctl` 验证服务端包 postinst 的部署识别（优先重启活动 socket、否则重启活动 service、未部署不操作、失败不阻断升级；无 systemd 环境跳过）
 - `tests/make_pkg.sh`：可复用的小包生成器
 - `tests/make_fixtures.sh`：生成完整测试矩阵（见下）
 
