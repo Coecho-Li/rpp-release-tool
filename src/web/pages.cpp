@@ -66,9 +66,9 @@ std::string fix_kind_label(Lang l, const std::string& kind) {
 
 std::string layout(Lang lang, const std::string& title, const std::string& nav,
                    const std::string& body, const std::string& flash) {
-  const std::string lang_code = lang == Lang::ZhCN ? "zh-CN" : "en-US";
+  const std::string current_code = lang_code(lang);
   std::ostringstream os;
-  os << "<!doctype html><html lang=\"" << lang_code << "\"><head><meta charset=\"utf-8\">"
+  os << "<!doctype html><html lang=\"" << h(current_code) << "\"><head><meta charset=\"utf-8\">"
      << "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
      << "<title>" << h(title) << " · rpp release gate</title>"
      << "<link rel=\"stylesheet\" href=\"/assets/app.css\"></head><body>";
@@ -82,7 +82,13 @@ std::string layout(Lang lang, const std::string& title, const std::string& nav,
   navlink("uploads", "/uploads", T(lang, "web.nav.uploads"));
   navlink("sync", "/sync", T(lang, "web.nav.sync"));
   navlink("repos", "/#repos", T(lang, "web.nav.repos"));
-  os << "</nav><div class=\"lang\"><a href=\"?lang=zh\">中文</a><a href=\"?lang=en\">EN</a></div></header>";
+  os << "</nav><div class=\"lang\">";
+  for (const std::string& code : supported_language_codes()) {
+    if (code == "auto") continue;
+    const std::string label = code == "zh-CN" ? "中文" : (code == "en-US" ? "EN" : code);
+    os << "<a href=\"?lang=" << h(url(code)) << "\">" << h(label) << "</a>";
+  }
+  os << "</div></header>";
   if (!flash.empty()) {
     os << "<div class=\"flash\">" << h(flash) << "</div>";
   }

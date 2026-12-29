@@ -1,0 +1,4637 @@
+# rpp-release-tool translation template.
+# Copyright (C) 2026 rpp-release-tool contributors
+# This file is distributed under the same license as the project.
+#
+# Generated from the source string table by scripts/i18n_extract.py.
+# msgctxt is the stable message key used by the code; msgid is the
+# English source text shown to translators. Add translations to the
+# po/<lang>.po files (Weblate manages those), not to this template.
+msgid ""
+msgstr ""
+"Project-Id-Version: rpp-release-tool 0.7.0\n"
+"Report-Msgid-Bugs-To: https://github.com/Coecho-Li/rpp-release-tool/issues\n"
+"POT-Creation-Date: 2026-12-29 00:00+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+"X-Generator: scripts/i18n_extract.py\n"
+
+#: src/i18n.cpp
+msgctxt "app.title"
+msgid "rpp release gate"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "app.subtitle"
+msgid "preflight checks and publishing for reprepro"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.quit"
+msgid "[q] quit"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.back"
+msgid "[esc] back"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.next"
+msgid "[enter] next"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.rescan"
+msgid "[r] rescan"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.settings"
+msgid "[s] settings"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.repo"
+msgid "[t] change repo"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.copy"
+msgid "[p] copy commands"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.run"
+msgid "[y] execute"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.help"
+msgid "[?] help"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.publish"
+msgid "[y] publish"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.lang"
+msgid "[l] switch language"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.expand"
+msgid "[space] collapse/expand"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.unchanged"
+msgid "[u] show/hide unchanged"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.updown"
+msgid "[up/down] move"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.leftright"
+msgid "[left/right] switch"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.add"
+msgid "[a] add"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.del"
+msgid "[d] delete"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.save"
+msgid "[ctrl+s] save"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.discard"
+msgid "[esc] discard"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "hint.esc"
+msgid "Esc back"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "hint.move"
+msgid "↑/↓ move"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "hint.enter_open"
+msgid "Enter open"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "hint.enter_select"
+msgid "Enter select"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "hint.enter_next"
+msgid "Enter next"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "hint.enter_confirm"
+msgid "Enter confirm"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "hint.scroll_log"
+msgid "↑/↓ scroll log"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "hint.enter_done"
+msgid "Enter done"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "hint.save"
+msgid "Ctrl+S save"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "hint.tab"
+msgid "Tab switch"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "hint.help"
+msgid "? help"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "hint.quit"
+msgid "q quit"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "hint.details"
+msgid "v details"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.tabs"
+msgid "[tab] switch tab"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.choice"
+msgid "[space] cycle option"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.settings.repo"
+msgid "[ctrl+a] add repo  [ctrl+d] delete repo"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "nav.settings.prevnext"
+msgid "[/] switch repo"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "common.yes"
+msgid "yes"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "common.no"
+msgid "no"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "common.ok"
+msgid "ok"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "common.warn"
+msgid "warning"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "common.error"
+msgid "error"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "common.none"
+msgid "none"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "common.auto"
+msgid "auto"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "common.unknown"
+msgid "unknown"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "common.enabled"
+msgid "enabled"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "common.disabled"
+msgid "disabled"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "common.na"
+msgid "—"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "common.line"
+msgid "line {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "common.bytes"
+msgid "{} B"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "common.mb"
+msgid "{} MB"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.name"
+msgid "name"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.base"
+msgid "repository base (reprepro -b)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.conf"
+msgid "reprepro config (conf/distributions)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.codename"
+msgid "codename"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.component"
+msgid "component"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.architectures"
+msgid "target architectures (space separated)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.incoming"
+msgid "incoming directory (optional)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.artifacts"
+msgid "artifacts directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.scan_depth"
+msgid "scan depth (0 unlimited, 1 top level only)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.detail"
+msgid "detail level"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.unchanged_fold"
+msgid "unchanged fold threshold (-1 never, 0 hide)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.show_unchanged"
+msgid "show unchanged entries by default"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.language"
+msgid "language"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.require_both"
+msgid "confirm when .deb/.dsc is missing"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.missing_arch"
+msgid "when an architecture is missing"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.buildinfo"
+msgid "when .buildinfo is missing"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.sha256"
+msgid "when sha256 mismatches"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.distribution"
+msgid "when Distribution does not match"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "field.allow_replace"
+msgid "allow replacing existing versions"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.title"
+msgid "Configure reprepro repository"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.missing"
+msgid "No config file yet. Fill in the repository first."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.invalid"
+msgid "The config file cannot be read. Fix it here."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.first_hint"
+msgid "Saved to {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.save_hint"
+msgid "[ctrl+s] save and continue"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.saved"
+msgid "Config saved to {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.save_failed"
+msgid "Save failed: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.need_repo"
+msgid "At least one repository is required"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.need_field"
+msgid "{} must not be empty"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.sync_need_field"
+msgid "sync job field {} must not be empty"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.sync_duplicate"
+msgid "duplicate sync job name: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.sync_need_packages"
+msgid "sync job {} has no packages"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.sync_unknown_repo"
+msgid "sync job {} targets an unknown repository: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.repo_conf_error"
+msgid "cannot read repository config {}: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.repo_conf_empty"
+msgid "no Codename in repository config {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.auto_hint"
+msgid "codename / component / architectures are read from conf/distributions on every run and never stored; name defaults to the repository directory name"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.policy_hint"
+msgid "warn = warn (missing arch is confirmed); error = block; ignore = skip"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.base_missing"
+msgid "Repository base does not exist: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.conf_missing"
+msgid "reprepro config not found: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.conf_ok"
+msgid "Config parsed: {} codename(s)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.conf_bad"
+msgid "Config parse failed: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "config.arch_hint"
+msgid "actual values come from distributions"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "home.title"
+msgid "Home"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "home.upload"
+msgid "Upload / update packages"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "home.upload.desc"
+msgid "pick target and local packages, preview, then publish"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "home.manage"
+msgid "Manage published packages"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "home.manage.desc"
+msgid "delete packages, re-export indices, clean unreferenced files"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "home.repo_settings"
+msgid "Repository settings"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "home.repo_settings.desc"
+msgid "repositories, paths, publish policy"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "home.settings"
+msgid "Settings"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "home.settings.desc"
+msgid "repositories, paths, publish policy, interface"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "home.sync"
+msgid "Sync external source"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "home.sync.desc"
+msgid "fetch only a few named packages from a configured external apt source"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "home.config"
+msgid "config"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "home.artifacts"
+msgid "artifacts"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "home.no_config"
+msgid "no config yet; fill in the repository settings first"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "repo.purpose.upload"
+msgid "upload / update"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "repo.purpose.maint"
+msgid "manage published packages"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "repo.title"
+msgid "Select publish target"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "repo.hint"
+msgid "Select a component and press enter"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "repo.empty"
+msgid "No repository configured. Press s for settings."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "repo.conf_error"
+msgid "Cannot read {}: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "repo.count"
+msgid "{} repository(ies)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "repo.target"
+msgid "target"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "repo.archs"
+msgid "architectures"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.title"
+msgid "Select local package sets"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.dir"
+msgid "artifact directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.hint"
+msgid "[space] toggle a set, [a] all [i] none, [enter] preview"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.hint_group"
+msgid "[enter] expand/collapse group, [space] select/deselect group, [a] all [i] none"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.select_any"
+msgid "select at least one package set"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.count"
+msgid "{}/{} package set(s) selected"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.files"
+msgid "{} .dsc / {} .deb"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.empty"
+msgid "no publishable .deb / .dsc in this directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.scan_failed"
+msgid "cannot scan {}: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.changes_set"
+msgid "whole upload (.changes)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.changes_note"
+msgid "directory contains .changes; publish as a whole"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.missing_dir"
+msgid "artifact directory does not exist"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.source_tag"
+msgid "source {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.binary_tag"
+msgid "binary {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.only_source"
+msgid "source only"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.only_binary"
+msgid "binary only"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.browse"
+msgid "[d] choose directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.archs"
+msgid "architectures"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.invert"
+msgid "[i] invert"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.group.update"
+msgid "upgradable"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.group.new"
+msgid "new"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.group.downgrade"
+msgid "downgrade"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.group.same"
+msgid "already present"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.status.update"
+msgid "update {} → {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.status.new"
+msgid "new"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.status.downgrade"
+msgid "newer in repository: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.status.same"
+msgid "present {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.pending"
+msgid "{} package set(s) marked"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sources.mark_hint"
+msgid "[+/-] mark/unmark, [enter] expand or mark, [g] preview and continue"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "browse.title"
+msgid "Choose artifact directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "browse.dir"
+msgid "directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "browse.parent"
+msgid ".. (parent)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "browse.empty"
+msgid "no subdirectories"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "browse.current"
+msgid "[space] use this directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "browse.artifacts"
+msgid "{} artifact(s)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "browse.filter"
+msgid "filter: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "browse.filter_hint"
+msgid "type letters to jump, backspace deletes, esc clears"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "browse.no_match"
+msgid "no matching directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.repo_title"
+msgid "Repository details: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.set_title"
+msgid "Package set: {} {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.repo"
+msgid "repository"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.base"
+msgid "base"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.conf"
+msgid "distributions"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.codename"
+msgid "codename"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.component"
+msgid "component"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.archs"
+msgid "architectures"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.components"
+msgid "components"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.suite"
+msgid "Suite"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.sign"
+msgid "SignWith"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.label"
+msgid "Label"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.origin"
+msgid "Origin"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.conf_error"
+msgid "cannot parse distributions"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.dists"
+msgid "dists directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.inrelease"
+msgid "InRelease"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.dist_dir"
+msgid "index directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.present"
+msgid "present"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.absent"
+msgid "missing"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.contents"
+msgid "current repository contents ({} entries)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.empty"
+msgid "repository is empty"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.state_error"
+msgid "cannot read repository state: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.source"
+msgid "source package"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.version"
+msgid "version"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.dir"
+msgid "artifact directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.scene"
+msgid "kind"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "detail.set_files"
+msgid "files ({})"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.title"
+msgid "Repository maintenance"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.hint"
+msgid "[-] mark for deletion   [+] unmark   [enter] expand/mark   [g] preview and run"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.target"
+msgid "target"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.count"
+msgid "{}/{} selected"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.empty"
+msgid "repository is empty"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.source_label"
+msgid "source"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.binary_label"
+msgid "binary"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.source_group"
+msgid "source packages"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.binary_group"
+msgid "binary packages"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.pending"
+msgid "{} marked for deletion"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.mark_hint"
+msgid "[-] mark for deletion, [+] unmark, [enter] expand/mark, [g] preview and run"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.no_selection"
+msgid "no package selected"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.delete"
+msgid "delete packages"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.export"
+msgid "re-export"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.clean"
+msgid "clean unreferenced files"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.delete_hint"
+msgid "type codename \"{}\" and press enter to delete"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.clean_hint"
+msgid "type codename \"{}\" and press enter to clean"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.export_hint"
+msgid "press y or enter to regenerate indices and sign, esc cancels"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.result_title"
+msgid "maintenance result: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.done"
+msgid "maintenance finished"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.failed"
+msgid "maintenance reported errors; see the output above"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.will_run"
+msgid "the following commands will run"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.wrong_codename"
+msgid "codename does not match; type it again"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "maint.source_note"
+msgid "note: removing a source also removes its binaries, and removesrc cannot be restricted to a component"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "browse.error"
+msgid "cannot read {}: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "browse.chosen"
+msgid "directory changed (ctrl+s saves it)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "stage.nothing"
+msgid "nothing selected"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "stage.copy_failed"
+msgid "staging failed {} -> {}: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "stage.duplicate"
+msgid "duplicate file name in the stage: {} ({} and {})"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "stage.mkdir_failed"
+msgid "cannot create staging directory {}: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "stage.missing"
+msgid "source file disappeared before staging: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "stage.size_mismatch"
+msgid "staged copy size mismatch: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "scan.title"
+msgid "Artifact scan"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "scan.files"
+msgid "{} .deb / {} .dsc"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "scan.scene.both"
+msgid "both .deb and .dsc present"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "scan.scene.binary"
+msgid "only .deb, no .dsc"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "scan.scene.source"
+msgid "only .dsc, no .deb"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "scan.scene.empty"
+msgid "no .deb / .dsc in the directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "scan.source_version"
+msgid "source version {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "scan.no_source_version"
+msgid "source has no Version field"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.deb.declared_missing"
+msgid "{} is listed in the .dsc Binary field but no matching .deb is present"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.deb.no_priority"
+msgid "{} has no Priority -> reprepro prints 'No priority given, skipping'"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.deb.priority_override"
+msgid "{} takes its Priority from conf/overrides ({})"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "override.malformed"
+msgid "{} line {} is not <package> <priority> <section>; skipped"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.dsc.no_priority"
+msgid ".dsc has no Priority (normal for native source packages; reprepro handles it)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.dsc.no_version"
+msgid ".dsc has no Version field"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.dsc.no_source"
+msgid ".dsc has no Source field"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.dsc.no_files"
+msgid ".dsc has no Files field"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.dsc.duplicate"
+msgid "source {} {} has two .dsc files ({} and {}); reprepro can only import one"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.file.missing"
+msgid "missing file: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.file.size"
+msgid "{} size mismatch: declared {}, actual {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.file.md5"
+msgid "{} md5 mismatch"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.file.sha256"
+msgid "{} sha256 mismatch"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.file.ok"
+msgid "{} checksum ok"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.file.unlisted"
+msgid "{} exists but is not listed in .dsc; reprepro cannot see it"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.asc.missing"
+msgid "{} is listed in .dsc but its .asc signature is missing"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.deb.version"
+msgid "{} version {} != source version {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.deb.source"
+msgid "{} Source is {}, which is not among the shipped source packages ({})"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.deb.binary"
+msgid "dsc Binary list does not include {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.deb.arch"
+msgid "{} architecture {} is not in the target set"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.deb.all"
+msgid "{} is Architecture: all, written to every architecture index"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.arch.missing"
+msgid "missing a .deb for architecture {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.arch.missing_source"
+msgid "source {} has no .deb for architecture {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.arch.extra"
+msgid "unexpected architecture {} (not in target list)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.arch.extra_source"
+msgid "source {} has an unexpected architecture {} (not in target list)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.buildinfo.missing"
+msgid "{} has no per-architecture .buildinfo (not required by reprepro)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.binary.version_drift"
+msgid "binary-only release but {} and {} have different versions"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.binary.source_drift"
+msgid "binary-only release but {} has Source {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.exists"
+msgid "{} {} ({}) already exists in the repository"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "check.orphan"
+msgid "{} is not referenced by any .dsc/.deb"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.conf_missing"
+msgid "reprepro config not found: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.conf_bad"
+msgid "cannot parse reprepro config: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.codename_ok"
+msgid "codename {} exists"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.codename_missing"
+msgid "codename {} is not in {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.component_ok"
+msgid "component {} is available"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.component_missing"
+msgid "component {} is not in Components of {} (available: {})"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.source_arch_missing"
+msgid "{} does not list 'source' in Architectures; .dsc will be silently skipped"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.arch_missing"
+msgid "{} does not enable architecture {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.arch_ok"
+msgid "architecture {} is enabled"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.sign_missing"
+msgid "no secret key for {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.sign_none"
+msgid "no SignWith in conf; InRelease will not be signed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.arch_none"
+msgid "conf/distributions declares no Architectures; architecture checks skipped"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.sign_ok"
+msgid "signing key {} is available"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.not_writable"
+msgid "{} is not writable by the current user"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.locked"
+msgid "repository database is locked: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.lock_ok"
+msgid "repository lock is free"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.space_low"
+msgid "free space {} MB, about to write {} MB"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.options_missing"
+msgid "no conf/options; assuming the default layout"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.options_mismatch"
+msgid "conf/options {} = {}, differs from base"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.dist_mismatch"
+msgid "{} has Distribution \"{}\" which does not match target {} (the codename is required; unstable / experimental are the only suite-name exceptions)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.dist_ok"
+msgid "Distribution matches target {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "pf.warn_only"
+msgid "warning only"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "diff.title"
+msgid "Publish preview"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "diff.added"
+msgid "added"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "diff.modified"
+msgid "modified"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "diff.deleted"
+msgid "deleted"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "diff.unchanged"
+msgid "unchanged"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "diff.fold"
+msgid "... {} unchanged   [u] expand"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "diff.no_changes"
+msgid "Already in the repository; this publish changes nothing"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "diff.summary"
+msgid "{} version {} · {} changed / {} total"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "diff.pkg_stats"
+msgid "{} changed / {} total"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "diff.index.new"
+msgid "[index] {} {} new"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "diff.index.same"
+msgid "[index] {} {} exists"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "diff.legend"
+msgid "+ added   * modified   · unchanged"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "diff.target"
+msgid "target: {}/{}/{}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "preview.all_ok"
+msgid "all checks passed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "preview.warnings"
+msgid "{} warning(s)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "preview.checks"
+msgid "{} ok · {} warning(s) · {} blocking"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "preview.no_issues"
+msgid "no issues to resolve"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "preview.issue_window"
+msgid "issues {}-{} of {} (PgUp/PgDn scroll, i shows all)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "confirm.ready"
+msgid "press y or Enter to run {} reprepro command(s)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.show_checks"
+msgid "show/hide all checks"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.scroll_checks"
+msgid "scroll the check list"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "diff.counts"
+msgid "+{}  *{}  ·{}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "diff.collapsed"
+msgid "({} folded)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "confirm.title"
+msgid "Confirm publish"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "confirm.binary_only"
+msgid "Binary-only: source will not be published; apt source cannot fetch this version."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "confirm.source_only"
+msgid "Source-only: apt install will still get the old version."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "confirm.replace"
+msgid "{} file(s) will be overwritten (remove, then include)."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "confirm.type_codename"
+msgid "type codename \"{}\" and press enter"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "confirm.publish_hint"
+msgid "press y or enter to publish, esc to cancel"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "confirm.ack_hint"
+msgid "press y or enter to acknowledge, esc to cancel"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "confirm.binary_label"
+msgid "binary-only"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "confirm.source_label"
+msgid "source-only"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "confirm.acked"
+msgid "acknowledged: {} release"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "confirm.blocked"
+msgid "blocking issues, cannot publish"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "exec.title"
+msgid "Run reprepro"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "exec.running"
+msgid "running {}/{}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "exec.done"
+msgid "finished with exit code {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "exec.failed"
+msgid "command failed: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "exec.skipped"
+msgid "skipped: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "exec.noop"
+msgid "nothing to run"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "exec.confirm"
+msgid "press y to run, esc to go back"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "exec.log"
+msgid "output"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "exec.hint"
+msgid "[enter] verification, [r] rescan"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "verify.title"
+msgid "Post-publish verification"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "verify.present"
+msgid "{} {} ({}) is in the repository"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "verify.missing"
+msgid "{} {} ({}) is missing from the repository"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "verify.inrelease_missing"
+msgid "dists/{}/InRelease is missing"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "verify.inrelease_ok"
+msgid "InRelease signature is valid"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "verify.inrelease_bad"
+msgid "InRelease signature failed: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "verify.log_window"
+msgid "log {}-{} of {} (↑/↓ or PgUp/PgDn)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.scroll_log"
+msgid "scroll the reprepro output"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "verify.all_ok"
+msgid "published successfully"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "verify.failed"
+msgid "post-publish verification failed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "verify.skip"
+msgid "nothing was published; verification skipped"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "settings.title"
+msgid "Settings"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "settings.tab.repo"
+msgid "repositories"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "settings.tab.paths"
+msgid "paths"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "settings.tab.policy"
+msgid "policy"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "settings.tab.ui"
+msgid "interface"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "settings.need_name"
+msgid "repository needs a name"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "settings.last_repo"
+msgid "keep at least one repository"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "settings.deleted"
+msgid "removed repository {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "settings.added"
+msgid "repository added"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "settings.saved"
+msgid "saved"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "settings.tabs_hint"
+msgid "[tab] group  [ctrl+s] save  [a] add repo  [d] delete repo  [esc] back"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.title"
+msgid "Keyboard shortcuts"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.current"
+msgid "This screen"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.global"
+msgid "Global"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.hint"
+msgid "[up/down] scroll   [esc/?] close"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.scroll_pos"
+msgid "position {}/{}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "quit.title"
+msgid "Before quitting"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "quit.yes"
+msgid "Yes, quit"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "quit.no"
+msgid "No, stay"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "quit.save"
+msgid "Save state cache and quit"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "quit.hint"
+msgid "[left/right] choose   [enter] confirm   [y/n/s] act immediately   [esc] cancel"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "quit.saved"
+msgid "State saved to {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "quit.save_failed"
+msgid "Failed to save state: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "err.state_path"
+msgid "cannot determine the state cache path"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.move"
+msgid "move / select"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.scroll"
+msgid "scroll"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.focus"
+msgid "move focus"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.enter"
+msgid "next / confirm"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.back"
+msgid "back / cancel"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.fold"
+msgid "collapse / expand"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.unchanged"
+msgid "show/hide unchanged entries"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.copy"
+msgid "copy reprepro commands"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.rescan"
+msgid "rescan"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.settings"
+msgid "open settings"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.repo"
+msgid "change repository"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.lang"
+msgid "toggle language"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.quit"
+msgid "quit (with confirmation)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.save"
+msgid "save configuration"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.tab"
+msgid "switch tab"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.addrepo"
+msgid "add repository"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.delrepo"
+msgid "delete repository"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.prevrepo"
+msgid "previous/next repository"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.option"
+msgid "cycle option / toggle"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.publish"
+msgid "publish"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.ack"
+msgid "acknowledge the warning"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.type"
+msgid "type the codename, then Enter"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.help"
+msgid "open/close help"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.selectall"
+msgid "select all / invert"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.pickdir"
+msgid "choose artifact directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.usecur"
+msgid "use this directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.parent"
+msgid "parent directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.open"
+msgid "open directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.stage"
+msgid "stage snapshot and continue"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.reselect"
+msgid "re-select local package sets"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.details"
+msgid "show details"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.typing"
+msgid "type a name prefix to jump"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.delete"
+msgid "delete selected packages"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.export"
+msgid "re-export indices and sign"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.clean"
+msgid "clean unreferenced files"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.home"
+msgid "back to home"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.open_menu"
+msgid "open the selected entry"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.mark"
+msgid "mark / unmark"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.expand"
+msgid "expand / collapse"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.go"
+msgid "preview and continue"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.preview_set"
+msgid "preview selected sets"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.run"
+msgid "preview and execute"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "help.done"
+msgid "done, back to home"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.no_apt"
+msgid "apt-get is not available; cannot sync from an external source"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.bad_job"
+msgid "sync job is missing uri, suite or packages"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.bad_token"
+msgid "sync job contains an invalid token: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.prepare_failed"
+msgid "cannot prepare sync directory {}: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.update"
+msgid "updating external index {} {} ({})"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.update_failed"
+msgid "index update for {} failed (exit code {})"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.download"
+msgid "downloading {} ({})"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.package_failed"
+msgid "failed to download {} ({})"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.source"
+msgid "downloading source index ({})"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.source_update_failed"
+msgid "source index update failed (exit code {})"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.nothing_downloaded"
+msgid "no files were downloaded"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.download_failed"
+msgid "download failed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.done"
+msgid "sync finished: {} files"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.no_job"
+msgid "no such [[sync]] job in the config: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.title"
+msgid "Sync selected packages"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.hint"
+msgid "Only the packages listed in a job (and their source) are downloaded; configure sources and package lists as [[sync]] in config.toml"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.empty"
+msgid "No [[sync]] job configured. Add an external source and package list to config.toml first."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.running"
+msgid "syncing from {}; please wait…"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.failed"
+msgid "sync failed: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.ok"
+msgid "sync finished: {} files; switched to the download directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.count"
+msgid "{} packages"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.job"
+msgid "job"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.name"
+msgid "job name"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.uri"
+msgid "source URI"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.suite"
+msgid "suite"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.packages"
+msgid "packages"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.target"
+msgid "target"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "sync.archs"
+msgid "archs"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.nav.home"
+msgid "home"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.nav.uploads"
+msgid "uploads"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.nav.sync"
+msgid "sync"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.nav.repos"
+msgid "repositories"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.title"
+msgid "sync selected packages from an external source"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.hint"
+msgid "Only the packages listed in a job (and their source) are downloaded, never the whole archive. The result enters the normal upload, scan, preview and publish flow. Jobs are defined as [[sync]] in config.toml."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.empty"
+msgid "No sync jobs configured yet. Add a [[sync]] section to config.toml:"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.run"
+msgid "sync now"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.packages"
+msgid "packages"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.packages_hint"
+msgid "One package per line; use name=version to pin a version."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.save"
+msgid "save to config.toml"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.saved"
+msgid "package list saved to config.toml"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.save_failed"
+msgid "failed to write config.toml"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.no_job"
+msgid "sync job not found"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.empty_packages"
+msgid "package list is empty"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.no_apt"
+msgid "apt-get is not available; cannot sync"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.source"
+msgid "source"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.binaries"
+msgid "binaries"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.content"
+msgid "content"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.target"
+msgid "target"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.job"
+msgid "sync job"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.started"
+msgid "starting sync job {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.sync.done"
+msgid "sync finished: {} files"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.no_auth"
+msgid "No authentication: listen on localhost or a trusted network only. Anyone who can reach this page can publish and delete packages."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.home.title"
+msgid "release workbench"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.home.sub"
+msgid "Upload an archive, unpack and scan it, infer the target repository, preview checks and the diff, then publish."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.upload.title"
+msgid "upload an archive"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.upload.hint"
+msgid "Supports tar / tar.gz / tgz / tar.xz / tar.zst / zip. Archives are unpacked into a private directory; originals are kept. Loose .deb / .udeb / .dsc / .changes / .buildinfo files (and .orig.tar.* tarballs) are copied as-is and scanned together."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.upload.formats"
+msgid "tar, tar.gz, tgz, tar.xz, tar.zst, zip, deb, dsc, changes"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.upload.over_limit"
+msgid "exceeds the upload size limit"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.upload.failed"
+msgid "upload failed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.net_error"
+msgid "network error"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.upload.btn"
+msgid "upload and unpack"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.choose_files"
+msgid "drop files here, or click to choose"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.recent"
+msgid "recent uploads"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.all"
+msgid "all"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.no_uploads"
+msgid "No uploads yet."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.created"
+msgid "created"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.status"
+msgid "status"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.archives"
+msgid "uploaded files"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.files"
+msgid "files"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.open"
+msgid "open"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.no_repo"
+msgid "No repository is configured."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.browse"
+msgid "browse repository"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.published_packages"
+msgid "published packages"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.upload.detail"
+msgid "upload detail"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.upload.archives"
+msgid "original uploads"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.fix.title"
+msgid "smart fixes"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.fix.hint"
+msgid "Only rearranges files inside the upload directory. Repository pool/conf is never touched."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.fix.btn"
+msgid "apply selected fixes"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.scan"
+msgid "scan result"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.no_artifacts"
+msgid "No publishable .deb / .dsc found."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.target"
+msgid "target repository"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.target.ambiguous"
+msgid "Several targets are equally plausible; please confirm."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.no_sets"
+msgid "No publishable package set."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.package"
+msgid "package"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.version"
+msgid "version"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.arch"
+msgid "arch"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.state"
+msgid "state"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.quick_btn"
+msgid "smart publish"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.preview_btn"
+msgid "preview only"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.preview"
+msgid "preview and confirm"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.blocked"
+msgid "blocked"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.passed"
+msgid "passed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.warnings"
+msgid "warnings that need confirmation"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.replace_blocked"
+msgid "The same version exists, but replacement is disabled (policy.allow_replace = false)."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.checks"
+msgid "checks"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.detail"
+msgid "details"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.diff"
+msgid "change tree"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.no_changes"
+msgid "No changes."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.unchanged"
+msgid "unchanged"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.commands"
+msgid "reprepro commands"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.overrides.title"
+msgid "Missing Priority; conf/overrides can supply it"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.overrides.hint"
+msgid "reprepro will fill in Priority after this is written. This modifies the repository's conf/overrides."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.overrides.btn"
+msgid "write conf/overrides"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.ack_warnings"
+msgid "I have reviewed these warnings"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.typed_codename"
+msgid "type the codename to confirm replacement"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.publish_btn"
+msgid "publish"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.back"
+msgid "back"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.job"
+msgid "job"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.continue"
+msgid "continue"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.type_to_confirm"
+msgid "type the codename before deleting/cleaning"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.delete_btn"
+msgid "delete selected"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.export_btn"
+msgid "re-export indexes"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.clean_btn"
+msgid "delete unreferenced"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.pool_files"
+msgid "pool files"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.pool_empty"
+msgid "No published packages in this repository/component yet."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.name"
+msgid "name"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.size"
+msgid "size"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.download"
+msgid "download"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.root"
+msgid "root"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.dir"
+msgid "directory"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.type"
+msgid "type"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.status.upgrade"
+msgid "upgrade"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.status.new"
+msgid "new"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.status.downgrade"
+msgid "downgrade"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.status.same"
+msgid "exists"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.superseded"
+msgid "superseded by newer version"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.upload_failed"
+msgid "upload failed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.upload_ok"
+msgid "upload received; unpacking"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.too_large"
+msgid "upload exceeds the size limit"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.no_files"
+msgid "no file selected"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.too_many_files"
+msgid "too many files in one upload"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.bad_request"
+msgid "bad request"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.not_found"
+msgid "not found"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.csrf"
+msgid "form expired; reload the page"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.fix_done"
+msgid "fixes applied"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.preview_expired"
+msgid "preview expired; generate it again"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.publish_ok"
+msgid "published and verified"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.publish_failed"
+msgid "publish failed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.job_not_found"
+msgid "job not found or expired"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.repo_not_found"
+msgid "repository not found"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.target_invalid"
+msgid "invalid target"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.no_sets_selected"
+msgid "no package set selected"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.overrides_ok"
+msgid "conf/overrides updated"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.overrides_bad"
+msgid "failed to update conf/overrides"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.confirm_required"
+msgid "confirmation required"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.stage_failed"
+msgid "failed to stage files"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.upload.empty"
+msgid "upload directory is empty"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.upload.not_ready"
+msgid "upload is not ready yet"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.repo.error"
+msgid "failed to read repository"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.job.log"
+msgid "log"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.status.extracting"
+msgid "extracting"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.status.uploaded"
+msgid "uploaded"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.status.ready"
+msgid "ready"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.status.failed"
+msgid "failed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.status.published"
+msgid "published"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.status.syncing"
+msgid "syncing"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.type.source"
+msgid "source"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.type.binary"
+msgid "binary"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.job.kind.extract"
+msgid "extract"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.job.kind.publish"
+msgid "publish"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.job.kind.sync"
+msgid "sync"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.job.kind.maintenance"
+msgid "maintenance"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.job.state.queued"
+msgid "queued"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.job.state.running"
+msgid "running"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.job.state.done"
+msgid "done"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.job.state.failed"
+msgid "failed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.fix.kind.dedup_dsc"
+msgid "duplicate source"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "web.fix.kind.dedup_deb"
+msgid "duplicate binary"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "fix.dedup.detail"
+msgid "keep {}, move {} to rejected/"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "fix.dedup.differ"
+msgid " (contents differ: review which build to keep)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "fix.cannot_root"
+msgid "cannot resolve upload root: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "fix.outside"
+msgid "{}: outside upload directory, skipped"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "fix.moved"
+msgid "moved {} -> rejected/{}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.usage"
+msgid "usage"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.1"
+msgid "  rpp-release-tool [options] [artifacts-dir]"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.2"
+msgid "  --config <path>      use this TOML config"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.3"
+msgid "  --repo <name>        preselect repository"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.4"
+msgid "  --codename <name>    preselect codename"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.5"
+msgid "  --component <name>   preselect component"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.6"
+msgid "  --no-tui             plain text, CI friendly"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.7"
+msgid "  --check-only         check only, do not publish"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.8"
+msgid "  --detail <level>     summary|normal|full"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.9"
+msgid "  --lang <code>        auto or installed language"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.10"
+msgid "  --show-config        print effective config and exit"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.11"
+msgid "  --print-cmd          print reprepro commands and exit"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.12"
+msgid "  --ack                acknowledge warnings non-interactively"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.13"
+msgid "  --version            version"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.14"
+msgid "exit: 0 ok, 1 blocked, 2 needs ack, 3 config, 4 usage, 5 exec, 6 verify"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.15"
+msgid "  --replace            allow replacing an existing version (remove + include)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.16"
+msgid "  --depth <n>          subdirectory scan depth (0 unlimited, default from config: 3)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.17"
+msgid "  --no-cache           ignore the .deb metadata cache (kept under XDG_CACHE_HOME)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.18"
+msgid "  --web                start the browser UI (needs libmicrohttpd/libarchive)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.19"
+msgid "  --listen <addr>      override [web].listen; host:port or unix:/path"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.20"
+msgid "  --print-systemd      print systemd service/socket samples and exit"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.21"
+msgid "  --print-nginx        print an nginx reverse-proxy sample and exit"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.help.22"
+msgid "  --sync <job>         download the packages of a [[sync]] job (optionally with --sync-dir)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "cli.replace_hint"
+msgid "The same version already exists; non-interactive publishing requires --replace (with --ack)."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "err.bad_value"
+msgid "invalid value for {}: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "err.cannot_read"
+msgid "cannot read {}: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "err.cannot_write"
+msgid "cannot write {}: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "err.no_config"
+msgid "no usable config and not an interactive terminal"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.yes"
+msgid "yes"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.no"
+msgid "no"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.unknown"
+msgid "unknown"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.none"
+msgid "none"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.none.paren"
+msgid "(none)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.inferred"
+msgid "inferred"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.target"
+msgid "Target"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.source"
+msgid "source"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.binary"
+msgid "binary"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.ready"
+msgid "ready"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.blocked"
+msgid "BLOCKED"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.default"
+msgid "default"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.error"
+msgid "Error"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.cfg.not_found"
+msgid "client config not found: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.cfg.parse"
+msgid "cannot parse client config {}: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.cfg.read"
+msgid "cannot read client config {}: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.cfg.bad_lang"
+msgid "invalid language in client config: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.network"
+msgid "network error"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.empty_address"
+msgid "server address is empty"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.unix_path"
+msgid "unix: server needs a socket path"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.https"
+msgid "https:// is not supported; use http://127.0.0.1:<port> or unix:/path"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.scheme"
+msgid "server address must start with http:// or unix:"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.no_host"
+msgid "server address has no host"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.bad_chars"
+msgid "server address contains invalid characters"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.query"
+msgid "server address must not contain a query or fragment"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.ipv6_unterminated"
+msgid "unterminated IPv6 address in server address"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.ipv6_chars"
+msgid "invalid characters after IPv6 address"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.ipv6_brackets"
+msgid "put IPv6 addresses in brackets, e.g. http://[::1]:8787"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.bad_port"
+msgid "invalid port: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.bad_json"
+msgid "invalid JSON response: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.request_failed"
+msgid "request failed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.socket_too_long"
+msgid "unix socket path is too long"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.connect_failed"
+msgid "cannot connect to {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.resolve_failed"
+msgid "cannot resolve {}: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.bad_response"
+msgid "malformed HTTP response: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.response_too_large"
+msgid "server response is too large"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.job_timeout"
+msgid "job {} timed out"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.no_files"
+msgid "no files selected"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.job_failed"
+msgid "job {} failed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.open_failed"
+msgid "cannot open {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.http.job.kind.state"
+msgid "[{}] {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.value"
+msgid "{} needs a value"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.unknown_opt"
+msgid "unknown option: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.opt_no_value"
+msgid "option does not take a value: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.bad_lang"
+msgid "invalid language: {} (use auto or an installed PO language)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.request_failed"
+msgid "request failed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.distribution_not_found"
+msgid "distribution not found: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_not_found"
+msgid "repository not found: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.no_command"
+msgid "no command specified"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.server_address"
+msgid "invalid server address '{}': {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.unknown_command"
+msgid "unknown command: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.progress.canceled"
+msgid "Canceled."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.sync.title"
+msgid "Sync action"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.sync.list"
+msgid "List sync jobs"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.sync.show"
+msgid "Show sync job details"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.sync.run"
+msgid "Run a sync job"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.sync.packages"
+msgid "Edit sync package list"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.usage"
+msgid "error: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.run_help"
+msgid "Run 'rpp-client --help' for usage."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.api_code"
+msgid "error [{}]: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.api"
+msgid "error: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.target_both"
+msgid "use either --target or --repo/--codename/--component"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.target_format"
+msgid "--target must be repo|codename or repo|codename|component"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_pair"
+msgid "--repo and --codename are required together (or use --target)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_empty"
+msgid "--repo and --codename must not be empty"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.sets_empty"
+msgid "--sets needs at least one index"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.sets_format"
+msgid "--sets must be comma-separated non-negative integers"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.sets_range"
+msgid "--sets index is out of range"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.no_files"
+msgid "no files specified"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.too_many_files"
+msgid "too many files: the server accepts at most 64 per upload"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.file_not_found"
+msgid "file not found: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.file_directory"
+msgid "directories are not supported; pass individual files or an archive: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.file_regular"
+msgid "not a regular file: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.file_size"
+msgid "cannot read file size for {}: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.file_name"
+msgid "invalid file name: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.invalid_upload_response"
+msgid "upload response is missing upload_id or job_id"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.invalid_publish_response"
+msgid "publish response is missing job_id"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.invalid_sync_response"
+msgid "sync response is missing job_id"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.invalid_manage_response"
+msgid "manage response is missing job_id"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.preview_blocked"
+msgid "preview is blocked; fix blocking issues before publishing"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.publish_canceled_ack"
+msgid "publish canceled; warnings were not acknowledged"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.ack_required"
+msgid "warnings need acknowledgement; pass --ack"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.replace_canceled"
+msgid "publish canceled; replacement not confirmed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.replace_hint"
+msgid "same-version replacement requires typing the codename; pass --typed {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.replace_mismatch"
+msgid "typed codename does not match \"{}\""
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.publish_canceled"
+msgid "publish canceled"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.yes_required"
+msgid "confirmation required; pass --yes to publish"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.info_args"
+msgid "info takes no arguments"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.repos_args"
+msgid "repos takes no arguments"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.packages_args"
+msgid "packages needs <repo> <codename> [component]"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.upload_no_files"
+msgid "upload needs at least one file"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.uploads_args"
+msgid "uploads takes no arguments"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.upload_show_id"
+msgid "upload-show needs an upload id"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.upload_fix_id"
+msgid "upload-fix needs an upload id"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.upload_fix_mix"
+msgid "do not combine explicit fix IDs with --all"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.preview_show_id"
+msgid "preview show needs a preview id"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.preview_id"
+msgid "preview needs an upload id (or 'show <id>')"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.publish_mutual"
+msgid "--upload and --preview are mutually exclusive"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.publish_preview_files"
+msgid "--preview cannot be combined with files"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.publish_upload_files"
+msgid "--upload cannot be combined with files"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.publish_input"
+msgid "publish needs files, --upload <id> or --preview <id>"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.publish_target_scope"
+msgid "--target/--repo/--sets only apply when creating a new preview"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.preview_id_empty"
+msgid "--preview needs an id"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.upload_id_empty"
+msgid "--upload needs an id"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.job_id"
+msgid "job needs a job id"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.sync_list_args"
+msgid "sync list takes no arguments"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.sync_show_name"
+msgid "sync show needs a job name"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.sync_packages_name"
+msgid "sync packages needs <name> <package>... (the list is replaced)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.sync_run_name"
+msgid "sync run needs a job name"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.sync_unknown"
+msgid "unknown sync command: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_need_sub"
+msgid "repo needs a subcommand: export, clean, delete, override"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_override_args"
+msgid "repo override needs <repo> <package>..."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_delete_args"
+msgid "repo delete needs <repo> <codename> <item>..."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_clean_args"
+msgid "repo clean needs <repo> <codename>"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_export_args"
+msgid "repo export needs <repo> <codename>"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_extra_args"
+msgid "repo {} takes only <repo> <codename>"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_unknown"
+msgid "unknown repo command: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.manage_item"
+msgid "invalid package item (empty name): {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.manage_version"
+msgid "invalid package item (empty version after '='): {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.override_required"
+msgid "confirmation required; pass --yes to append conf/overrides"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.operation_canceled"
+msgid "operation canceled"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.err.manage_confirm"
+msgid "typing the codename is required; pass --confirm {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.select"
+msgid "Select"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.hint_single"
+msgid "↑/↓ select · Enter confirm · type to filter · number+Enter (fallback) · Esc cancel"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.hint_multi"
+msgid "↑/↓ move · Space toggle · Enter confirm · type to filter · numbers+Enter (fallback) · Esc cancel"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.query_filter"
+msgid "Filter: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.query_number"
+msgid "Number: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.selected"
+msgid "Selected: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.window"
+msgid "items {}-{} of {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.no_match"
+msgid "No matches"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.total_count"
+msgid "{} items"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.selected_count"
+msgid "{} / {} selected"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.invalid"
+msgid "Invalid selection, try again."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.multi"
+msgid "Select numbers (comma or space separated, 'all', blank to cancel)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.blank_cancel"
+msgid "blank to cancel"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.files"
+msgid "File paths (space separated)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.packages"
+msgid "Package names (space or comma separated)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.target"
+msgid "Select publish target"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.upload"
+msgid "Select upload"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.preview"
+msgid "Select preview"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.job"
+msgid "Select job"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.sync"
+msgid "Select sync job"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.repo"
+msgid "Select repository"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.packages_item"
+msgid "Select packages to delete (one entry per version)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.package_name"
+msgid "Package name(s) (comma/space separated; exact, prefix or substring; blank to browse all)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.package_no_match"
+msgid "No package name matching: {} (try again, or leave blank to browse all)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.publish_mode_title"
+msgid "Publish mode"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.publish_mode_upload"
+msgid "Publish an existing upload"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.publish_mode_preview"
+msgid "Publish an existing preview"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.publish_mode_files"
+msgid "Upload and publish new files"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.repo_title"
+msgid "Repository maintenance action"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.repo.export"
+msgid "Re-export and sign indices"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.repo.clean"
+msgid "Clean unreferenced pool files"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.repo.delete"
+msgid "Delete published packages (single version supported)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.repo.override"
+msgid "Append conf/overrides entries"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.cancel"
+msgid "Cancel"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.no_choices"
+msgid "No choices available."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.use_auto"
+msgid "Auto (inferred, recommended)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.codename"
+msgid "codename"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.component"
+msgid "component"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.prompt.newline"
+msgid "\n"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.menu.title"
+msgid "rpp-client interactive menu"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.menu.upload"
+msgid "Upload files"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.menu.preview"
+msgid "Preview an upload"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.menu.publish"
+msgid "Publish"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.menu.uploads"
+msgid "List uploads"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.menu.upload_show"
+msgid "Show upload details and fixes"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.menu.upload_fix"
+msgid "Apply smart fixes"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.menu.packages"
+msgid "List published packages"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.menu.jobs"
+msgid "Show jobs"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.menu.sync"
+msgid "Sync from external source"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.menu.repo"
+msgid "Repository maintenance"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.menu.repos"
+msgid "List repositories"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.menu.info"
+msgid "Show server info"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.menu.quit"
+msgid "Quit"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.progress.uploading_files"
+msgid "Uploading {} file(s), {}..."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.progress.uploading"
+msgid "Uploading {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.progress.upload_started"
+msgid "Upload {} started; waiting for extraction..."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.progress.publishing"
+msgid "Publishing..."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.progress.published"
+msgid "Published {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.progress.next_publish"
+msgid "Next: rpp-client publish --upload {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.progress.no_fixes"
+msgid "No fixes to apply."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.progress.sync_started"
+msgid "Sync {} started; waiting..."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.progress.maintenance_started"
+msgid "Starting {} on {}/{}/{}..."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.progress.maintenance_done"
+msgid "Maintenance {} complete: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.progress.sync_upload"
+msgid "{} -> upload {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.notify.publish_failed"
+msgid "rpp-client: publish failed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.notify.publish_complete"
+msgid "rpp-client: publish complete"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.notify.publish_complete_body"
+msgid "Upload {} -> {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.notify.sync_failed"
+msgid "rpp-client: sync failed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.notify.sync_complete"
+msgid "rpp-client: sync complete"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.notify.repo_failed"
+msgid "rpp-client: repository {} failed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.notify.repo_complete"
+msgid "rpp-client: repository {} complete"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.confirm.ack_prompt"
+msgid "Warnings require acknowledgement. Acknowledge and continue? [y/N] "
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.confirm.replace_prompt"
+msgid "Type the codename \"{}\" to confirm replacing the existing version: "
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.confirm.publish_prompt"
+msgid "Publish to {}? [y/N] "
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.confirm.repo_override_prompt"
+msgid "Append override(s) to {}'s conf/overrides ({} entries)? [y/N] "
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.confirm.repo_confirm_prompt"
+msgid "Type the codename \"{}\" to confirm {}: "
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.manage.delete_action"
+msgid "delete"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.manage.clean_action"
+msgid "clean"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.manage.export_action"
+msgid "export"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.info.api_version"
+msgid "API version: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.info.features"
+msgid "Features: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.info.max_upload"
+msgid "Max upload: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.info.max_extract"
+msgid "Max extract: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.info.max_files"
+msgid "Max files: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.repos.none"
+msgid "No repositories configured."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.repos.title"
+msgid "Repositories:"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.repos.error"
+msgid "error: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.repos.no_dist"
+msgid "(no distributions)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.repos.suite"
+msgid "suite={}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.repos.components"
+msgid "components={}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.repos.archs"
+msgid "archs={}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.packages.target"
+msgid "Target: {}/{}/{}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.packages.archs"
+msgid "Architectures: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.packages.error"
+msgid "Error: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.packages.none"
+msgid "No published packages."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.packages.title"
+msgid "Packages:"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.packages.pool_title"
+msgid "Pool files ({}):"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.uploads.none"
+msgid "No uploads."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.uploads.id"
+msgid "ID"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.uploads.created"
+msgid "CREATED"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.uploads.status"
+msgid "STATUS"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.uploads.files"
+msgid "FILES"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.uploads.size"
+msgid "SIZE"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.uploads.target"
+msgid "TARGET"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.uploads.sync"
+msgid "SYNC"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.uploads.error_line"
+msgid "  error: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.title"
+msgid "Upload {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.created"
+msgid "Created: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.status"
+msgid "Status: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.error"
+msgid "Error: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.bytes"
+msgid "Bytes: {} ({})"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.files"
+msgid "Files: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.target_pinned"
+msgid "Target pinned: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.target_none"
+msgid "Target pinned: (none)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.sync_job"
+msgid "Sync job: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.artifacts"
+msgid "Artifacts: {} deb, {} dsc, {} changes"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.have_artifacts"
+msgid "Have artifacts: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.uploaded_files"
+msgid "Uploaded files:"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.candidates"
+msgid "Candidate targets{}:"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.candidate_ambiguous"
+msgid " (ambiguous)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.best_target"
+msgid "Best target: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.infer_error"
+msgid "Target inference error: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.sets"
+msgid "Package sets:"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.set_header"
+msgid "IDX"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.set_sel"
+msgid "SEL"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.set_source"
+msgid "SOURCE"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.set_version"
+msgid "VERSION"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.set_status"
+msgid "STATUS"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.set_repo_version"
+msgid "REPO VERSION"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.set_archs"
+msgid "ARCHS"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.fixes"
+msgid "Smart fixes:"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.no_fixes"
+msgid "No fixes to apply."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.upload.applied_fixes"
+msgid "Applied fixes: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.preview.title"
+msgid "Preview {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.preview.upload"
+msgid "Upload: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.preview.target"
+msgid "Target: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.preview.created"
+msgid "Created: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.preview.expires"
+msgid "Expires: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.preview.status"
+msgid "Status: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.preview.status_ready"
+msgid "ready"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.preview.status_blocked"
+msgid "BLOCKED"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.preview.needs_ack"
+msgid "  (warnings need acknowledgement)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.preview.replace"
+msgid "  (same-version replacement)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.preview.replace_disabled"
+msgid "  Replacement: disabled by policy (allow_replace=false)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.preview.warnings"
+msgid "Warnings requiring confirmation:"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.preview.checks"
+msgid "  Checks: {} ok, {} warnings, {} blocking"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.preview.diff"
+msgid "  Diff: +{} ~{} -{} ={}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.preview.no_visible_changes"
+msgid "    (no visible changes)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.preview.commands"
+msgid "  Commands:"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.preview.missing_priority"
+msgid "  Missing Priority (can be added with `repo override`): {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.tree.files_changed"
+msgid "{} / {} files changed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.tree.index"
+msgid "[index] {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.job.title"
+msgid "Job {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.job.kind"
+msgid "Kind: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.job.state"
+msgid "State: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.job.progress"
+msgid "Progress: {}%"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.job.created"
+msgid "Created: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.job.error"
+msgid "Error: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.job.result"
+msgid "Result: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.job.upload"
+msgid "Upload: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.job.log"
+msgid "Log:"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.sync.title"
+msgid "Sync job {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.sync.uri"
+msgid "URI: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.sync.suite"
+msgid "Suite: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.sync.components"
+msgid "Components: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.sync.archs"
+msgid "Architectures: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.sync.include_source"
+msgid "Include source: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.sync.trusted"
+msgid "Trusted: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.sync.target"
+msgid "Target: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.sync.target_inferred"
+msgid "Target: (inferred)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.sync.packages_none"
+msgid "  Packages: (none)"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.sync.packages"
+msgid "  Packages:"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.sync.none"
+msgid "No sync jobs configured."
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.override.added"
+msgid "Added: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.override.skipped"
+msgid "Skipped: {}"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.extracting"
+msgid "extracting"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.uploaded"
+msgid "uploaded"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.ready"
+msgid "ready"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.failed"
+msgid "failed"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.published"
+msgid "published"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.syncing"
+msgid "syncing"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.new"
+msgid "new"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.upgrade"
+msgid "upgrade"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.downgrade"
+msgid "downgrade"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.same"
+msgid "same"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.queued"
+msgid "queued"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.running"
+msgid "running"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.done"
+msgid "done"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.extract"
+msgid "extract"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.publish"
+msgid "publish"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.sync"
+msgid "sync"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.maintenance"
+msgid "maintenance"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.label.old"
+msgid "old"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.help.main"
+msgid "Usage: rpp-client [global options] <command> [options]\n\nCommand-line client for rpp-release-tool's /api/v1 server.\n\nGlobal options:\n  -s, --server <url>     Server address (default: RPP_SERVER or client config,\n                         otherwise http://127.0.0.1:8787).  Supports\n                         http://host[:port][/prefix] and unix:/path/to/socket.\n  -c, --config <path>    Client config file\n                         (default: ~/.config/rpp-release-tool/client.toml)\n      --lang <code>      Output language: auto or an installed PO language\n      --json             Print a single JSON document on stdout\n      --no-notify        Disable Linux desktop notifications (notify-send)\n  -q, --quiet            Suppress progress and streamed job logs\n      --non-interactive  Script mode (alias: --script): enables JSON, never\n                         reads stdin or prompts; confirmations must be explicit\n      --show-unchanged   Show unchanged entries in preview trees\n  -V, --version          Show client version\n  -h, --help             Show this help\n\nCommands:\n  info                   Show server version, API version and limits\n  repos                  List repositories and distributions\n  packages <repo> <codename> [component]\n                         List published packages and pool files\n  upload [target options] <file>...\n                         Upload files, wait for extraction and show the scan\n  uploads                List uploads\n  upload-show <id>       Show upload details, targets, package sets and fixes\n  upload-fix <id> [fix-id...] [--all]\n                         Apply smart fixes inside an upload\n  preview <upload-id> [target/set options]\n                         Create and show a publish preview\n  preview show <preview-id>\n                         Show an existing preview\n  publish [options] [<file>...]\n                         Upload/preview/confirm/publish, or publish an existing\n                         upload (--upload) or preview (--preview)\n  job <job-id> [--follow]\n                         Show a job, optionally polling until it finishes\n  sync list | show <name> | run <name> | packages <name> <pkg>...\n                         Manage and run selective sync jobs\n  repo export <repo> <codename> [--component C]\n  repo clean  <repo> <codename> [--component C] [--confirm C]\n  repo delete <repo> <codename> [--component C] [--confirm C] <item>...\n  repo override <repo> [--yes] <package>...\n                         Repository maintenance and conf/overrides\n  menu                   Open the interactive menu\n\nTarget options (upload, preview, publish):\n  --target <repo|codename[|component]>\n  --repo <name> --codename <name> [--component <name>]\n\nPublish options:\n  --upload <id>          Preview/publish an existing upload\n  --preview <id>         Publish an existing preview\n  --sets <i,j,...>       Explicit package-set indices (default: smart selection)\n  --dry-run              Create/show the preview but do not publish\n  --ack                  Acknowledge warnings (required for non-interactive)\n  --typed <codename>     Confirm same-version replacement (required for\n                         non-interactive replacement)\n  --yes                  Skip the final publish confirmation prompt\n  --target/--repo/--codename/--component  Explicit target when previewing\n\nInteractive use:\n  On a terminal, omitted IDs and arguments use an inline selector: u2191/u2193 to move,\n  Enter to confirm, type to filter, Space to multi-select, or type a number + Enter\n  as a fallback. No full-screen TUI is used. Package selection such as repo delete\n  accepts package names (exact, prefix or substring match) before choosing a version.\n  Running rpp-client without a command opens a menu.\n\nExit codes:\n  0 ok, 1 preview blocked, 2 confirmation required/canceled, 3 config/usage\n  config, 4 usage, 5 API or job failed, 6 network/protocol error\n\nExamples:\n  rpp-client upload hello_1.0-1_amd64.deb\n  rpp-client preview <upload-id> --repo spark --codename trixie\n  rpp-client publish --upload <upload-id>\n  rpp-client publish --preview <preview-id>\n  rpp-client repo delete spark trixie --confirm trixie hello=1.0-1\n"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.help.upload"
+msgid "Usage: rpp-client upload [target options] <file>...\n\nUploads one or more files (up to 64) as multipart to /api/v1/uploads, waits for\nextraction and prints the scan result.\n\nTarget options:\n  --target <repo|codename[|component]>\n  --repo <name> --codename <name> [--component <name>]\n"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.help.uploads"
+msgid "Usage: rpp-client uploads\n\nLists uploads known to the server.\n"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.help.upload_show"
+msgid "Usage: rpp-client upload-show <upload-id>\n\nShows upload metadata, candidate targets, package sets and smart fixes.\n"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.help.upload_fix"
+msgid "Usage: rpp-client upload-fix <upload-id> [fix-id...] [--all]\n\nApplies smart fixes inside the upload directory.  Without fix IDs, all fixes\nmarked selected by the server are applied; --all applies every suggested fix.\n"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.help.preview"
+msgid "Usage:\n  rpp-client preview <upload-id> [target options] [--sets i,j,...]\n  rpp-client preview show <preview-id>\n\nCreates a preview for an upload or shows an existing preview.\n\nTarget options:\n  --target <repo|codename[|component]>\n  --repo <name> --codename <name> [--component <name>]\n  --sets <i,j,...>       Explicit package-set indices (default: smart default)\n"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.help.publish"
+msgid "Usage:\n  rpp-client publish [upload/target/set options] <file>...\n  rpp-client publish --upload <upload-id> [target/set options] [options]\n  rpp-client publish --preview <preview-id> [options]\n\nCombined flow: upload -> preview -> confirmation -> publish -> wait.\nWithout --yes, an interactive terminal is prompted for warnings, replacement\nconfirmation (typing the codename), and the final publish confirmation.\nNon-interactive publishing requires --yes, plus --ack when warnings need\nacknowledgement and --typed <codename> for same-version replacement.\n\nOptions:\n  --upload <id>          Use an existing upload instead of uploading files\n  --preview <id>         Publish an existing preview\n  --target <repo|codename[|component]>\n  --repo <name> --codename <name> [--component <name>]\n  --sets <i,j,...>       Explicit package-set indices\n  --dry-run              Upload and create/show the preview, then stop\n  --ack                  Acknowledge warnings\n  --typed <codename>     Confirm same-version replacement\n  --yes                  Skip the final confirmation prompt\n  --non-interactive      Never prompt on stdin (alias: --script); requires\n                         --ack/--typed/--yes where applicable\n"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.help.job"
+msgid "Usage: rpp-client job <job-id> [--follow]\n\nShows a job.  With --follow, polls until state is done or failed and streams\nnew log output to stderr.\n"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.help.sync"
+msgid "Usage:\n  rpp-client sync list\n  rpp-client sync show <name>\n  rpp-client sync packages <name> <package>...\n  rpp-client sync run <name>\n\nSelective sync jobs are configured as [[sync]] in the server's config.toml.\n`sync packages` replaces the package list (use name=version to pin a version).\n`sync run` starts the job, waits for completion and shows the resulting upload.\n"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.help.repos"
+msgid "Usage: rpp-client repos\n\nLists configured repositories and distributions.\n"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.help.packages"
+msgid "Usage: rpp-client packages <repo> <codename> [component]\n\nLists published packages and pool files for a repository component.  If\ncomponent is omitted, the distribution's first component is used.\n"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.help.repo"
+msgid "Usage:\n  rpp-client repo export <repo> <codename> [--component C]\n  rpp-client repo clean  <repo> <codename> [--component C] [--confirm C]\n  rpp-client repo delete <repo> <codename> [--component C] [--confirm C] <item>...\n  rpp-client repo override <repo> [--yes] <package>...\n\nMaintenance operations run asynchronously on the server.\n`export` needs no confirmation.  `clean` and `delete` require typing the\ncodename; interactive terminals prompt for it, non-interactive use requires\n--confirm <codename>.  `repo override` appends missing conf/overrides entries\nand prompts for confirmation unless --yes is given.\n\nDelete item syntax: [deb:|src:|source:]NAME[=VERSION]\n  hello=1.0-1          delete binary package hello version 1.0-1\n  hello                delete all versions of binary package hello\n  src:hello=1.0-1      delete source package hello version 1.0-1\n"
+msgstr ""
+
+#: src/i18n.cpp
+msgctxt "c.help.info"
+msgid "Usage: rpp-client info\n\nShows server version, API version, features and limits.\n"
+msgstr ""

@@ -1,9 +1,17 @@
 cmake_minimum_required(VERSION 3.16)
-project(rpp-release-tool VERSION 0.6.8 LANGUAGES CXX)
+project(rpp-release-tool VERSION 0.7.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+include(GNUInstallDirs)
+
+# Runtime PO catalogs: the build tree points at the checked-out po/ directory,
+# installed binaries fall back to the shared data directories below.
+set(RPP_SOURCE_PO_DIR "${CMAKE_CURRENT_SOURCE_DIR}/po")
+set(RPP_SERVER_PO_DIR "${CMAKE_INSTALL_FULL_DATADIR}/rpp-release-tool/po")
+set(RPP_CLIENT_PO_DIR "${CMAKE_INSTALL_FULL_DATADIR}/rpp-client/po")
 
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
@@ -55,6 +63,9 @@ add_library(rpp_core STATIC
 )
 target_include_directories(rpp_core PUBLIC src)
 target_link_libraries(rpp_core PUBLIC tomlplusplus::tomlplusplus)
+target_compile_definitions(rpp_core PRIVATE
+  RPP_PO_DIR="${RPP_SOURCE_PO_DIR}"
+  RPP_INSTALL_PO_DIR="${RPP_SERVER_PO_DIR}")
 
 # --- optional browser UI ----------------------------------------------------
 # libmicrohttpd provides the HTTP server, libarchive does safe tar/zip
@@ -130,6 +141,9 @@ add_library(rpp_client_core STATIC
 )
 target_include_directories(rpp_client_core PUBLIC src)
 target_link_libraries(rpp_client_core PUBLIC rpp_json tomlplusplus::tomlplusplus)
+target_compile_definitions(rpp_client_core PRIVATE
+  RPP_PO_DIR="${RPP_SOURCE_PO_DIR}"
+  RPP_INSTALL_PO_DIR="${RPP_CLIENT_PO_DIR}")
 
 add_executable(rpp-client
   src/client/main.cpp
@@ -158,13 +172,18 @@ if(RPP_HAVE_WEB)
 endif()
 
 # --- install / packaging ----------------------------------------------------
-include(GNUInstallDirs)
 install(TARGETS rpp-release-tool RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(TARGETS rpp-client RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES README.md LICENSE docs/api-v1.md
+install(FILES README.md LICENSE docs/api-v1.md docs/translating.md
         DESTINATION ${CMAKE_INSTALL_DOCDIR})
 install(FILES docs/client.md
         DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/doc/rpp-client)
+install(DIRECTORY po/ DESTINATION ${CMAKE_INSTALL_DATADIR}/rpp-release-tool/po
+        FILES_MATCHING PATTERN "*.po")
+install(FILES docs/translating.md
+        DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/doc/rpp-client)
+install(DIRECTORY po/ DESTINATION ${CMAKE_INSTALL_DATADIR}/rpp-client/po
+        FILES_MATCHING PATTERN "*.po")
 install(FILES examples/client.toml
         DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/doc/rpp-client/examples)
 install(FILES examples/config.toml

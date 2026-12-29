@@ -15,7 +15,7 @@ _rpp_release_tool() {
     --config) _files; return ;;
     --sync-dir) _directories; return ;;
     --detail) _values 'detail level' summary normal full; return ;;
-    --lang) _values 'language' zh-CN en-US; return ;;
+    --lang) _values 'language' zh-CN en-US auto; return ;;
     --repo|--codename|--component|--listen|--depth|--sync) return ;;
   esac
 

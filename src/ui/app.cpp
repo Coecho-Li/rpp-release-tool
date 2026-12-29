@@ -234,6 +234,29 @@ void set_language(App& a, Lang l) {
   a.cfg.ui.language = lang_code(l);
 }
 
+std::vector<std::string> language_choices() {
+  return supported_language_codes();
+}
+
+void cycle_language(App& a) {
+  std::vector<Lang> langs;
+  for (const std::string& code : supported_language_codes()) {
+    if (code == "auto") continue;
+    bool ok = false;
+    Lang l = parse_lang(code, &ok);
+    if (ok) langs.push_back(l);
+  }
+  if (langs.empty()) return;
+  auto it = std::find(langs.begin(), langs.end(), current_lang());
+  if (it == langs.end()) {
+    set_language(a, langs.front());
+  } else {
+    ++it;
+    if (it == langs.end()) it = langs.begin();
+    set_language(a, *it);
+  }
+}
+
 void load_conf(App& a) {
   a.conf = parse_repo_conf(repo_conf_path(current_repo(a)));
 }
@@ -1127,7 +1150,7 @@ void build_fields(App& a) {
     a.fields.push_back(choice_field("detail", "field.detail", {"summary", "normal", "full"}, a.cfg.ui.detail));
     a.fields.push_back(int_field("unchanged_fold", "field.unchanged_fold",
                                  std::to_string(a.cfg.ui.unchanged_fold)));
-    a.fields.push_back(choice_field("language", "field.language", {"auto", "zh-CN", "en-US"},
+    a.fields.push_back(choice_field("language", "field.language", language_choices(),
                                     a.cfg.ui.language));
   } else if (a.tab == 0) {
     repo_fields();
@@ -1152,7 +1175,7 @@ void build_fields(App& a) {
     a.fields.push_back(int_field("unchanged_fold", "field.unchanged_fold",
                                  std::to_string(a.cfg.ui.unchanged_fold)));
     a.fields.push_back(bool_field("show_unchanged", "field.show_unchanged", a.cfg.ui.show_unchanged));
-    a.fields.push_back(choice_field("language", "field.language", {"auto", "zh-CN", "en-US"},
+    a.fields.push_back(choice_field("language", "field.language", language_choices(),
                                     a.cfg.ui.language));
   }
   a.focus = std::min(a.focus, std::max(0, static_cast<int>(a.fields.size()) - 1));
@@ -1876,7 +1899,7 @@ Element render_diff_row(const DiffRow& row, bool selected) {
                  text("  " + trf("diff.pkg_stats", st.changed, st.total)) | dim});
   } else {
     name = text(n.name + (leaf ? "" : "/")) | color(change_color(n.change));
-    if (!n.meta.empty() && current_lang() == Lang::EnUS) name = hbox({name, text("  " + n.meta) | dim});
+    if (!n.meta.empty() && current_lang() != Lang::ZhCN) name = hbox({name, text("  " + n.meta) | dim});
   }
   parts.push_back(name);
   parts.push_back(filler());
@@ -2581,7 +2604,7 @@ bool handle_event(App& a, const Event& e, ScreenInteractive& scr) {
     return true;
   }
   if (!confirming && !browse_typing && e == Event::Character('l')) {
-    set_language(a, current_lang() == Lang::ZhCN ? Lang::EnUS : Lang::ZhCN);
+    cycle_language(a);
     if (a.cfg_exists) {
       std::string err;
       save_config(a.cfg, a.cfg_path, &err);
