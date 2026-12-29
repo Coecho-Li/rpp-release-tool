@@ -124,6 +124,39 @@ Lang parse_lang_or(const std::string& s, Lang fallback) {
   return ok ? l : fallback;
 }
 
+Lang accept_language_or(const std::string& header, Lang fallback) {
+  Lang best = fallback;
+  double best_q = -1.0;
+  std::size_t start = 0;
+  while (start <= header.size()) {
+    std::size_t comma = header.find(',', start);
+    std::string item = header.substr(
+        start, comma == std::string::npos ? std::string::npos : comma - start);
+    double q = 1.0;
+    std::size_t semi = item.find(';');
+    std::string tag = item;
+    if (semi != std::string::npos) {
+      tag = item.substr(0, semi);
+      std::string rest = item.substr(semi + 1);
+      std::size_t qpos = rest.find("q=");
+      if (qpos != std::string::npos) {
+        char* end = nullptr;
+        double parsed = std::strtod(rest.c_str() + qpos + 2, &end);
+        if (end != rest.c_str() + qpos + 2) q = parsed;
+      }
+    }
+    bool ok = false;
+    Lang candidate = parse_lang(tag, &ok);
+    if (ok && q > 0.0 && q > best_q) {
+      best = candidate;
+      best_q = q;
+    }
+    if (comma == std::string::npos) break;
+    start = comma + 1;
+  }
+  return best;
+}
+
 Lang request_lang(Server& s, Req& req, MHD_Connection* c) {
   auto it = req.query.find("lang");
   if (it != req.query.end()) return parse_lang_or(it->second, s.default_lang);
@@ -139,6 +172,8 @@ Lang request_lang(Server& s, Req& req, MHD_Connection* c) {
     if (semi == std::string::npos) break;
     pos = semi + 1;
   }
+  const std::string accept = get_header(c, "Accept-Language");
+  if (!accept.empty()) return accept_language_or(accept, s.default_lang);
   return s.default_lang;
 }
 
@@ -198,7 +233,7 @@ void send_response(MHD_Connection* c, Resp& r, Lang lang) {
   MHD_add_response_header(resp, "Content-Security-Policy",
                           "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
                           "script-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
-  std::string cookie = std::string("rpp_lang=") + (lang == Lang::ZhCN ? "zh" : "en") +
+  std::string cookie = std::string("rpp_lang=") + lang_code(lang) +
                        "; Path=/; HttpOnly; SameSite=Lax";
   MHD_add_response_header(resp, "Set-Cookie", cookie.c_str());
   for (const auto& [k, v] : r.headers) MHD_add_response_header(resp, k.c_str(), v.c_str());

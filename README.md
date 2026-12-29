@@ -1,10 +1,10 @@
 # rpp-release-tool
 
-版本：**0.6.8**
+版本：**0.7.0**
 
 reprepro 的**发布前置闸门**：扫描产物目录（默认向下 3 级，可识别按扩展名分目录的发布包；扫描结果按 `Source`/`Version` 自动归类成多个包） → 校验 `.deb` / `.dsc` → 预检目标仓库 → 预览变更树 → 确认 → 真正执行 reprepro → 发布后核对。
 
-TUI 基于 FTXUI，配置用 TOML（默认 `~/.config/rpp-release-tool/config.toml`），界面支持 **zh-CN / en-US**。
+TUI 基于 FTXUI，配置用 TOML（默认 `~/.config/rpp-release-tool/config.toml`），界面内置英文源与中文（**en-US / zh-CN**），并通过 `po/*.po` 动态加载其他语言（Weblate 管理，见 [`docs/translating.md`](docs/translating.md)）。
 
 ---
 
@@ -72,13 +72,13 @@ bash scripts/make-repo-tar.sh build-out dist
 
 输出：
 
-- `rpp-release-tool_0.6.8_<arch>.deb`：服务端，安装 `/usr/bin/rpp-release-tool`、文档与示例配置（`/usr/share/doc/rpp-release-tool/`，示例配置为 `examples/config.toml`），以及 bash/zsh/fish 自动补全（`/usr/share/bash-completion/completions/rpp-release-tool`、`/usr/share/zsh/vendor-completions/_rpp-release-tool`、`/usr/share/fish/vendor_completions.d/rpp-release-tool.fish`）；安装/升级时自动检测已运行的 systemd 部署：活动 socket 存在时只重启 socket，否则活动 service 存在时重启 service，均未部署则跳过。
-- `rpp-client_0.6.8_<arch>.deb`：客户端，安装 `/usr/bin/rpp-client`、文档与示例配置（`/usr/share/doc/rpp-client/`，示例配置为 `examples/client.toml`），以及 bash/zsh/fish 自动补全（`/usr/share/bash-completion/completions/rpp-client`、`/usr/share/zsh/vendor-completions/_rpp-client`、`/usr/share/fish/vendor_completions.d/rpp-client.fish`）；可按需单独安装，不会强制安装服务端。
-- `rpp-release-tool-0.6.8-linux-<arch>`、`rpp-client-0.6.8-linux-<arch>`：原始二进制（dh_strip 已 strip）。
-- `rpp-release-tool_0.6.8_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
-- `rpp-release-tool-0.6.8-repo.tar`：**不压缩**，包含：
+- `rpp-release-tool_0.7.0_<arch>.deb`：服务端，安装 `/usr/bin/rpp-release-tool`、文档与示例配置（`/usr/share/doc/rpp-release-tool/`，示例配置为 `examples/config.toml`），以及 bash/zsh/fish 自动补全（`/usr/share/bash-completion/completions/rpp-release-tool`、`/usr/share/zsh/vendor-completions/_rpp-release-tool`、`/usr/share/fish/vendor_completions.d/rpp-release-tool.fish`）；安装/升级时自动检测已运行的 systemd 部署：活动 socket 存在时只重启 socket，否则活动 service 存在时重启 service，均未部署则跳过。
+- `rpp-client_0.7.0_<arch>.deb`：客户端，安装 `/usr/bin/rpp-client`、文档与示例配置（`/usr/share/doc/rpp-client/`，示例配置为 `examples/client.toml`），以及 bash/zsh/fish 自动补全（`/usr/share/bash-completion/completions/rpp-client`、`/usr/share/zsh/vendor-completions/_rpp-client`、`/usr/share/fish/vendor_completions.d/rpp-client.fish`）；可按需单独安装，不会强制安装服务端。
+- `rpp-release-tool-0.7.0-linux-<arch>`、`rpp-client-0.7.0-linux-<arch>`：原始二进制（dh_strip 已 strip）。
+- `rpp-release-tool_0.7.0_all.tar.gz`：**推荐下载**，包含下面 repo tar 的全部内容 + `SHA256SUMS`，一个包同时用于安装和 reprepro 导入。
+- `rpp-release-tool-0.7.0-repo.tar`：**不压缩**，包含：
   - 全部架构的 `.deb`
-  - `rpp-release-tool_0.6.8.dsc` + 源码 `rpp-release-tool_0.6.8.tar.xz`
+  - `rpp-release-tool_0.7.0.dsc` + 源码 `rpp-release-tool_0.7.0.tar.xz`
   - 每个架构的 `.buildinfo`
   
   解包后直接指向该目录，本工具会看到完整源码 + 两个二进制 + buildinfo，不再有 “only .deb / missing .buildinfo” 警告。
@@ -91,7 +91,7 @@ CI（`.github/workflows/ci.yml`）用 matrix 在 Debian trixie 里构建两种�
 | amd64 | `linux/amd64` |
 | arm64 | `linux/arm64`（QEMU） |
 
-每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.6.8-repo.tar`、`rpp-release-tool_0.6.8_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：amd64/arm64 的服务端与客户端 `.deb`（共 4 个）、`rpp-release-tool` 与 `rpp-client` 的原始二进制、repo tar、all tar、校验和文件。
+每个架构用 `dpkg-buildpackage -b` 产出 `.deb` + `.buildinfo` + 原始二进制；amd64 额外用 `dpkg-buildpackage -S` 产出源码包。最后的 `assemble` job 汇总成 `rpp-release-tool-0.7.0-repo.tar`、`rpp-release-tool_0.7.0_all.tar.gz` 和校验和。推送 `v*` 标签时自动创建 GitHub Release，附件为：amd64/arm64 的服务端与客户端 `.deb`（共 4 个）、`rpp-release-tool` 与 `rpp-client` 的原始二进制、repo tar、all tar、校验和文件。
 
 ---
 
@@ -120,7 +120,7 @@ allow_replace  = false               # 允许同版本覆盖（remove + include�
 [ui]
 detail         = "normal"            # summary | normal | full
 unchanged_fold = 15                  # 未变更折叠阈值；-1 不折叠；0 不显示
-language       = "auto"              # auto | zh-CN | en-US
+language       = "auto"              # auto | zh-CN | en-US | 任一已安装的 PO 语言
 
 [web]                                # 仅 --web 使用；可整段省略
 upload_dir     = "~/.local/share/rpp-release-tool/uploads"
@@ -476,7 +476,7 @@ rpp-client repo delete spark trixie --confirm trixie hello=1.0-1
 - 警告需 `--ack`、同版本覆盖需输入 codename（或 `--typed <codename>`），最后发布默认还要确认（`--yes` 跳过）；被拒绝的确认不会消费预览。
 - `repo clean/delete` 需要输入 codename 或 `--confirm <codename>`；`repo override` 追加 `conf/overrides` 默认需要确认，脚本模式用 `--yes`。
 - 发布、同步和维护任务完成/失败时通过 `notify-send` 发 Linux 桌面通知（缺失自动跳过，`--no-notify` 可关闭）。
-- 输出语言自动跟随 locale，可用 `--lang zh-CN|en-US|auto` 或 `client.toml` 的 `language` 覆盖；`rpp-client` 的帮助、提示、错误和表格标签会与语言一致。
+- 输出语言自动跟随 locale，可用 `--lang <code>|auto` 或 `client.toml` 的 `language` 覆盖；可用语言由运行时发现的 `po/*.po` 决定（见 [`docs/translating.md`](docs/translating.md)，Weblate 新增语言后无需重新编译）；`rpp-client` 的帮助、提示、错误和表格标签会与语言一致。
 - 默认配置 `~/.config/rpp-release-tool/client.toml`（`RPP_SERVER`、`--server`、`--config` 可覆盖），`--json` 输出单文档 JSON；默认包提供 bash/zsh/fish 补全。完整命令、配置与退出码见 [`docs/client.md`](docs/client.md)。
 
 ### 非交互（CI）
@@ -552,6 +552,8 @@ ctest --test-dir build --output-on-failure
 - `tests/deb_postinst_smoke.sh`：用假 `systemctl` 验证服务端包 postinst 的部署识别（优先重启活动 socket、否则重启活动 service、未部署不操作、失败不阻断升级；无 systemd 环境跳过）
 - `tests/make_pkg.sh`：可复用的小包生成器
 - `tests/make_fixtures.sh`：生成完整测试矩阵（见下）
+
+翻译维护：修改 `src/i18n.cpp` 的 key→英文源表后运行 `python3 scripts/i18n_extract.py --write-pot` 和 `python3 scripts/i18n_extract.py --check`；PO 文件位于 `po/`，格式与 Weblate 配置见 [`docs/translating.md`](docs/translating.md)。
 
 ### 测试夹具（包 + 仓库变体）
 

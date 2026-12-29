@@ -37,13 +37,13 @@ cp /usr/share/doc/rpp-client/examples/client.toml ~/.config/rpp-release-tool/cli
 ```toml
 [client]
 server = "http://127.0.0.1:8787"
-language = "auto"         # 输出语言: auto / zh-CN / en-US
+language = "auto"         # 输出语言: auto / en-US / zh-CN / 任一已安装的 PO 语言
 notify = true             # 是否发送桌面通知
 show_unchanged = false    # 预览变更树是否显示未变更项
 ```
 
 输出语言默认跟随 `LANGUAGE`/`LC_ALL`/`LANG`（中文 locale 自动使用中文），也可用
-`--lang zh-CN|en-US|auto` 或配置文件的 `language` 覆盖；帮助、交互提示、错误和
+`--lang <code>|auto` 或配置文件的 `language` 覆盖（可用语言由运行时发现的 `po/*.po` 决定）；帮助、交互提示、错误和
 表格会保持一致。
 
 ## Shell 自动补全
@@ -65,7 +65,7 @@ deb 包会自动安装 bash、zsh、fish 补全文件，重开 shell 即可使�
 ```text
 -s, --server <url>     服务端地址
 -c, --config <path>    客户端配置文件
-    --lang <code>      输出语言: zh-CN|en-US|auto
+    --lang <code>      输出语言: auto 或已安装的 PO 语言（如 zh-CN、en-US）
     --json             在 stdout 输出单个 JSON 文档（错误 JSON 写入 stderr）
     --no-notify        禁用桌面通知
 -q, --quiet            不输出上传/任务进度和流式日志

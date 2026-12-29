@@ -54,7 +54,8 @@ jobs:
               apt-get install -y --no-install-recommends \
                 build-essential cmake libftxui-dev libtomlplusplus-dev \
                 libmicrohttpd-dev libarchive-dev \
-                dpkg-dev debhelper fakeroot file xz-utils ccache
+                dpkg-dev debhelper fakeroot file xz-utils ccache python3
+              python3 scripts/i18n_extract.py --check
               # ccache masquerade mode: debhelper calls plain gcc/g++ from PATH.
               mkdir -p /tmp/ccache-bin
               for tool in gcc g++ cc c++; do

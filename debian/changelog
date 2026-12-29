@@ -1,3 +1,14 @@
+rpp-release-tool (0.7.0) trixie; urgency=medium
+
+  * 将界面文案迁移到 gettext PO：源码保留稳定 key 与英文源文本，运行时从
+    po/<locale>.po 加载翻译，支持 Weblate 新增语言而无需重新编译。
+  * TUI、Web UI、API 与 rpp-client 改为动态发现 PO 语言，并支持 Accept-Language
+    协商；新增 docs/translating.md。
+  * 新增 scripts/i18n_extract.py、po/rpp-release-tool.pot 与 po/zh_CN.po，CI
+    校验翻译目录。
+
+ -- Coecho Li <jianyin@sparkorg.dpdns.org>  Tue, 29 Dec 2026 23:30:00 +0800
+
 rpp-release-tool (0.6.8) trixie; urgency=medium
 
   * 修正包元数据中的维护者身份：Maintainer/Contact/Vendor、LICENSE 与

@@ -3,3 +3,4 @@ usr/share/doc/rpp-client
 usr/share/bash-completion/completions/rpp-client
 usr/share/zsh/vendor-completions/_rpp-client
 usr/share/fish/vendor_completions.d/rpp-client.fish
+usr/share/rpp-client/po

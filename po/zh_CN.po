@@ -1,0 +1,4634 @@
+# rpp-release-tool translations (zh_CN).
+# Copyright (C) 2026 rpp-release-tool contributors
+# This file is distributed under the same license as the project.
+#
+# Generated initially from the source table; Weblate maintains this file.
+msgid ""
+msgstr ""
+"Project-Id-Version: rpp-release-tool 0.7.0\n"
+"Report-Msgid-Bugs-To: https://github.com/Coecho-Li/rpp-release-tool/issues\n"
+"POT-Creation-Date: 2026-12-29 00:00+0000\n"
+"PO-Revision-Date: 2026-12-29 00:00+0000\n"
+"Last-Translator: Chinese (Simplified) <i18n-zh@sparkorg.dpdns.org>\n"
+"Language-Team: Chinese (Simplified) <i18n-zh@sparkorg.dpdns.org>\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: scripts/i18n_extract.py\n"
+
+#: src/i18n.cpp
+msgctxt "app.title"
+msgid "rpp release gate"
+msgstr "rpp 发布闸门"
+
+#: src/i18n.cpp
+msgctxt "app.subtitle"
+msgid "preflight checks and publishing for reprepro"
+msgstr "reprepro 发布前置检查与执行"
+
+#: src/i18n.cpp
+msgctxt "nav.quit"
+msgid "[q] quit"
+msgstr "[q] 退出"
+
+#: src/i18n.cpp
+msgctxt "nav.back"
+msgid "[esc] back"
+msgstr "[esc] 返回"
+
+#: src/i18n.cpp
+msgctxt "nav.next"
+msgid "[enter] next"
+msgstr "[enter] 继续"
+
+#: src/i18n.cpp
+msgctxt "nav.rescan"
+msgid "[r] rescan"
+msgstr "[r] 重新扫描"
+
+#: src/i18n.cpp
+msgctxt "nav.settings"
+msgid "[s] settings"
+msgstr "[s] 设置"
+
+#: src/i18n.cpp
+msgctxt "nav.repo"
+msgid "[t] change repo"
+msgstr "[t] 换仓库"
+
+#: src/i18n.cpp
+msgctxt "nav.copy"
+msgid "[p] copy commands"
+msgstr "[p] 复制命令"
+
+#: src/i18n.cpp
+msgctxt "nav.run"
+msgid "[y] execute"
+msgstr "[y] 执行"
+
+#: src/i18n.cpp
+msgctxt "nav.help"
+msgid "[?] help"
+msgstr "[?] 帮助"
+
+#: src/i18n.cpp
+msgctxt "nav.publish"
+msgid "[y] publish"
+msgstr "[y] 发布"
+
+#: src/i18n.cpp
+msgctxt "nav.lang"
+msgid "[l] switch language"
+msgstr "[l] 切换语言"
+
+#: src/i18n.cpp
+msgctxt "nav.expand"
+msgid "[space] collapse/expand"
+msgstr "[空格] 折叠/展开"
+
+#: src/i18n.cpp
+msgctxt "nav.unchanged"
+msgid "[u] show/hide unchanged"
+msgstr "[u] 显示/隐藏未变更"
+
+#: src/i18n.cpp
+msgctxt "nav.updown"
+msgid "[up/down] move"
+msgstr "[↑/↓] 移动"
+
+#: src/i18n.cpp
+msgctxt "nav.leftright"
+msgid "[left/right] switch"
+msgstr "[←/→] 切换"
+
+#: src/i18n.cpp
+msgctxt "nav.add"
+msgid "[a] add"
+msgstr "[a] 新增"
+
+#: src/i18n.cpp
+msgctxt "nav.del"
+msgid "[d] delete"
+msgstr "[d] 删除"
+
+#: src/i18n.cpp
+msgctxt "nav.save"
+msgid "[ctrl+s] save"
+msgstr "[ctrl+s] 保存"
+
+#: src/i18n.cpp
+msgctxt "nav.discard"
+msgid "[esc] discard"
+msgstr "[esc] 放弃"
+
+#: src/i18n.cpp
+msgctxt "hint.esc"
+msgid "Esc back"
+msgstr "Esc 返回"
+
+#: src/i18n.cpp
+msgctxt "hint.move"
+msgid "↑/↓ move"
+msgstr "↑/↓ 移动"
+
+#: src/i18n.cpp
+msgctxt "hint.enter_open"
+msgid "Enter open"
+msgstr "Enter 进入"
+
+#: src/i18n.cpp
+msgctxt "hint.enter_select"
+msgid "Enter select"
+msgstr "Enter 选择"
+
+#: src/i18n.cpp
+msgctxt "hint.enter_next"
+msgid "Enter next"
+msgstr "Enter 继续"
+
+#: src/i18n.cpp
+msgctxt "hint.enter_confirm"
+msgid "Enter confirm"
+msgstr "Enter 确认"
+
+#: src/i18n.cpp
+msgctxt "hint.scroll_log"
+msgid "↑/↓ scroll log"
+msgstr "↑/↓ 滚动日志"
+
+#: src/i18n.cpp
+msgctxt "hint.enter_done"
+msgid "Enter done"
+msgstr "Enter 完成"
+
+#: src/i18n.cpp
+msgctxt "hint.save"
+msgid "Ctrl+S save"
+msgstr "Ctrl+S 保存"
+
+#: src/i18n.cpp
+msgctxt "hint.tab"
+msgid "Tab switch"
+msgstr "Tab 切页"
+
+#: src/i18n.cpp
+msgctxt "hint.help"
+msgid "? help"
+msgstr "? 帮助"
+
+#: src/i18n.cpp
+msgctxt "hint.quit"
+msgid "q quit"
+msgstr "q 退出"
+
+#: src/i18n.cpp
+msgctxt "hint.details"
+msgid "v details"
+msgstr "v 详情"
+
+#: src/i18n.cpp
+msgctxt "nav.tabs"
+msgid "[tab] switch tab"
+msgstr "[tab] 切换标签页"
+
+#: src/i18n.cpp
+msgctxt "nav.choice"
+msgid "[space] cycle option"
+msgstr "[空格] 切换选项"
+
+#: src/i18n.cpp
+msgctxt "nav.settings.repo"
+msgid "[ctrl+a] add repo  [ctrl+d] delete repo"
+msgstr "[ctrl+a] 新增仓库  [ctrl+d] 删除仓库"
+
+#: src/i18n.cpp
+msgctxt "nav.settings.prevnext"
+msgid "[/] switch repo"
+msgstr "[/] 切换仓库"
+
+#: src/i18n.cpp
+msgctxt "common.yes"
+msgid "yes"
+msgstr "是"
+
+#: src/i18n.cpp
+msgctxt "common.no"
+msgid "no"
+msgstr "否"
+
+#: src/i18n.cpp
+msgctxt "common.ok"
+msgid "ok"
+msgstr "通过"
+
+#: src/i18n.cpp
+msgctxt "common.warn"
+msgid "warning"
+msgstr "警告"
+
+#: src/i18n.cpp
+msgctxt "common.error"
+msgid "error"
+msgstr "错误"
+
+#: src/i18n.cpp
+msgctxt "common.none"
+msgid "none"
+msgstr "无"
+
+#: src/i18n.cpp
+msgctxt "common.auto"
+msgid "auto"
+msgstr "自动"
+
+#: src/i18n.cpp
+msgctxt "common.unknown"
+msgid "unknown"
+msgstr "未知"
+
+#: src/i18n.cpp
+msgctxt "common.enabled"
+msgid "enabled"
+msgstr "启用"
+
+#: src/i18n.cpp
+msgctxt "common.disabled"
+msgid "disabled"
+msgstr "禁用"
+
+#: src/i18n.cpp
+msgctxt "common.na"
+msgid "—"
+msgstr "—"
+
+#: src/i18n.cpp
+msgctxt "common.line"
+msgid "line {}"
+msgstr "第 {} 行"
+
+#: src/i18n.cpp
+msgctxt "common.bytes"
+msgid "{} B"
+msgstr "{} B"
+
+#: src/i18n.cpp
+msgctxt "common.mb"
+msgid "{} MB"
+msgstr "{} MB"
+
+#: src/i18n.cpp
+msgctxt "field.name"
+msgid "name"
+msgstr "名称"
+
+#: src/i18n.cpp
+msgctxt "field.base"
+msgid "repository base (reprepro -b)"
+msgstr "仓库根目录 (reprepro -b)"
+
+#: src/i18n.cpp
+msgctxt "field.conf"
+msgid "reprepro config (conf/distributions)"
+msgstr "reprepro 配置 (conf/distributions)"
+
+#: src/i18n.cpp
+msgctxt "field.codename"
+msgid "codename"
+msgstr "codename"
+
+#: src/i18n.cpp
+msgctxt "field.component"
+msgid "component"
+msgstr "component"
+
+#: src/i18n.cpp
+msgctxt "field.architectures"
+msgid "target architectures (space separated)"
+msgstr "目标架构 (空格分隔)"
+
+#: src/i18n.cpp
+msgctxt "field.incoming"
+msgid "incoming directory (optional)"
+msgstr "incoming 目录 (可选)"
+
+#: src/i18n.cpp
+msgctxt "field.artifacts"
+msgid "artifacts directory"
+msgstr "产物目录"
+
+#: src/i18n.cpp
+msgctxt "field.scan_depth"
+msgid "scan depth (0 unlimited, 1 top level only)"
+msgstr "扫描深度（0 不限，1 只看顶层）"
+
+#: src/i18n.cpp
+msgctxt "field.detail"
+msgid "detail level"
+msgstr "详细程度"
+
+#: src/i18n.cpp
+msgctxt "field.unchanged_fold"
+msgid "unchanged fold threshold (-1 never, 0 hide)"
+msgstr "未变更折叠阈值 (-1 不折叠, 0 不显示)"
+
+#: src/i18n.cpp
+msgctxt "field.show_unchanged"
+msgid "show unchanged entries by default"
+msgstr "默认显示未变更项"
+
+#: src/i18n.cpp
+msgctxt "field.language"
+msgid "language"
+msgstr "语言"
+
+#: src/i18n.cpp
+msgctxt "field.require_both"
+msgid "confirm when .deb/.dsc is missing"
+msgstr "缺 .deb/.dsc 时弹窗确认"
+
+#: src/i18n.cpp
+msgctxt "field.missing_arch"
+msgid "when an architecture is missing"
+msgstr "缺架构时"
+
+#: src/i18n.cpp
+msgctxt "field.buildinfo"
+msgid "when .buildinfo is missing"
+msgstr "缺 .buildinfo 时"
+
+#: src/i18n.cpp
+msgctxt "field.sha256"
+msgid "when sha256 mismatches"
+msgstr "sha256 校验失败时"
+
+#: src/i18n.cpp
+msgctxt "field.distribution"
+msgid "when Distribution does not match"
+msgstr "Distribution 不匹配时"
+
+#: src/i18n.cpp
+msgctxt "field.allow_replace"
+msgid "allow replacing existing versions"
+msgstr "允许覆盖已有版本 (remove + include)"
+
+#: src/i18n.cpp
+msgctxt "config.title"
+msgid "Configure reprepro repository"
+msgstr "配置 reprepro 仓库"
+
+#: src/i18n.cpp
+msgctxt "config.missing"
+msgid "No config file yet. Fill in the repository first."
+msgstr "还没有配置文件，先把仓库信息填好"
+
+#: src/i18n.cpp
+msgctxt "config.invalid"
+msgid "The config file cannot be read. Fix it here."
+msgstr "配置文件无法读取，请在这里修正"
+
+#: src/i18n.cpp
+msgctxt "config.first_hint"
+msgid "Saved to {}"
+msgstr "保存后写入 {}"
+
+#: src/i18n.cpp
+msgctxt "config.save_hint"
+msgid "[ctrl+s] save and continue"
+msgstr "[ctrl+s] 保存并继续"
+
+#: src/i18n.cpp
+msgctxt "config.saved"
+msgid "Config saved to {}"
+msgstr "配置已保存到 {}"
+
+#: src/i18n.cpp
+msgctxt "config.save_failed"
+msgid "Save failed: {}"
+msgstr "保存失败: {}"
+
+#: src/i18n.cpp
+msgctxt "config.need_repo"
+msgid "At least one repository is required"
+msgstr "至少需要配置一个仓库"
+
+#: src/i18n.cpp
+msgctxt "config.need_field"
+msgid "{} must not be empty"
+msgstr "{} 不能为空"
+
+#: src/i18n.cpp
+msgctxt "config.sync_need_field"
+msgid "sync job field {} must not be empty"
+msgstr "同步任务字段 {} 不能为空"
+
+#: src/i18n.cpp
+msgctxt "config.sync_duplicate"
+msgid "duplicate sync job name: {}"
+msgstr "同步任务名称重复: {}"
+
+#: src/i18n.cpp
+msgctxt "config.sync_need_packages"
+msgid "sync job {} has no packages"
+msgstr "同步任务 {} 没有配置任何包"
+
+#: src/i18n.cpp
+msgctxt "config.sync_unknown_repo"
+msgid "sync job {} targets an unknown repository: {}"
+msgstr "同步任务 {} 指向未知仓库: {}"
+
+#: src/i18n.cpp
+msgctxt "config.repo_conf_error"
+msgid "cannot read repository config {}: {}"
+msgstr "无法读取仓库配置 {}: {}"
+
+#: src/i18n.cpp
+msgctxt "config.repo_conf_empty"
+msgid "no Codename in repository config {}"
+msgstr "仓库配置 {} 里没有 Codename"
+
+#: src/i18n.cpp
+msgctxt "config.auto_hint"
+msgid "codename / component / architectures are read from conf/distributions on every run and never stored; name defaults to the repository directory name"
+msgstr "codename / component / 架构每次从 conf/distributions 读取，不写入配置；name 留空时用仓库目录名"
+
+#: src/i18n.cpp
+msgctxt "config.policy_hint"
+msgid "warn = warn (missing arch is confirmed); error = block; ignore = skip"
+msgstr "warn = 提示（缺架构在确认页确认）；error = 阻塞；ignore = 忽略"
+
+#: src/i18n.cpp
+msgctxt "config.base_missing"
+msgid "Repository base does not exist: {}"
+msgstr "仓库目录不存在: {}"
+
+#: src/i18n.cpp
+msgctxt "config.conf_missing"
+msgid "reprepro config not found: {}"
+msgstr "找不到 reprepro 配置: {}"
+
+#: src/i18n.cpp
+msgctxt "config.conf_ok"
+msgid "Config parsed: {} codename(s)"
+msgstr "配置可解析：{} 个 codename"
+
+#: src/i18n.cpp
+msgctxt "config.conf_bad"
+msgid "Config parse failed: {}"
+msgstr "配置解析失败: {}"
+
+#: src/i18n.cpp
+msgctxt "config.arch_hint"
+msgid "actual values come from distributions"
+msgstr "从 distributions 读取实际值"
+
+#: src/i18n.cpp
+msgctxt "home.title"
+msgid "Home"
+msgstr "主页"
+
+#: src/i18n.cpp
+msgctxt "home.upload"
+msgid "Upload / update packages"
+msgstr "上传 / 更新包"
+
+#: src/i18n.cpp
+msgctxt "home.upload.desc"
+msgid "pick target and local packages, preview, then publish"
+msgstr "选择目标仓库和本地包，预览变更后发布"
+
+#: src/i18n.cpp
+msgctxt "home.manage"
+msgid "Manage published packages"
+msgstr "管理已发布包"
+
+#: src/i18n.cpp
+msgctxt "home.manage.desc"
+msgid "delete packages, re-export indices, clean unreferenced files"
+msgstr "删除包、重新导出索引、清理未引用文件"
+
+#: src/i18n.cpp
+msgctxt "home.repo_settings"
+msgid "Repository settings"
+msgstr "编辑仓库设置"
+
+#: src/i18n.cpp
+msgctxt "home.repo_settings.desc"
+msgid "repositories, paths, publish policy"
+msgstr "仓库、路径、发布策略"
+
+#: src/i18n.cpp
+msgctxt "home.settings"
+msgid "Settings"
+msgstr "设置"
+
+#: src/i18n.cpp
+msgctxt "home.settings.desc"
+msgid "repositories, paths, publish policy, interface"
+msgstr "仓库、路径、发布策略、界面"
+
+#: src/i18n.cpp
+msgctxt "home.sync"
+msgid "Sync external source"
+msgstr "同步外部源"
+
+#: src/i18n.cpp
+msgctxt "home.sync.desc"
+msgid "fetch only a few named packages from a configured external apt source"
+msgstr "从配置的外部 apt 源只下载指定的几个包"
+
+#: src/i18n.cpp
+msgctxt "home.config"
+msgid "config"
+msgstr "配置"
+
+#: src/i18n.cpp
+msgctxt "home.artifacts"
+msgid "artifacts"
+msgstr "产物目录"
+
+#: src/i18n.cpp
+msgctxt "home.no_config"
+msgid "no config yet; fill in the repository settings first"
+msgstr "还没有配置文件，先在设置里填写仓库信息"
+
+#: src/i18n.cpp
+msgctxt "repo.purpose.upload"
+msgid "upload / update"
+msgstr "上传 / 更新"
+
+#: src/i18n.cpp
+msgctxt "repo.purpose.maint"
+msgid "manage published packages"
+msgstr "管理已发布包"
+
+#: src/i18n.cpp
+msgctxt "repo.title"
+msgid "Select publish target"
+msgstr "选择发布目标"
+
+#: src/i18n.cpp
+msgctxt "repo.hint"
+msgid "Select a component and press enter"
+msgstr "选中 component 后回车继续"
+
+#: src/i18n.cpp
+msgctxt "repo.empty"
+msgid "No repository configured. Press s for settings."
+msgstr "还没有配置任何仓库，按 s 打开设置"
+
+#: src/i18n.cpp
+msgctxt "repo.conf_error"
+msgid "Cannot read {}: {}"
+msgstr "无法读取 {}: {}"
+
+#: src/i18n.cpp
+msgctxt "repo.count"
+msgid "{} repository(ies)"
+msgstr "{} 个仓库"
+
+#: src/i18n.cpp
+msgctxt "repo.target"
+msgid "target"
+msgstr "目标"
+
+#: src/i18n.cpp
+msgctxt "repo.archs"
+msgid "architectures"
+msgstr "架构"
+
+#: src/i18n.cpp
+msgctxt "sources.title"
+msgid "Select local package sets"
+msgstr "选择本地包集"
+
+#: src/i18n.cpp
+msgctxt "sources.dir"
+msgid "artifact directory"
+msgstr "产物目录"
+
+#: src/i18n.cpp
+msgctxt "sources.hint"
+msgid "[space] toggle a set, [a] all [i] none, [enter] preview"
+msgstr "[空格] 勾选包集，[a] 全选 [i] 全不选，[enter] 预览"
+
+#: src/i18n.cpp
+msgctxt "sources.hint_group"
+msgid "[enter] expand/collapse group, [space] select/deselect group, [a] all [i] none"
+msgstr "[enter] 展开/折叠分组，[空格] 全选/全不选该分组，[a] 全选 [i] 全不选"
+
+#: src/i18n.cpp
+msgctxt "sources.select_any"
+msgid "select at least one package set"
+msgstr "至少选择一个包集"
+
+#: src/i18n.cpp
+msgctxt "sources.count"
+msgid "{}/{} package set(s) selected"
+msgstr "已选 {}/{} 个包集"
+
+#: src/i18n.cpp
+msgctxt "sources.files"
+msgid "{} .dsc / {} .deb"
+msgstr "{} 个 .dsc / {} 个 .deb"
+
+#: src/i18n.cpp
+msgctxt "sources.empty"
+msgid "no publishable .deb / .dsc in this directory"
+msgstr "该目录没有可发布的 .deb / .dsc"
+
+#: src/i18n.cpp
+msgctxt "sources.scan_failed"
+msgid "cannot scan {}: {}"
+msgstr "无法扫描 {}: {}"
+
+#: src/i18n.cpp
+msgctxt "sources.changes_set"
+msgid "whole upload (.changes)"
+msgstr "整个上传（含 .changes）"
+
+#: src/i18n.cpp
+msgctxt "sources.changes_note"
+msgid "directory contains .changes; publish as a whole"
+msgstr "目录含 .changes，只能整体发布"
+
+#: src/i18n.cpp
+msgctxt "sources.missing_dir"
+msgid "artifact directory does not exist"
+msgstr "产物目录不存在"
+
+#: src/i18n.cpp
+msgctxt "sources.source_tag"
+msgid "source {}"
+msgstr "源码 {}"
+
+#: src/i18n.cpp
+msgctxt "sources.binary_tag"
+msgid "binary {}"
+msgstr "二进制 {}"
+
+#: src/i18n.cpp
+msgctxt "sources.only_source"
+msgid "source only"
+msgstr "仅源码"
+
+#: src/i18n.cpp
+msgctxt "sources.only_binary"
+msgid "binary only"
+msgstr "仅二进制"
+
+#: src/i18n.cpp
+msgctxt "sources.browse"
+msgid "[d] choose directory"
+msgstr "[d] 选择目录"
+
+#: src/i18n.cpp
+msgctxt "sources.archs"
+msgid "architectures"
+msgstr "架构"
+
+#: src/i18n.cpp
+msgctxt "sources.invert"
+msgid "[i] invert"
+msgstr "[i] 反选"
+
+#: src/i18n.cpp
+msgctxt "sources.group.update"
+msgid "upgradable"
+msgstr "可更新"
+
+#: src/i18n.cpp
+msgctxt "sources.group.new"
+msgid "new"
+msgstr "新增"
+
+#: src/i18n.cpp
+msgctxt "sources.group.downgrade"
+msgid "downgrade"
+msgstr "降级"
+
+#: src/i18n.cpp
+msgctxt "sources.group.same"
+msgid "already present"
+msgstr "已存在"
+
+#: src/i18n.cpp
+msgctxt "sources.status.update"
+msgid "update {} → {}"
+msgstr "更新 {} → {}"
+
+#: src/i18n.cpp
+msgctxt "sources.status.new"
+msgid "new"
+msgstr "新增"
+
+#: src/i18n.cpp
+msgctxt "sources.status.downgrade"
+msgid "newer in repository: {}"
+msgstr "仓库版本更高: {}"
+
+#: src/i18n.cpp
+msgctxt "sources.status.same"
+msgid "present {}"
+msgstr "已存在 {}"
+
+#: src/i18n.cpp
+msgctxt "sources.pending"
+msgid "{} package set(s) marked"
+msgstr "待发布: {} 个包集"
+
+#: src/i18n.cpp
+msgctxt "sources.mark_hint"
+msgid "[+/-] mark/unmark, [enter] expand or mark, [g] preview and continue"
+msgstr "[+/-] 标记 / 取消，[enter] 展开或标记，[g] 预览并继续"
+
+#: src/i18n.cpp
+msgctxt "browse.title"
+msgid "Choose artifact directory"
+msgstr "选择产物目录"
+
+#: src/i18n.cpp
+msgctxt "browse.dir"
+msgid "directory"
+msgstr "目录"
+
+#: src/i18n.cpp
+msgctxt "browse.parent"
+msgid ".. (parent)"
+msgstr "..（上级目录）"
+
+#: src/i18n.cpp
+msgctxt "browse.empty"
+msgid "no subdirectories"
+msgstr "没有子目录"
+
+#: src/i18n.cpp
+msgctxt "browse.current"
+msgid "[space] use this directory"
+msgstr "[空格] 使用当前目录"
+
+#: src/i18n.cpp
+msgctxt "browse.artifacts"
+msgid "{} artifact(s)"
+msgstr "{} 个产物"
+
+#: src/i18n.cpp
+msgctxt "browse.filter"
+msgid "filter: {}"
+msgstr "筛选: {}"
+
+#: src/i18n.cpp
+msgctxt "browse.filter_hint"
+msgid "type letters to jump, backspace deletes, esc clears"
+msgstr "输入字母跳转，退格删除，esc 清除筛选"
+
+#: src/i18n.cpp
+msgctxt "browse.no_match"
+msgid "no matching directory"
+msgstr "没有匹配的目录"
+
+#: src/i18n.cpp
+msgctxt "detail.repo_title"
+msgid "Repository details: {}"
+msgstr "仓库详情: {}"
+
+#: src/i18n.cpp
+msgctxt "detail.set_title"
+msgid "Package set: {} {}"
+msgstr "包集详情: {} {}"
+
+#: src/i18n.cpp
+msgctxt "detail.repo"
+msgid "repository"
+msgstr "仓库"
+
+#: src/i18n.cpp
+msgctxt "detail.base"
+msgid "base"
+msgstr "仓库根目录"
+
+#: src/i18n.cpp
+msgctxt "detail.conf"
+msgid "distributions"
+msgstr "distributions"
+
+#: src/i18n.cpp
+msgctxt "detail.codename"
+msgid "codename"
+msgstr "codename"
+
+#: src/i18n.cpp
+msgctxt "detail.component"
+msgid "component"
+msgstr "component"
+
+#: src/i18n.cpp
+msgctxt "detail.archs"
+msgid "architectures"
+msgstr "架构"
+
+#: src/i18n.cpp
+msgctxt "detail.components"
+msgid "components"
+msgstr "components"
+
+#: src/i18n.cpp
+msgctxt "detail.suite"
+msgid "Suite"
+msgstr "Suite"
+
+#: src/i18n.cpp
+msgctxt "detail.sign"
+msgid "SignWith"
+msgstr "SignWith"
+
+#: src/i18n.cpp
+msgctxt "detail.label"
+msgid "Label"
+msgstr "Label"
+
+#: src/i18n.cpp
+msgctxt "detail.origin"
+msgid "Origin"
+msgstr "Origin"
+
+#: src/i18n.cpp
+msgctxt "detail.conf_error"
+msgid "cannot parse distributions"
+msgstr "distributions 解析失败"
+
+#: src/i18n.cpp
+msgctxt "detail.dists"
+msgid "dists directory"
+msgstr "dists 目录"
+
+#: src/i18n.cpp
+msgctxt "detail.inrelease"
+msgid "InRelease"
+msgstr "InRelease"
+
+#: src/i18n.cpp
+msgctxt "detail.dist_dir"
+msgid "index directory"
+msgstr "索引目录"
+
+#: src/i18n.cpp
+msgctxt "detail.present"
+msgid "present"
+msgstr "存在"
+
+#: src/i18n.cpp
+msgctxt "detail.absent"
+msgid "missing"
+msgstr "不存在"
+
+#: src/i18n.cpp
+msgctxt "detail.contents"
+msgid "current repository contents ({} entries)"
+msgstr "当前仓库内容（{} 项）"
+
+#: src/i18n.cpp
+msgctxt "detail.empty"
+msgid "repository is empty"
+msgstr "仓库里还没有包"
+
+#: src/i18n.cpp
+msgctxt "detail.state_error"
+msgid "cannot read repository state: {}"
+msgstr "读取仓库状态失败: {}"
+
+#: src/i18n.cpp
+msgctxt "detail.source"
+msgid "source package"
+msgstr "源码包"
+
+#: src/i18n.cpp
+msgctxt "detail.version"
+msgid "version"
+msgstr "版本"
+
+#: src/i18n.cpp
+msgctxt "detail.dir"
+msgid "artifact directory"
+msgstr "产物目录"
+
+#: src/i18n.cpp
+msgctxt "detail.scene"
+msgid "kind"
+msgstr "类型"
+
+#: src/i18n.cpp
+msgctxt "detail.set_files"
+msgid "files ({})"
+msgstr "文件（{} 个）"
+
+#: src/i18n.cpp
+msgctxt "maint.title"
+msgid "Repository maintenance"
+msgstr "仓库维护"
+
+#: src/i18n.cpp
+msgctxt "maint.hint"
+msgid "[-] mark for deletion   [+] unmark   [enter] expand/mark   [g] preview and run"
+msgstr "[-] 标记删除   [+] 取消   [enter] 展开/标记   [g] 预览并执行"
+
+#: src/i18n.cpp
+msgctxt "maint.target"
+msgid "target"
+msgstr "目标"
+
+#: src/i18n.cpp
+msgctxt "maint.count"
+msgid "{}/{} selected"
+msgstr "已选 {}/{} 项"
+
+#: src/i18n.cpp
+msgctxt "maint.empty"
+msgid "repository is empty"
+msgstr "仓库里没有包"
+
+#: src/i18n.cpp
+msgctxt "maint.source_label"
+msgid "source"
+msgstr "源码"
+
+#: src/i18n.cpp
+msgctxt "maint.binary_label"
+msgid "binary"
+msgstr "二进制"
+
+#: src/i18n.cpp
+msgctxt "maint.source_group"
+msgid "source packages"
+msgstr "源码包"
+
+#: src/i18n.cpp
+msgctxt "maint.binary_group"
+msgid "binary packages"
+msgstr "二进制包"
+
+#: src/i18n.cpp
+msgctxt "maint.pending"
+msgid "{} marked for deletion"
+msgstr "待删除: {} 项"
+
+#: src/i18n.cpp
+msgctxt "maint.mark_hint"
+msgid "[-] mark for deletion, [+] unmark, [enter] expand/mark, [g] preview and run"
+msgstr "[-] 标记删除，[+] 取消，[enter] 展开/标记，[g] 预览并执行"
+
+#: src/i18n.cpp
+msgctxt "maint.no_selection"
+msgid "no package selected"
+msgstr "没有选中任何包"
+
+#: src/i18n.cpp
+msgctxt "maint.delete"
+msgid "delete packages"
+msgstr "删除包"
+
+#: src/i18n.cpp
+msgctxt "maint.export"
+msgid "re-export"
+msgstr "重新导出"
+
+#: src/i18n.cpp
+msgctxt "maint.clean"
+msgid "clean unreferenced files"
+msgstr "清理未引用文件"
+
+#: src/i18n.cpp
+msgctxt "maint.delete_hint"
+msgid "type codename \"{}\" and press enter to delete"
+msgstr "输入 codename「{}」后回车确认删除"
+
+#: src/i18n.cpp
+msgctxt "maint.clean_hint"
+msgid "type codename \"{}\" and press enter to clean"
+msgstr "输入 codename「{}」后回车确认清理"
+
+#: src/i18n.cpp
+msgctxt "maint.export_hint"
+msgid "press y or enter to regenerate indices and sign, esc cancels"
+msgstr "按 y 或回车重新生成索引并签名，esc 取消"
+
+#: src/i18n.cpp
+msgctxt "maint.result_title"
+msgid "maintenance result: {}"
+msgstr "维护结果: {}"
+
+#: src/i18n.cpp
+msgctxt "maint.done"
+msgid "maintenance finished"
+msgstr "维护完成"
+
+#: src/i18n.cpp
+msgctxt "maint.failed"
+msgid "maintenance reported errors; see the output above"
+msgstr "维护过程中有错误，请检查上面的输出"
+
+#: src/i18n.cpp
+msgctxt "maint.will_run"
+msgid "the following commands will run"
+msgstr "将执行以下命令"
+
+#: src/i18n.cpp
+msgctxt "maint.wrong_codename"
+msgid "codename does not match; type it again"
+msgstr "codename 不匹配，请重新输入"
+
+#: src/i18n.cpp
+msgctxt "maint.source_note"
+msgid "note: removing a source also removes its binaries, and removesrc cannot be restricted to a component"
+msgstr "注意：删除源码包会同时删除其二进制包，且 removesrc 不能限定 component"
+
+#: src/i18n.cpp
+msgctxt "browse.error"
+msgid "cannot read {}: {}"
+msgstr "无法读取 {}: {}"
+
+#: src/i18n.cpp
+msgctxt "browse.chosen"
+msgid "directory changed (ctrl+s saves it)"
+msgstr "已切换目录（按 ctrl+s 可写入配置）"
+
+#: src/i18n.cpp
+msgctxt "stage.nothing"
+msgid "nothing selected"
+msgstr "没有选中任何文件"
+
+#: src/i18n.cpp
+msgctxt "stage.copy_failed"
+msgid "staging failed {} -> {}: {}"
+msgstr "暂存失败 {} -> {}: {}"
+
+#: src/i18n.cpp
+msgctxt "stage.duplicate"
+msgid "duplicate file name in the stage: {} ({} and {})"
+msgstr "暂存目录里文件名冲突: {}（{} 与 {}）"
+
+#: src/i18n.cpp
+msgctxt "stage.mkdir_failed"
+msgid "cannot create staging directory {}: {}"
+msgstr "无法创建暂存目录 {}: {}"
+
+#: src/i18n.cpp
+msgctxt "stage.missing"
+msgid "source file disappeared before staging: {}"
+msgstr "暂存前源文件已消失: {}"
+
+#: src/i18n.cpp
+msgctxt "stage.size_mismatch"
+msgid "staged copy size mismatch: {}"
+msgstr "暂存副本大小不一致: {}"
+
+#: src/i18n.cpp
+msgctxt "scan.title"
+msgid "Artifact scan"
+msgstr "产物扫描"
+
+#: src/i18n.cpp
+msgctxt "scan.files"
+msgid "{} .deb / {} .dsc"
+msgstr "{} 个 .deb / {} 个 .dsc"
+
+#: src/i18n.cpp
+msgctxt "scan.scene.both"
+msgid "both .deb and .dsc present"
+msgstr "`.deb` 与 `.dsc` 同时存在"
+
+#: src/i18n.cpp
+msgctxt "scan.scene.binary"
+msgid "only .deb, no .dsc"
+msgstr "只有 .deb，没有 .dsc"
+
+#: src/i18n.cpp
+msgctxt "scan.scene.source"
+msgid "only .dsc, no .deb"
+msgstr "只有 .dsc，没有 .deb"
+
+#: src/i18n.cpp
+msgctxt "scan.scene.empty"
+msgid "no .deb / .dsc in the directory"
+msgstr "目录里没有 .deb / .dsc"
+
+#: src/i18n.cpp
+msgctxt "scan.source_version"
+msgid "source version {}"
+msgstr "源码版本 {}"
+
+#: src/i18n.cpp
+msgctxt "scan.no_source_version"
+msgid "source has no Version field"
+msgstr "源码缺 Version 字段"
+
+#: src/i18n.cpp
+msgctxt "check.deb.declared_missing"
+msgid "{} is listed in the .dsc Binary field but no matching .deb is present"
+msgstr "{} 在 .dsc 的 Binary 里，但没有对应的 .deb"
+
+#: src/i18n.cpp
+msgctxt "check.deb.no_priority"
+msgid "{} has no Priority -> reprepro prints 'No priority given, skipping'"
+msgstr "{} 缺 Priority → reprepro 会 'No priority given, skipping'"
+
+#: src/i18n.cpp
+msgctxt "check.deb.priority_override"
+msgid "{} takes its Priority from conf/overrides ({})"
+msgstr "{} 的 Priority 由 conf/overrides 提供（{}）"
+
+#: src/i18n.cpp
+msgctxt "override.malformed"
+msgid "{} line {} is not <package> <priority> <section>; skipped"
+msgstr "{} 第 {} 行不是 <包名> <优先级> <区块>，已跳过"
+
+#: src/i18n.cpp
+msgctxt "check.dsc.no_priority"
+msgid ".dsc has no Priority (normal for native source packages; reprepro handles it)"
+msgstr ".dsc 缺 Priority（原生源码包常见；reprepro 可正常处理）"
+
+#: src/i18n.cpp
+msgctxt "check.dsc.no_version"
+msgid ".dsc has no Version field"
+msgstr ".dsc 缺 Version 字段"
+
+#: src/i18n.cpp
+msgctxt "check.dsc.no_source"
+msgid ".dsc has no Source field"
+msgstr ".dsc 缺 Source 字段"
+
+#: src/i18n.cpp
+msgctxt "check.dsc.no_files"
+msgid ".dsc has no Files field"
+msgstr ".dsc 缺 Files 字段"
+
+#: src/i18n.cpp
+msgctxt "check.dsc.duplicate"
+msgid "source {} {} has two .dsc files ({} and {}); reprepro can only import one"
+msgstr "源码包 {} {} 有两份 .dsc（{} 与 {}），reprepro 只能收一份"
+
+#: src/i18n.cpp
+msgctxt "check.file.missing"
+msgid "missing file: {}"
+msgstr "缺文件: {}"
+
+#: src/i18n.cpp
+msgctxt "check.file.size"
+msgid "{} size mismatch: declared {}, actual {}"
+msgstr "{} 大小不符：声明 {}，实际 {}"
+
+#: src/i18n.cpp
+msgctxt "check.file.md5"
+msgid "{} md5 mismatch"
+msgstr "{} md5 不符"
+
+#: src/i18n.cpp
+msgctxt "check.file.sha256"
+msgid "{} sha256 mismatch"
+msgstr "{} sha256 不符"
+
+#: src/i18n.cpp
+msgctxt "check.file.ok"
+msgid "{} checksum ok"
+msgstr "{} 校验通过"
+
+#: src/i18n.cpp
+msgctxt "check.file.unlisted"
+msgid "{} exists but is not listed in .dsc; reprepro cannot see it"
+msgstr "{} 在目录里但没进 .dsc，reprepro 收不到"
+
+#: src/i18n.cpp
+msgctxt "check.asc.missing"
+msgid "{} is listed in .dsc but its .asc signature is missing"
+msgstr "{} 已进 .dsc，但磁盘上缺少 .asc 签名"
+
+#: src/i18n.cpp
+msgctxt "check.deb.version"
+msgid "{} version {} != source version {}"
+msgstr "{} 版本 {} ≠ 源码版本 {}"
+
+#: src/i18n.cpp
+msgctxt "check.deb.source"
+msgid "{} Source is {}, which is not among the shipped source packages ({})"
+msgstr "{} 的 Source 是 {}，不在本次源码包里（{}）"
+
+#: src/i18n.cpp
+msgctxt "check.deb.binary"
+msgid "dsc Binary list does not include {}"
+msgstr "dsc 的 Binary 列表里没有 {}"
+
+#: src/i18n.cpp
+msgctxt "check.deb.arch"
+msgid "{} architecture {} is not in the target set"
+msgstr "{} 的架构 {} 不在目标集合内"
+
+#: src/i18n.cpp
+msgctxt "check.deb.all"
+msgid "{} is Architecture: all, written to every architecture index"
+msgstr "{} 是 Architecture: all，写入全部架构索引"
+
+#: src/i18n.cpp
+msgctxt "check.arch.missing"
+msgid "missing a .deb for architecture {}"
+msgstr "缺少架构 {} 的 deb"
+
+#: src/i18n.cpp
+msgctxt "check.arch.missing_source"
+msgid "source {} has no .deb for architecture {}"
+msgstr "源码包 {} 缺少架构 {} 的 deb"
+
+#: src/i18n.cpp
+msgctxt "check.arch.extra"
+msgid "unexpected architecture {} (not in target list)"
+msgstr "多出架构 {}（不在目标列表内）"
+
+#: src/i18n.cpp
+msgctxt "check.arch.extra_source"
+msgid "source {} has an unexpected architecture {} (not in target list)"
+msgstr "源码包 {} 多出架构 {}（不在目标列表内）"
+
+#: src/i18n.cpp
+msgctxt "check.buildinfo.missing"
+msgid "{} has no per-architecture .buildinfo (not required by reprepro)"
+msgstr "{} 缺少该架构的 .buildinfo（reprepro 不要求，仅提示）"
+
+#: src/i18n.cpp
+msgctxt "check.binary.version_drift"
+msgid "binary-only release but {} and {} have different versions"
+msgstr "仅二进制发布，但 {} 与 {} 版本不一致"
+
+#: src/i18n.cpp
+msgctxt "check.binary.source_drift"
+msgid "binary-only release but {} has Source {}"
+msgstr "仅二进制发布，但 {} 的 Source 是 {}"
+
+#: src/i18n.cpp
+msgctxt "check.exists"
+msgid "{} {} ({}) already exists in the repository"
+msgstr "仓库里已有 {} {} ({})"
+
+#: src/i18n.cpp
+msgctxt "check.orphan"
+msgid "{} is not referenced by any .dsc/.deb"
+msgstr "{} 没有被任何 .dsc/.deb 引用"
+
+#: src/i18n.cpp
+msgctxt "pf.conf_missing"
+msgid "reprepro config not found: {}"
+msgstr "reprepro 配置不存在: {}"
+
+#: src/i18n.cpp
+msgctxt "pf.conf_bad"
+msgid "cannot parse reprepro config: {}"
+msgstr "reprepro 配置解析失败: {}"
+
+#: src/i18n.cpp
+msgctxt "pf.codename_ok"
+msgid "codename {} exists"
+msgstr "codename {} 存在"
+
+#: src/i18n.cpp
+msgctxt "pf.codename_missing"
+msgid "codename {} is not in {}"
+msgstr "codename {} 不在 {}"
+
+#: src/i18n.cpp
+msgctxt "pf.component_ok"
+msgid "component {} is available"
+msgstr "组件 {} 可用"
+
+#: src/i18n.cpp
+msgctxt "pf.component_missing"
+msgid "component {} is not in Components of {} (available: {})"
+msgstr "组件 {} 不在 {} 的 Components 里（可选: {}）"
+
+#: src/i18n.cpp
+msgctxt "pf.source_arch_missing"
+msgid "{} does not list 'source' in Architectures; .dsc will be silently skipped"
+msgstr "{} 的 Architectures 缺 source，.dsc 会被静默跳过"
+
+#: src/i18n.cpp
+msgctxt "pf.arch_missing"
+msgid "{} does not enable architecture {}"
+msgstr "{} 的 Architectures 不含 {}"
+
+#: src/i18n.cpp
+msgctxt "pf.arch_ok"
+msgid "architecture {} is enabled"
+msgstr "架构 {} 已启用"
+
+#: src/i18n.cpp
+msgctxt "pf.sign_missing"
+msgid "no secret key for {}"
+msgstr "找不到签名密钥 {} 的私钥"
+
+#: src/i18n.cpp
+msgctxt "pf.sign_none"
+msgid "no SignWith in conf; InRelease will not be signed"
+msgstr "conf 没有 SignWith，InRelease 将不会签名"
+
+#: src/i18n.cpp
+msgctxt "pf.arch_none"
+msgid "conf/distributions declares no Architectures; architecture checks skipped"
+msgstr "conf/distributions 未声明 Architectures，跳过架构检查"
+
+#: src/i18n.cpp
+msgctxt "pf.sign_ok"
+msgid "signing key {} is available"
+msgstr "签名密钥 {} 可用"
+
+#: src/i18n.cpp
+msgctxt "pf.not_writable"
+msgid "{} is not writable by the current user"
+msgstr "{} 当前用户不可写"
+
+#: src/i18n.cpp
+msgctxt "pf.locked"
+msgid "repository database is locked: {}"
+msgstr "仓库数据库被占用: {}"
+
+#: src/i18n.cpp
+msgctxt "pf.lock_ok"
+msgid "repository lock is free"
+msgstr "仓库锁可用"
+
+#: src/i18n.cpp
+msgctxt "pf.space_low"
+msgid "free space {} MB, about to write {} MB"
+msgstr "剩余空间 {} MB，待写入约 {} MB"
+
+#: src/i18n.cpp
+msgctxt "pf.options_missing"
+msgid "no conf/options; assuming the default layout"
+msgstr "没有 conf/options，按默认布局处理"
+
+#: src/i18n.cpp
+msgctxt "pf.options_mismatch"
+msgid "conf/options {} = {}, differs from base"
+msgstr "conf/options 的 {} = {}，与 base 不一致"
+
+#: src/i18n.cpp
+msgctxt "pf.dist_mismatch"
+msgid "{} has Distribution \"{}\" which does not match target {} (the codename is required; unstable / experimental are the only suite-name exceptions)"
+msgstr "{} 的 Distribution「{}」不匹配目标 {}（规范要求 codename；unstable / experimental 例外）"
+
+#: src/i18n.cpp
+msgctxt "pf.dist_ok"
+msgid "Distribution matches target {}"
+msgstr "Distribution 匹配目标 {}"
+
+#: src/i18n.cpp
+msgctxt "pf.warn_only"
+msgid "warning only"
+msgstr "仅警告，不阻塞"
+
+#: src/i18n.cpp
+msgctxt "diff.title"
+msgid "Publish preview"
+msgstr "发布变更预览"
+
+#: src/i18n.cpp
+msgctxt "diff.added"
+msgid "added"
+msgstr "新增"
+
+#: src/i18n.cpp
+msgctxt "diff.modified"
+msgid "modified"
+msgstr "修改"
+
+#: src/i18n.cpp
+msgctxt "diff.deleted"
+msgid "deleted"
+msgstr "删除"
+
+#: src/i18n.cpp
+msgctxt "diff.unchanged"
+msgid "unchanged"
+msgstr "未变更"
+
+#: src/i18n.cpp
+msgctxt "diff.fold"
+msgid "... {} unchanged   [u] expand"
+msgstr "… 未更改 {} 项   [u] 展开"
+
+#: src/i18n.cpp
+msgctxt "diff.no_changes"
+msgid "Already in the repository; this publish changes nothing"
+msgstr "该版本已在仓库里，本次发布不会产生任何变更"
+
+#: src/i18n.cpp
+msgctxt "diff.summary"
+msgid "{} version {} · {} changed / {} total"
+msgstr "{} 版本 {} · 变更 {} / 共 {} 项"
+
+#: src/i18n.cpp
+msgctxt "diff.pkg_stats"
+msgid "{} changed / {} total"
+msgstr "变更 {} / 共 {} 项"
+
+#: src/i18n.cpp
+msgctxt "diff.index.new"
+msgid "[index] {} {} new"
+msgstr "[index] {} {} 新增"
+
+#: src/i18n.cpp
+msgctxt "diff.index.same"
+msgid "[index] {} {} exists"
+msgstr "[index] {} {} 已存在"
+
+#: src/i18n.cpp
+msgctxt "diff.legend"
+msgid "+ added   * modified   · unchanged"
+msgstr "+ 新增   * 修改   · 未变更"
+
+#: src/i18n.cpp
+msgctxt "diff.target"
+msgid "target: {}/{}/{}"
+msgstr "目标: {}/{}/{}"
+
+#: src/i18n.cpp
+msgctxt "preview.all_ok"
+msgid "all checks passed"
+msgstr "检查通过"
+
+#: src/i18n.cpp
+msgctxt "preview.warnings"
+msgid "{} warning(s)"
+msgstr "{} 条提示"
+
+#: src/i18n.cpp
+msgctxt "preview.checks"
+msgid "{} ok · {} warning(s) · {} blocking"
+msgstr "通过 {} · 提示 {} · 阻塞 {}"
+
+#: src/i18n.cpp
+msgctxt "preview.no_issues"
+msgid "no issues to resolve"
+msgstr "没有需要处理的问题"
+
+#: src/i18n.cpp
+msgctxt "preview.issue_window"
+msgid "issues {}-{} of {} (PgUp/PgDn scroll, i shows all)"
+msgstr "问题 {}-{} / {}（PgUp/PgDn 滚动，i 展开全部）"
+
+#: src/i18n.cpp
+msgctxt "confirm.ready"
+msgid "press y or Enter to run {} reprepro command(s)"
+msgstr "按 y 或 Enter 发布 {} 条 reprepro 命令"
+
+#: src/i18n.cpp
+msgctxt "help.show_checks"
+msgid "show/hide all checks"
+msgstr "显示 / 隐藏全部检查"
+
+#: src/i18n.cpp
+msgctxt "help.scroll_checks"
+msgid "scroll the check list"
+msgstr "滚动检查列表"
+
+#: src/i18n.cpp
+msgctxt "diff.counts"
+msgid "+{}  *{}  ·{}"
+msgstr "+{}  *{}  ·{}"
+
+#: src/i18n.cpp
+msgctxt "diff.collapsed"
+msgid "({} folded)"
+msgstr "({} 项已折叠)"
+
+#: src/i18n.cpp
+msgctxt "confirm.title"
+msgid "Confirm publish"
+msgstr "确认发布"
+
+#: src/i18n.cpp
+msgctxt "confirm.binary_only"
+msgid "Binary-only: source will not be published; apt source cannot fetch this version."
+msgstr "只有二进制包：源码不会进仓库，apt source 拿不到该版本。"
+
+#: src/i18n.cpp
+msgctxt "confirm.source_only"
+msgid "Source-only: apt install will still get the old version."
+msgstr "只有源码包：用户 apt install 仍会拿到旧版本。"
+
+#: src/i18n.cpp
+msgctxt "confirm.replace"
+msgid "{} file(s) will be overwritten (remove, then include)."
+msgstr "{} 个文件将被覆盖（内部先 remove 再 include）。"
+
+#: src/i18n.cpp
+msgctxt "confirm.type_codename"
+msgid "type codename \"{}\" and press enter"
+msgstr "输入 codename「{}」后回车"
+
+#: src/i18n.cpp
+msgctxt "confirm.publish_hint"
+msgid "press y or enter to publish, esc to cancel"
+msgstr "按 y 或回车发布，Esc 取消"
+
+#: src/i18n.cpp
+msgctxt "confirm.ack_hint"
+msgid "press y or enter to acknowledge, esc to cancel"
+msgstr "按 y 或回车确认上述提醒，Esc 取消"
+
+#: src/i18n.cpp
+msgctxt "confirm.binary_label"
+msgid "binary-only"
+msgstr "仅二进制"
+
+#: src/i18n.cpp
+msgctxt "confirm.source_label"
+msgid "source-only"
+msgstr "仅源码"
+
+#: src/i18n.cpp
+msgctxt "confirm.acked"
+msgid "acknowledged: {} release"
+msgstr "已确认：本次为{}发布"
+
+#: src/i18n.cpp
+msgctxt "confirm.blocked"
+msgid "blocking issues, cannot publish"
+msgstr "存在阻塞问题，不能发布"
+
+#: src/i18n.cpp
+msgctxt "exec.title"
+msgid "Run reprepro"
+msgstr "执行 reprepro"
+
+#: src/i18n.cpp
+msgctxt "exec.running"
+msgid "running {}/{}"
+msgstr "正在执行 {}/{}"
+
+#: src/i18n.cpp
+msgctxt "exec.done"
+msgid "finished with exit code {}"
+msgstr "执行完成，退出码 {}"
+
+#: src/i18n.cpp
+msgctxt "exec.failed"
+msgid "command failed: {}"
+msgstr "命令失败: {}"
+
+#: src/i18n.cpp
+msgctxt "exec.skipped"
+msgid "skipped: {}"
+msgstr "已跳过: {}"
+
+#: src/i18n.cpp
+msgctxt "exec.noop"
+msgid "nothing to run"
+msgstr "没有需要执行的命令"
+
+#: src/i18n.cpp
+msgctxt "exec.confirm"
+msgid "press y to run, esc to go back"
+msgstr "按 y 开始执行，Esc 返回"
+
+#: src/i18n.cpp
+msgctxt "exec.log"
+msgid "output"
+msgstr "输出"
+
+#: src/i18n.cpp
+msgctxt "exec.hint"
+msgid "[enter] verification, [r] rescan"
+msgstr "[enter] 查看核对结果，[r] 重扫"
+
+#: src/i18n.cpp
+msgctxt "verify.title"
+msgid "Post-publish verification"
+msgstr "发布后核对"
+
+#: src/i18n.cpp
+msgctxt "verify.present"
+msgid "{} {} ({}) is in the repository"
+msgstr "{} {} ({}) 已在仓库中"
+
+#: src/i18n.cpp
+msgctxt "verify.missing"
+msgid "{} {} ({}) is missing from the repository"
+msgstr "{} {} ({}) 不在仓库中"
+
+#: src/i18n.cpp
+msgctxt "verify.inrelease_missing"
+msgid "dists/{}/InRelease is missing"
+msgstr "没有 dists/{}/InRelease"
+
+#: src/i18n.cpp
+msgctxt "verify.inrelease_ok"
+msgid "InRelease signature is valid"
+msgstr "InRelease 验签通过"
+
+#: src/i18n.cpp
+msgctxt "verify.inrelease_bad"
+msgid "InRelease signature failed: {}"
+msgstr "InRelease 验签失败: {}"
+
+#: src/i18n.cpp
+msgctxt "verify.log_window"
+msgid "log {}-{} of {} (↑/↓ or PgUp/PgDn)"
+msgstr "日志 {}-{} / {}（↑/↓ 或 PgUp/PgDn 滚动）"
+
+#: src/i18n.cpp
+msgctxt "help.scroll_log"
+msgid "scroll the reprepro output"
+msgstr "滚动 reprepro 输出"
+
+#: src/i18n.cpp
+msgctxt "verify.all_ok"
+msgid "published successfully"
+msgstr "发布成功，核对通过"
+
+#: src/i18n.cpp
+msgctxt "verify.failed"
+msgid "post-publish verification failed"
+msgstr "发布后核对未通过"
+
+#: src/i18n.cpp
+msgctxt "verify.skip"
+msgid "nothing was published; verification skipped"
+msgstr "未执行发布，跳过核对"
+
+#: src/i18n.cpp
+msgctxt "settings.title"
+msgid "Settings"
+msgstr "设置"
+
+#: src/i18n.cpp
+msgctxt "settings.tab.repo"
+msgid "repositories"
+msgstr "仓库"
+
+#: src/i18n.cpp
+msgctxt "settings.tab.paths"
+msgid "paths"
+msgstr "路径"
+
+#: src/i18n.cpp
+msgctxt "settings.tab.policy"
+msgid "policy"
+msgstr "策略"
+
+#: src/i18n.cpp
+msgctxt "settings.tab.ui"
+msgid "interface"
+msgstr "界面"
+
+#: src/i18n.cpp
+msgctxt "settings.need_name"
+msgid "repository needs a name"
+msgstr "仓库必须有名字"
+
+#: src/i18n.cpp
+msgctxt "settings.last_repo"
+msgid "keep at least one repository"
+msgstr "至少保留一个仓库"
+
+#: src/i18n.cpp
+msgctxt "settings.deleted"
+msgid "removed repository {}"
+msgstr "已删除仓库 {}"
+
+#: src/i18n.cpp
+msgctxt "settings.added"
+msgid "repository added"
+msgstr "已新增仓库"
+
+#: src/i18n.cpp
+msgctxt "settings.saved"
+msgid "saved"
+msgstr "已保存"
+
+#: src/i18n.cpp
+msgctxt "settings.tabs_hint"
+msgid "[tab] group  [ctrl+s] save  [a] add repo  [d] delete repo  [esc] back"
+msgstr "[tab] 分组  [ctrl+s] 保存  [a] 新增仓库  [d] 删除仓库  [esc] 返回"
+
+#: src/i18n.cpp
+msgctxt "help.title"
+msgid "Keyboard shortcuts"
+msgstr "快捷键"
+
+#: src/i18n.cpp
+msgctxt "help.current"
+msgid "This screen"
+msgstr "当前页面"
+
+#: src/i18n.cpp
+msgctxt "help.global"
+msgid "Global"
+msgstr "全局"
+
+#: src/i18n.cpp
+msgctxt "help.hint"
+msgid "[up/down] scroll   [esc/?] close"
+msgstr "[↑/↓] 滚动   [esc/?] 关闭"
+
+#: src/i18n.cpp
+msgctxt "help.scroll_pos"
+msgid "position {}/{}"
+msgstr "位置 {}/{}"
+
+#: src/i18n.cpp
+msgctxt "quit.title"
+msgid "Before quitting"
+msgstr "退出前要做什么？"
+
+#: src/i18n.cpp
+msgctxt "quit.yes"
+msgid "Yes, quit"
+msgstr "是，直接退出"
+
+#: src/i18n.cpp
+msgctxt "quit.no"
+msgid "No, stay"
+msgstr "否，继续使用"
+
+#: src/i18n.cpp
+msgctxt "quit.save"
+msgid "Save state cache and quit"
+msgstr "保存状态缓存并退出"
+
+#: src/i18n.cpp
+msgctxt "quit.hint"
+msgid "[left/right] choose   [enter] confirm   [y/n/s] act immediately   [esc] cancel"
+msgstr "[←/→] 选择   [enter] 确认   [y/n/s] 直接执行   [esc] 取消"
+
+#: src/i18n.cpp
+msgctxt "quit.saved"
+msgid "State saved to {}"
+msgstr "状态已保存到 {}"
+
+#: src/i18n.cpp
+msgctxt "quit.save_failed"
+msgid "Failed to save state: {}"
+msgstr "保存状态失败：{}"
+
+#: src/i18n.cpp
+msgctxt "err.state_path"
+msgid "cannot determine the state cache path"
+msgstr "无法确定状态缓存路径"
+
+#: src/i18n.cpp
+msgctxt "help.move"
+msgid "move / select"
+msgstr "移动 / 选择"
+
+#: src/i18n.cpp
+msgctxt "help.scroll"
+msgid "scroll"
+msgstr "滚动"
+
+#: src/i18n.cpp
+msgctxt "help.focus"
+msgid "move focus"
+msgstr "移动焦点"
+
+#: src/i18n.cpp
+msgctxt "help.enter"
+msgid "next / confirm"
+msgstr "继续 / 确认"
+
+#: src/i18n.cpp
+msgctxt "help.back"
+msgid "back / cancel"
+msgstr "返回 / 取消"
+
+#: src/i18n.cpp
+msgctxt "help.fold"
+msgid "collapse / expand"
+msgstr "折叠 / 展开"
+
+#: src/i18n.cpp
+msgctxt "help.unchanged"
+msgid "show/hide unchanged entries"
+msgstr "显示 / 隐藏未变更项"
+
+#: src/i18n.cpp
+msgctxt "help.copy"
+msgid "copy reprepro commands"
+msgstr "复制 reprepro 命令"
+
+#: src/i18n.cpp
+msgctxt "help.rescan"
+msgid "rescan"
+msgstr "重新扫描"
+
+#: src/i18n.cpp
+msgctxt "help.settings"
+msgid "open settings"
+msgstr "打开设置"
+
+#: src/i18n.cpp
+msgctxt "help.repo"
+msgid "change repository"
+msgstr "切换仓库"
+
+#: src/i18n.cpp
+msgctxt "help.lang"
+msgid "toggle language"
+msgstr "中英文切换"
+
+#: src/i18n.cpp
+msgctxt "help.quit"
+msgid "quit (with confirmation)"
+msgstr "退出（先确认）"
+
+#: src/i18n.cpp
+msgctxt "help.save"
+msgid "save configuration"
+msgstr "保存配置"
+
+#: src/i18n.cpp
+msgctxt "help.tab"
+msgid "switch tab"
+msgstr "切换标签页"
+
+#: src/i18n.cpp
+msgctxt "help.addrepo"
+msgid "add repository"
+msgstr "新增仓库"
+
+#: src/i18n.cpp
+msgctxt "help.delrepo"
+msgid "delete repository"
+msgstr "删除仓库"
+
+#: src/i18n.cpp
+msgctxt "help.prevrepo"
+msgid "previous/next repository"
+msgstr "上一个 / 下一个仓库"
+
+#: src/i18n.cpp
+msgctxt "help.option"
+msgid "cycle option / toggle"
+msgstr "切换选项 / 勾选"
+
+#: src/i18n.cpp
+msgctxt "help.publish"
+msgid "publish"
+msgstr "发布"
+
+#: src/i18n.cpp
+msgctxt "help.ack"
+msgid "acknowledge the warning"
+msgstr "确认当前提示"
+
+#: src/i18n.cpp
+msgctxt "help.type"
+msgid "type the codename, then Enter"
+msgstr "输入 codename 后回车"
+
+#: src/i18n.cpp
+msgctxt "help.help"
+msgid "open/close help"
+msgstr "打开 / 关闭帮助"
+
+#: src/i18n.cpp
+msgctxt "help.selectall"
+msgid "select all / invert"
+msgstr "全选 / 反选"
+
+#: src/i18n.cpp
+msgctxt "help.pickdir"
+msgid "choose artifact directory"
+msgstr "选择产物目录"
+
+#: src/i18n.cpp
+msgctxt "help.usecur"
+msgid "use this directory"
+msgstr "使用当前目录"
+
+#: src/i18n.cpp
+msgctxt "help.parent"
+msgid "parent directory"
+msgstr "上级目录"
+
+#: src/i18n.cpp
+msgctxt "help.open"
+msgid "open directory"
+msgstr "进入目录"
+
+#: src/i18n.cpp
+msgctxt "help.stage"
+msgid "stage snapshot and continue"
+msgstr "暂存快照并继续"
+
+#: src/i18n.cpp
+msgctxt "help.reselect"
+msgid "re-select local package sets"
+msgstr "重新选择本地包集"
+
+#: src/i18n.cpp
+msgctxt "help.details"
+msgid "show details"
+msgstr "查看详情"
+
+#: src/i18n.cpp
+msgctxt "help.typing"
+msgid "type a name prefix to jump"
+msgstr "输入名字跳转"
+
+#: src/i18n.cpp
+msgctxt "help.delete"
+msgid "delete selected packages"
+msgstr "删除选中的包"
+
+#: src/i18n.cpp
+msgctxt "help.export"
+msgid "re-export indices and sign"
+msgstr "重新导出索引并签名"
+
+#: src/i18n.cpp
+msgctxt "help.clean"
+msgid "clean unreferenced files"
+msgstr "清理未引用文件"
+
+#: src/i18n.cpp
+msgctxt "help.home"
+msgid "back to home"
+msgstr "返回主页"
+
+#: src/i18n.cpp
+msgctxt "help.open_menu"
+msgid "open the selected entry"
+msgstr "打开所选功能"
+
+#: src/i18n.cpp
+msgctxt "help.mark"
+msgid "mark / unmark"
+msgstr "标记 / 取消标记"
+
+#: src/i18n.cpp
+msgctxt "help.expand"
+msgid "expand / collapse"
+msgstr "展开 / 折叠"
+
+#: src/i18n.cpp
+msgctxt "help.go"
+msgid "preview and continue"
+msgstr "预览并继续"
+
+#: src/i18n.cpp
+msgctxt "help.preview_set"
+msgid "preview selected sets"
+msgstr "预览选中的包集"
+
+#: src/i18n.cpp
+msgctxt "help.run"
+msgid "preview and execute"
+msgstr "预览并执行"
+
+#: src/i18n.cpp
+msgctxt "help.done"
+msgid "done, back to home"
+msgstr "完成，返回主页"
+
+#: src/i18n.cpp
+msgctxt "sync.no_apt"
+msgid "apt-get is not available; cannot sync from an external source"
+msgstr "apt-get 不可用，无法从外部源下载"
+
+#: src/i18n.cpp
+msgctxt "sync.bad_job"
+msgid "sync job is missing uri, suite or packages"
+msgstr "同步任务缺少 uri、suite 或包列表"
+
+#: src/i18n.cpp
+msgctxt "sync.bad_token"
+msgid "sync job contains an invalid token: {}"
+msgstr "同步任务包含非法字符: {}"
+
+#: src/i18n.cpp
+msgctxt "sync.prepare_failed"
+msgid "cannot prepare sync directory {}: {}"
+msgstr "无法准备同步目录 {}: {}"
+
+#: src/i18n.cpp
+msgctxt "sync.update"
+msgid "updating external index {} {} ({})"
+msgstr "更新外部索引 {} {} ({})"
+
+#: src/i18n.cpp
+msgctxt "sync.update_failed"
+msgid "index update for {} failed (exit code {})"
+msgstr "{} 架构的索引更新失败（退出码 {}）"
+
+#: src/i18n.cpp
+msgctxt "sync.download"
+msgid "downloading {} ({})"
+msgstr "下载 {} ({})"
+
+#: src/i18n.cpp
+msgctxt "sync.package_failed"
+msgid "failed to download {} ({})"
+msgstr "下载 {} ({}) 失败"
+
+#: src/i18n.cpp
+msgctxt "sync.source"
+msgid "downloading source index ({})"
+msgstr "下载源码包索引（{}）"
+
+#: src/i18n.cpp
+msgctxt "sync.source_update_failed"
+msgid "source index update failed (exit code {})"
+msgstr "源码索引更新失败（退出码 {}）"
+
+#: src/i18n.cpp
+msgctxt "sync.nothing_downloaded"
+msgid "no files were downloaded"
+msgstr "没有下载到任何文件"
+
+#: src/i18n.cpp
+msgctxt "sync.download_failed"
+msgid "download failed"
+msgstr "下载失败"
+
+#: src/i18n.cpp
+msgctxt "sync.done"
+msgid "sync finished: {} files"
+msgstr "同步完成，共 {} 个文件"
+
+#: src/i18n.cpp
+msgctxt "sync.no_job"
+msgid "no such [[sync]] job in the config: {}"
+msgstr "配置中没有这个 [[sync]] 任务: {}"
+
+#: src/i18n.cpp
+msgctxt "sync.title"
+msgid "Sync selected packages"
+msgstr "从外部源同步指定包"
+
+#: src/i18n.cpp
+msgctxt "sync.hint"
+msgid "Only the packages listed in a job (and their source) are downloaded; configure sources and package lists as [[sync]] in config.toml"
+msgstr "只下载任务列出的包及其源码；在 config.toml 的 [[sync]] 中配置外部源和包列表"
+
+#: src/i18n.cpp
+msgctxt "sync.empty"
+msgid "No [[sync]] job configured. Add an external source and package list to config.toml first."
+msgstr "还没有配置 [[sync]] 任务。在 config.toml 中加入外部源和包列表后再回来。"
+
+#: src/i18n.cpp
+msgctxt "sync.running"
+msgid "syncing from {}; please wait…"
+msgstr "正在从 {} 同步，请稍候…"
+
+#: src/i18n.cpp
+msgctxt "sync.failed"
+msgid "sync failed: {}"
+msgstr "同步失败: {}"
+
+#: src/i18n.cpp
+msgctxt "sync.ok"
+msgid "sync finished: {} files; switched to the download directory"
+msgstr "同步完成，共 {} 个文件，已切换到下载目录"
+
+#: src/i18n.cpp
+msgctxt "sync.count"
+msgid "{} packages"
+msgstr "{} 个包"
+
+#: src/i18n.cpp
+msgctxt "sync.job"
+msgid "job"
+msgstr "任务"
+
+#: src/i18n.cpp
+msgctxt "sync.name"
+msgid "job name"
+msgstr "任务名"
+
+#: src/i18n.cpp
+msgctxt "sync.uri"
+msgid "source URI"
+msgstr "源地址"
+
+#: src/i18n.cpp
+msgctxt "sync.suite"
+msgid "suite"
+msgstr "发行版"
+
+#: src/i18n.cpp
+msgctxt "sync.packages"
+msgid "packages"
+msgstr "包"
+
+#: src/i18n.cpp
+msgctxt "sync.target"
+msgid "target"
+msgstr "目标"
+
+#: src/i18n.cpp
+msgctxt "sync.archs"
+msgid "archs"
+msgstr "架构"
+
+#: src/i18n.cpp
+msgctxt "web.nav.home"
+msgid "home"
+msgstr "主页"
+
+#: src/i18n.cpp
+msgctxt "web.nav.uploads"
+msgid "uploads"
+msgstr "上传记录"
+
+#: src/i18n.cpp
+msgctxt "web.nav.sync"
+msgid "sync"
+msgstr "同步"
+
+#: src/i18n.cpp
+msgctxt "web.nav.repos"
+msgid "repositories"
+msgstr "仓库"
+
+#: src/i18n.cpp
+msgctxt "web.sync.title"
+msgid "sync selected packages from an external source"
+msgstr "从外部源同步指定包"
+
+#: src/i18n.cpp
+msgctxt "web.sync.hint"
+msgid "Only the packages listed in a job (and their source) are downloaded, never the whole archive. The result enters the normal upload, scan, preview and publish flow. Jobs are defined as [[sync]] in config.toml."
+msgstr "只下载任务里列出的包及其源码，不同步整个源；下载完成后进入现有的上传、扫描、预览和发布流程。任务定义在 config.toml 的 [[sync]] 中。"
+
+#: src/i18n.cpp
+msgctxt "web.sync.empty"
+msgid "No sync jobs configured yet. Add a [[sync]] section to config.toml:"
+msgstr "还没有配置同步任务。在 config.toml 中加入一个 [[sync]] 小节即可："
+
+#: src/i18n.cpp
+msgctxt "web.sync.run"
+msgid "sync now"
+msgstr "开始同步"
+
+#: src/i18n.cpp
+msgctxt "web.sync.packages"
+msgid "packages"
+msgstr "包列表"
+
+#: src/i18n.cpp
+msgctxt "web.sync.packages_hint"
+msgid "One package per line; use name=version to pin a version."
+msgstr "每行一个包；可用 name=version 固定版本。"
+
+#: src/i18n.cpp
+msgctxt "web.sync.save"
+msgid "save to config.toml"
+msgstr "保存到 config.toml"
+
+#: src/i18n.cpp
+msgctxt "web.sync.saved"
+msgid "package list saved to config.toml"
+msgstr "包列表已保存到 config.toml"
+
+#: src/i18n.cpp
+msgctxt "web.sync.save_failed"
+msgid "failed to write config.toml"
+msgstr "写入 config.toml 失败"
+
+#: src/i18n.cpp
+msgctxt "web.sync.no_job"
+msgid "sync job not found"
+msgstr "同步任务不存在"
+
+#: src/i18n.cpp
+msgctxt "web.sync.empty_packages"
+msgid "package list is empty"
+msgstr "包列表为空"
+
+#: src/i18n.cpp
+msgctxt "web.sync.no_apt"
+msgid "apt-get is not available; cannot sync"
+msgstr "apt-get 不可用，无法同步"
+
+#: src/i18n.cpp
+msgctxt "web.sync.source"
+msgid "source"
+msgstr "含源码"
+
+#: src/i18n.cpp
+msgctxt "web.sync.binaries"
+msgid "binaries"
+msgstr "仅二进制"
+
+#: src/i18n.cpp
+msgctxt "web.sync.content"
+msgid "content"
+msgstr "内容"
+
+#: src/i18n.cpp
+msgctxt "web.sync.target"
+msgid "target"
+msgstr "发布目标"
+
+#: src/i18n.cpp
+msgctxt "web.sync.job"
+msgid "sync job"
+msgstr "同步任务"
+
+#: src/i18n.cpp
+msgctxt "web.sync.started"
+msgid "starting sync job {}"
+msgstr "开始同步任务 {}"
+
+#: src/i18n.cpp
+msgctxt "web.sync.done"
+msgid "sync finished: {} files"
+msgstr "同步完成，共 {} 个文件"
+
+#: src/i18n.cpp
+msgctxt "web.no_auth"
+msgid "No authentication: listen on localhost or a trusted network only. Anyone who can reach this page can publish and delete packages."
+msgstr "未启用认证：请只监听 localhost 或可信内网；任何能访问本页的人都能发布和删除包。"
+
+#: src/i18n.cpp
+msgctxt "web.home.title"
+msgid "release workbench"
+msgstr "发布工作台"
+
+#: src/i18n.cpp
+msgctxt "web.home.sub"
+msgid "Upload an archive, unpack and scan it, infer the target repository, preview checks and the diff, then publish."
+msgstr "上传归档、自动解包扫描、推断目标仓库、预览检查与差异，然后发布。"
+
+#: src/i18n.cpp
+msgctxt "web.upload.title"
+msgid "upload an archive"
+msgstr "上传归档"
+
+#: src/i18n.cpp
+msgctxt "web.upload.hint"
+msgid "Supports tar / tar.gz / tgz / tar.xz / tar.zst / zip. Archives are unpacked into a private directory; originals are kept. Loose .deb / .udeb / .dsc / .changes / .buildinfo files (and .orig.tar.* tarballs) are copied as-is and scanned together."
+msgstr "支持 tar / tar.gz / tgz / tar.xz / tar.zst / zip；归档会解包到独立目录，原始文件保留。也可直接上传 .deb / .udeb / .dsc / .changes / .buildinfo（含 .orig.tar.*），会原样保留后一起扫描。"
+
+#: src/i18n.cpp
+msgctxt "web.upload.formats"
+msgid "tar, tar.gz, tgz, tar.xz, tar.zst, zip, deb, dsc, changes"
+msgstr "tar, tar.gz, tgz, tar.xz, tar.zst, zip, deb, dsc, changes"
+
+#: src/i18n.cpp
+msgctxt "web.upload.over_limit"
+msgid "exceeds the upload size limit"
+msgstr "超过上传大小限制"
+
+#: src/i18n.cpp
+msgctxt "web.upload.failed"
+msgid "upload failed"
+msgstr "上传失败"
+
+#: src/i18n.cpp
+msgctxt "web.net_error"
+msgid "network error"
+msgstr "网络错误"
+
+#: src/i18n.cpp
+msgctxt "web.upload.btn"
+msgid "upload and unpack"
+msgstr "上传并解包"
+
+#: src/i18n.cpp
+msgctxt "web.choose_files"
+msgid "drop files here, or click to choose"
+msgstr "拖入文件，或点击选择"
+
+#: src/i18n.cpp
+msgctxt "web.recent"
+msgid "recent uploads"
+msgstr "最近上传"
+
+#: src/i18n.cpp
+msgctxt "web.all"
+msgid "all"
+msgstr "全部"
+
+#: src/i18n.cpp
+msgctxt "web.no_uploads"
+msgid "No uploads yet."
+msgstr "还没有上传记录。"
+
+#: src/i18n.cpp
+msgctxt "web.created"
+msgid "created"
+msgstr "时间"
+
+#: src/i18n.cpp
+msgctxt "web.status"
+msgid "status"
+msgstr "状态"
+
+#: src/i18n.cpp
+msgctxt "web.archives"
+msgid "uploaded files"
+msgstr "上传文件"
+
+#: src/i18n.cpp
+msgctxt "web.files"
+msgid "files"
+msgstr "文件"
+
+#: src/i18n.cpp
+msgctxt "web.open"
+msgid "open"
+msgstr "打开"
+
+#: src/i18n.cpp
+msgctxt "web.no_repo"
+msgid "No repository is configured."
+msgstr "配置中没有可用仓库。"
+
+#: src/i18n.cpp
+msgctxt "web.browse"
+msgid "browse repository"
+msgstr "浏览仓库目录"
+
+#: src/i18n.cpp
+msgctxt "web.published_packages"
+msgid "published packages"
+msgstr "已发布包"
+
+#: src/i18n.cpp
+msgctxt "web.upload.detail"
+msgid "upload detail"
+msgstr "上传详情"
+
+#: src/i18n.cpp
+msgctxt "web.upload.archives"
+msgid "original uploads"
+msgstr "原始上传文件"
+
+#: src/i18n.cpp
+msgctxt "web.fix.title"
+msgid "smart fixes"
+msgstr "智能修复"
+
+#: src/i18n.cpp
+msgctxt "web.fix.hint"
+msgid "Only rearranges files inside the upload directory. Repository pool/conf is never touched."
+msgstr "只在上传目录内整理；不会修改仓库的 pool 或 conf。"
+
+#: src/i18n.cpp
+msgctxt "web.fix.btn"
+msgid "apply selected fixes"
+msgstr "应用勾选的修复"
+
+#: src/i18n.cpp
+msgctxt "web.scan"
+msgid "scan result"
+msgstr "扫描结果"
+
+#: src/i18n.cpp
+msgctxt "web.no_artifacts"
+msgid "No publishable .deb / .dsc found."
+msgstr "没有找到可发布的 .deb / .dsc。"
+
+#: src/i18n.cpp
+msgctxt "web.target"
+msgid "target repository"
+msgstr "目标仓库"
+
+#: src/i18n.cpp
+msgctxt "web.target.ambiguous"
+msgid "Several targets are equally plausible; please confirm."
+msgstr "有多个同样合理的发布目标，请确认。"
+
+#: src/i18n.cpp
+msgctxt "web.no_sets"
+msgid "No publishable package set."
+msgstr "没有可发布的包集。"
+
+#: src/i18n.cpp
+msgctxt "web.package"
+msgid "package"
+msgstr "包"
+
+#: src/i18n.cpp
+msgctxt "web.version"
+msgid "version"
+msgstr "版本"
+
+#: src/i18n.cpp
+msgctxt "web.arch"
+msgid "arch"
+msgstr "架构"
+
+#: src/i18n.cpp
+msgctxt "web.state"
+msgid "state"
+msgstr "状态"
+
+#: src/i18n.cpp
+msgctxt "web.quick_btn"
+msgid "smart publish"
+msgstr "智能发布"
+
+#: src/i18n.cpp
+msgctxt "web.preview_btn"
+msgid "preview only"
+msgstr "只预览"
+
+#: src/i18n.cpp
+msgctxt "web.preview"
+msgid "preview and confirm"
+msgstr "预览与确认"
+
+#: src/i18n.cpp
+msgctxt "web.blocked"
+msgid "blocked"
+msgstr "存在阻塞项"
+
+#: src/i18n.cpp
+msgctxt "web.passed"
+msgid "passed"
+msgstr "通过"
+
+#: src/i18n.cpp
+msgctxt "web.warnings"
+msgid "warnings that need confirmation"
+msgstr "需要确认的警告"
+
+#: src/i18n.cpp
+msgctxt "web.replace_blocked"
+msgid "The same version exists, but replacement is disabled (policy.allow_replace = false)."
+msgstr "同版本已存在，但配置未允许覆盖（policy.allow_replace = false）。"
+
+#: src/i18n.cpp
+msgctxt "web.checks"
+msgid "checks"
+msgstr "检查"
+
+#: src/i18n.cpp
+msgctxt "web.detail"
+msgid "details"
+msgstr "详情"
+
+#: src/i18n.cpp
+msgctxt "web.diff"
+msgid "change tree"
+msgstr "变更树"
+
+#: src/i18n.cpp
+msgctxt "web.no_changes"
+msgid "No changes."
+msgstr "没有变更。"
+
+#: src/i18n.cpp
+msgctxt "web.unchanged"
+msgid "unchanged"
+msgstr "项未变更"
+
+#: src/i18n.cpp
+msgctxt "web.commands"
+msgid "reprepro commands"
+msgstr "将执行的 reprepro 命令"
+
+#: src/i18n.cpp
+msgctxt "web.overrides.title"
+msgid "Missing Priority; conf/overrides can supply it"
+msgstr "缺少 Priority，可由 conf/overrides 补齐"
+
+#: src/i18n.cpp
+msgctxt "web.overrides.hint"
+msgid "reprepro will fill in Priority after this is written. This modifies the repository's conf/overrides."
+msgstr "写入后 reprepro 会自动补 Priority；会修改仓库的 conf/overrides。"
+
+#: src/i18n.cpp
+msgctxt "web.overrides.btn"
+msgid "write conf/overrides"
+msgstr "写入 conf/overrides"
+
+#: src/i18n.cpp
+msgctxt "web.ack_warnings"
+msgid "I have reviewed these warnings"
+msgstr "我已确认这些警告"
+
+#: src/i18n.cpp
+msgctxt "web.typed_codename"
+msgid "type the codename to confirm replacement"
+msgstr "输入 codename 以确认覆盖"
+
+#: src/i18n.cpp
+msgctxt "web.publish_btn"
+msgid "publish"
+msgstr "发布"
+
+#: src/i18n.cpp
+msgctxt "web.back"
+msgid "back"
+msgstr "返回"
+
+#: src/i18n.cpp
+msgctxt "web.job"
+msgid "job"
+msgstr "任务"
+
+#: src/i18n.cpp
+msgctxt "web.continue"
+msgid "continue"
+msgstr "继续"
+
+#: src/i18n.cpp
+msgctxt "web.type_to_confirm"
+msgid "type the codename before deleting/cleaning"
+msgstr "执行删除/清理前输入 codename"
+
+#: src/i18n.cpp
+msgctxt "web.delete_btn"
+msgid "delete selected"
+msgstr "删除选中包"
+
+#: src/i18n.cpp
+msgctxt "web.export_btn"
+msgid "re-export indexes"
+msgstr "重新导出索引"
+
+#: src/i18n.cpp
+msgctxt "web.clean_btn"
+msgid "delete unreferenced"
+msgstr "清理未引用文件"
+
+#: src/i18n.cpp
+msgctxt "web.pool_files"
+msgid "pool files"
+msgstr "pool 文件"
+
+#: src/i18n.cpp
+msgctxt "web.pool_empty"
+msgid "No published packages in this repository/component yet."
+msgstr "这个仓库/组件下还没有已发布的包。"
+
+#: src/i18n.cpp
+msgctxt "web.name"
+msgid "name"
+msgstr "名称"
+
+#: src/i18n.cpp
+msgctxt "web.size"
+msgid "size"
+msgstr "大小"
+
+#: src/i18n.cpp
+msgctxt "web.download"
+msgid "download"
+msgstr "下载"
+
+#: src/i18n.cpp
+msgctxt "web.root"
+msgid "root"
+msgstr "根目录"
+
+#: src/i18n.cpp
+msgctxt "web.dir"
+msgid "directory"
+msgstr "目录"
+
+#: src/i18n.cpp
+msgctxt "web.type"
+msgid "type"
+msgstr "类型"
+
+#: src/i18n.cpp
+msgctxt "web.status.upgrade"
+msgid "upgrade"
+msgstr "可更新"
+
+#: src/i18n.cpp
+msgctxt "web.status.new"
+msgid "new"
+msgstr "新增"
+
+#: src/i18n.cpp
+msgctxt "web.status.downgrade"
+msgid "downgrade"
+msgstr "降级"
+
+#: src/i18n.cpp
+msgctxt "web.status.same"
+msgid "exists"
+msgstr "已存在"
+
+#: src/i18n.cpp
+msgctxt "web.superseded"
+msgid "superseded by newer version"
+msgstr "已被新版本取代"
+
+#: src/i18n.cpp
+msgctxt "web.upload_failed"
+msgid "upload failed"
+msgstr "上传失败"
+
+#: src/i18n.cpp
+msgctxt "web.upload_ok"
+msgid "upload received; unpacking"
+msgstr "上传完成，正在解包"
+
+#: src/i18n.cpp
+msgctxt "web.too_large"
+msgid "upload exceeds the size limit"
+msgstr "上传超过大小限制"
+
+#: src/i18n.cpp
+msgctxt "web.no_files"
+msgid "no file selected"
+msgstr "没有选择文件，或文件字段为空"
+
+#: src/i18n.cpp
+msgctxt "web.too_many_files"
+msgid "too many files in one upload"
+msgstr "一次上传的文件太多"
+
+#: src/i18n.cpp
+msgctxt "web.bad_request"
+msgid "bad request"
+msgstr "请求格式不正确"
+
+#: src/i18n.cpp
+msgctxt "web.not_found"
+msgid "not found"
+msgstr "页面不存在"
+
+#: src/i18n.cpp
+msgctxt "web.csrf"
+msgid "form expired; reload the page"
+msgstr "表单已过期，请刷新页面重试"
+
+#: src/i18n.cpp
+msgctxt "web.fix_done"
+msgid "fixes applied"
+msgstr "已应用修复"
+
+#: src/i18n.cpp
+msgctxt "web.preview_expired"
+msgid "preview expired; generate it again"
+msgstr "预览已过期，请重新生成"
+
+#: src/i18n.cpp
+msgctxt "web.publish_ok"
+msgid "published and verified"
+msgstr "发布完成，核对通过"
+
+#: src/i18n.cpp
+msgctxt "web.publish_failed"
+msgid "publish failed"
+msgstr "发布失败"
+
+#: src/i18n.cpp
+msgctxt "web.job_not_found"
+msgid "job not found or expired"
+msgstr "任务不存在或已过期"
+
+#: src/i18n.cpp
+msgctxt "web.repo_not_found"
+msgid "repository not found"
+msgstr "仓库不存在"
+
+#: src/i18n.cpp
+msgctxt "web.target_invalid"
+msgid "invalid target"
+msgstr "发布目标无效"
+
+#: src/i18n.cpp
+msgctxt "web.no_sets_selected"
+msgid "no package set selected"
+msgstr "没有选择任何包集"
+
+#: src/i18n.cpp
+msgctxt "web.overrides_ok"
+msgid "conf/overrides updated"
+msgstr "已写入 conf/overrides"
+
+#: src/i18n.cpp
+msgctxt "web.overrides_bad"
+msgid "failed to update conf/overrides"
+msgstr "写入 conf/overrides 失败"
+
+#: src/i18n.cpp
+msgctxt "web.confirm_required"
+msgid "confirmation required"
+msgstr "需要确认后才能继续"
+
+#: src/i18n.cpp
+msgctxt "web.stage_failed"
+msgid "failed to stage files"
+msgstr "暂存文件失败"
+
+#: src/i18n.cpp
+msgctxt "web.upload.empty"
+msgid "upload directory is empty"
+msgstr "上传目录为空"
+
+#: src/i18n.cpp
+msgctxt "web.upload.not_ready"
+msgid "upload is not ready yet"
+msgstr "上传尚未就绪或仍在处理中"
+
+#: src/i18n.cpp
+msgctxt "web.repo.error"
+msgid "failed to read repository"
+msgstr "读取仓库失败"
+
+#: src/i18n.cpp
+msgctxt "web.job.log"
+msgid "log"
+msgstr "日志"
+
+#: src/i18n.cpp
+msgctxt "web.status.extracting"
+msgid "extracting"
+msgstr "解包中"
+
+#: src/i18n.cpp
+msgctxt "web.status.uploaded"
+msgid "uploaded"
+msgstr "已上传"
+
+#: src/i18n.cpp
+msgctxt "web.status.ready"
+msgid "ready"
+msgstr "就绪"
+
+#: src/i18n.cpp
+msgctxt "web.status.failed"
+msgid "failed"
+msgstr "失败"
+
+#: src/i18n.cpp
+msgctxt "web.status.published"
+msgid "published"
+msgstr "已发布"
+
+#: src/i18n.cpp
+msgctxt "web.status.syncing"
+msgid "syncing"
+msgstr "同步中"
+
+#: src/i18n.cpp
+msgctxt "web.type.source"
+msgid "source"
+msgstr "源码"
+
+#: src/i18n.cpp
+msgctxt "web.type.binary"
+msgid "binary"
+msgstr "二进制"
+
+#: src/i18n.cpp
+msgctxt "web.job.kind.extract"
+msgid "extract"
+msgstr "解包"
+
+#: src/i18n.cpp
+msgctxt "web.job.kind.publish"
+msgid "publish"
+msgstr "发布"
+
+#: src/i18n.cpp
+msgctxt "web.job.kind.sync"
+msgid "sync"
+msgstr "同步"
+
+#: src/i18n.cpp
+msgctxt "web.job.kind.maintenance"
+msgid "maintenance"
+msgstr "维护"
+
+#: src/i18n.cpp
+msgctxt "web.job.state.queued"
+msgid "queued"
+msgstr "排队中"
+
+#: src/i18n.cpp
+msgctxt "web.job.state.running"
+msgid "running"
+msgstr "运行中"
+
+#: src/i18n.cpp
+msgctxt "web.job.state.done"
+msgid "done"
+msgstr "完成"
+
+#: src/i18n.cpp
+msgctxt "web.job.state.failed"
+msgid "failed"
+msgstr "失败"
+
+#: src/i18n.cpp
+msgctxt "web.fix.kind.dedup_dsc"
+msgid "duplicate source"
+msgstr "重复源码包"
+
+#: src/i18n.cpp
+msgctxt "web.fix.kind.dedup_deb"
+msgid "duplicate binary"
+msgstr "重复二进制包"
+
+#: src/i18n.cpp
+msgctxt "fix.dedup.detail"
+msgid "keep {}, move {} to rejected/"
+msgstr "保留 {}，将 {} 移到 rejected/"
+
+#: src/i18n.cpp
+msgctxt "fix.dedup.differ"
+msgid " (contents differ: review which build to keep)"
+msgstr "（内容不同：请确认保留哪个构建）"
+
+#: src/i18n.cpp
+msgctxt "fix.cannot_root"
+msgid "cannot resolve upload root: {}"
+msgstr "无法解析上传根目录: {}"
+
+#: src/i18n.cpp
+msgctxt "fix.outside"
+msgid "{}: outside upload directory, skipped"
+msgstr "{} 位于上传目录之外，已跳过"
+
+#: src/i18n.cpp
+msgctxt "fix.moved"
+msgid "moved {} -> rejected/{}"
+msgstr "已移动 {} -> rejected/{}"
+
+#: src/i18n.cpp
+msgctxt "cli.usage"
+msgid "usage"
+msgstr "用法"
+
+#: src/i18n.cpp
+msgctxt "cli.help.1"
+msgid "  rpp-release-tool [options] [artifacts-dir]"
+msgstr "  rpp-release-tool [选项] [产物目录]"
+
+#: src/i18n.cpp
+msgctxt "cli.help.2"
+msgid "  --config <path>      use this TOML config"
+msgstr "  --config <path>      使用指定的 TOML 配置"
+
+#: src/i18n.cpp
+msgctxt "cli.help.3"
+msgid "  --repo <name>        preselect repository"
+msgstr "  --repo <name>        预选仓库"
+
+#: src/i18n.cpp
+msgctxt "cli.help.4"
+msgid "  --codename <name>    preselect codename"
+msgstr "  --codename <name>    预选 codename"
+
+#: src/i18n.cpp
+msgctxt "cli.help.5"
+msgid "  --component <name>   preselect component"
+msgstr "  --component <name>   预选 component"
+
+#: src/i18n.cpp
+msgctxt "cli.help.6"
+msgid "  --no-tui             plain text, CI friendly"
+msgstr "  --no-tui             纯文本输出，适合 CI"
+
+#: src/i18n.cpp
+msgctxt "cli.help.7"
+msgid "  --check-only         check only, do not publish"
+msgstr "  --check-only         只检查，不执行 reprepro"
+
+#: src/i18n.cpp
+msgctxt "cli.help.8"
+msgid "  --detail <level>     summary|normal|full"
+msgstr "  --detail <level>     summary|normal|full"
+
+#: src/i18n.cpp
+msgctxt "cli.help.9"
+msgid "  --lang <code>        auto or installed language"
+msgstr "  --lang <code>        auto 或已安装的 PO 语言"
+
+#: src/i18n.cpp
+msgctxt "cli.help.10"
+msgid "  --show-config        print effective config and exit"
+msgstr "  --show-config        打印生效配置后退出"
+
+#: src/i18n.cpp
+msgctxt "cli.help.11"
+msgid "  --print-cmd          print reprepro commands and exit"
+msgstr "  --print-cmd          打印 reprepro 命令后退出"
+
+#: src/i18n.cpp
+msgctxt "cli.help.12"
+msgid "  --ack                acknowledge warnings non-interactively"
+msgstr "  --ack                非交互下确认 warning"
+
+#: src/i18n.cpp
+msgctxt "cli.help.13"
+msgid "  --version            version"
+msgstr "  --version            版本号"
+
+#: src/i18n.cpp
+msgctxt "cli.help.14"
+msgid "exit: 0 ok, 1 blocked, 2 needs ack, 3 config, 4 usage, 5 exec, 6 verify"
+msgstr "退出码: 0 成功, 1 阻塞, 2 需确认, 3 配置错误, 4 用法, 5 执行失败, 6 核对失败"
+
+#: src/i18n.cpp
+msgctxt "cli.help.15"
+msgid "  --replace            allow replacing an existing version (remove + include)"
+msgstr "  --replace            允许覆盖同版本（remove + include）"
+
+#: src/i18n.cpp
+msgctxt "cli.help.16"
+msgid "  --depth <n>          subdirectory scan depth (0 unlimited, default from config: 3)"
+msgstr "  --depth <n>          子目录扫描深度（0 不限，默认取配置 3）"
+
+#: src/i18n.cpp
+msgctxt "cli.help.17"
+msgid "  --no-cache           ignore the .deb metadata cache (kept under XDG_CACHE_HOME)"
+msgstr "  --no-cache           不读 .deb 元数据缓存（默认缓存在 XDG_CACHE_HOME）"
+
+#: src/i18n.cpp
+msgctxt "cli.help.18"
+msgid "  --web                start the browser UI (needs libmicrohttpd/libarchive)"
+msgstr "  --web                启动浏览器界面（需 libmicrohttpd/libarchive）"
+
+#: src/i18n.cpp
+msgctxt "cli.help.19"
+msgid "  --listen <addr>      override [web].listen; host:port or unix:/path"
+msgstr "  --listen <addr>      覆盖 [web].listen，支持 host:port 或 unix:/path"
+
+#: src/i18n.cpp
+msgctxt "cli.help.20"
+msgid "  --print-systemd      print systemd service/socket samples and exit"
+msgstr "  --print-systemd      打印 systemd service/socket 样例后退出"
+
+#: src/i18n.cpp
+msgctxt "cli.help.21"
+msgid "  --print-nginx        print an nginx reverse-proxy sample and exit"
+msgstr "  --print-nginx        打印 nginx 反向代理样例后退出"
+
+#: src/i18n.cpp
+msgctxt "cli.help.22"
+msgid "  --sync <job>         download the packages of a [[sync]] job (optionally with --sync-dir)"
+msgstr "  --sync <job>         从 config.toml 的 [[sync]] 下载指定包（可配合 --sync-dir）"
+
+#: src/i18n.cpp
+msgctxt "cli.replace_hint"
+msgid "The same version already exists; non-interactive publishing requires --replace (with --ack)."
+msgstr "同版本已存在，非交互发布需显式加 --replace（并配合 --ack）。"
+
+#: src/i18n.cpp
+msgctxt "err.bad_value"
+msgid "invalid value for {}: {}"
+msgstr "{} 的值不合法: {}"
+
+#: src/i18n.cpp
+msgctxt "err.cannot_read"
+msgid "cannot read {}: {}"
+msgstr "读不了 {}: {}"
+
+#: src/i18n.cpp
+msgctxt "err.cannot_write"
+msgid "cannot write {}: {}"
+msgstr "写不了 {}: {}"
+
+#: src/i18n.cpp
+msgctxt "err.no_config"
+msgid "no usable config and not an interactive terminal"
+msgstr "没有可用的配置，且当前不是交互终端"
+
+#: src/i18n.cpp
+msgctxt "c.yes"
+msgid "yes"
+msgstr "是"
+
+#: src/i18n.cpp
+msgctxt "c.no"
+msgid "no"
+msgstr "否"
+
+#: src/i18n.cpp
+msgctxt "c.unknown"
+msgid "unknown"
+msgstr "未知"
+
+#: src/i18n.cpp
+msgctxt "c.none"
+msgid "none"
+msgstr "无"
+
+#: src/i18n.cpp
+msgctxt "c.none.paren"
+msgid "(none)"
+msgstr "(无)"
+
+#: src/i18n.cpp
+msgctxt "c.inferred"
+msgid "inferred"
+msgstr "自动推断"
+
+#: src/i18n.cpp
+msgctxt "c.target"
+msgid "Target"
+msgstr "目标"
+
+#: src/i18n.cpp
+msgctxt "c.source"
+msgid "source"
+msgstr "源码"
+
+#: src/i18n.cpp
+msgctxt "c.binary"
+msgid "binary"
+msgstr "二进制"
+
+#: src/i18n.cpp
+msgctxt "c.ready"
+msgid "ready"
+msgstr "就绪"
+
+#: src/i18n.cpp
+msgctxt "c.blocked"
+msgid "BLOCKED"
+msgstr "阻塞"
+
+#: src/i18n.cpp
+msgctxt "c.default"
+msgid "default"
+msgstr "默认"
+
+#: src/i18n.cpp
+msgctxt "c.error"
+msgid "Error"
+msgstr "错误"
+
+#: src/i18n.cpp
+msgctxt "c.cfg.not_found"
+msgid "client config not found: {}"
+msgstr "找不到客户端配置文件: {}"
+
+#: src/i18n.cpp
+msgctxt "c.cfg.parse"
+msgid "cannot parse client config {}: {}"
+msgstr "无法解析客户端配置 {}: {}"
+
+#: src/i18n.cpp
+msgctxt "c.cfg.read"
+msgid "cannot read client config {}: {}"
+msgstr "无法读取客户端配置 {}: {}"
+
+#: src/i18n.cpp
+msgctxt "c.cfg.bad_lang"
+msgid "invalid language in client config: {}"
+msgstr "客户端配置的语言不合法: {}"
+
+#: src/i18n.cpp
+msgctxt "c.http.network"
+msgid "network error"
+msgstr "网络错误"
+
+#: src/i18n.cpp
+msgctxt "c.http.empty_address"
+msgid "server address is empty"
+msgstr "服务端地址为空"
+
+#: src/i18n.cpp
+msgctxt "c.http.unix_path"
+msgid "unix: server needs a socket path"
+msgstr "unix: 服务端地址需要 socket 路径"
+
+#: src/i18n.cpp
+msgctxt "c.http.https"
+msgid "https:// is not supported; use http://127.0.0.1:<port> or unix:/path"
+msgstr "不支持 https://；请使用 http://127.0.0.1:<port> 或 unix:/path"
+
+#: src/i18n.cpp
+msgctxt "c.http.scheme"
+msgid "server address must start with http:// or unix:"
+msgstr "服务端地址必须以 http:// 或 unix: 开头"
+
+#: src/i18n.cpp
+msgctxt "c.http.no_host"
+msgid "server address has no host"
+msgstr "服务端地址缺少主机名"
+
+#: src/i18n.cpp
+msgctxt "c.http.bad_chars"
+msgid "server address contains invalid characters"
+msgstr "服务端地址包含非法字符"
+
+#: src/i18n.cpp
+msgctxt "c.http.query"
+msgid "server address must not contain a query or fragment"
+msgstr "服务端地址不能包含查询串或片段"
+
+#: src/i18n.cpp
+msgctxt "c.http.ipv6_unterminated"
+msgid "unterminated IPv6 address in server address"
+msgstr "服务端地址里的 IPv6 地址没有闭合"
+
+#: src/i18n.cpp
+msgctxt "c.http.ipv6_chars"
+msgid "invalid characters after IPv6 address"
+msgstr "IPv6 地址后存在非法字符"
+
+#: src/i18n.cpp
+msgctxt "c.http.ipv6_brackets"
+msgid "put IPv6 addresses in brackets, e.g. http://[::1]:8787"
+msgstr "IPv6 地址需放在方括号里，例如 http://[::1]:8787"
+
+#: src/i18n.cpp
+msgctxt "c.http.bad_port"
+msgid "invalid port: {}"
+msgstr "端口不合法: {}"
+
+#: src/i18n.cpp
+msgctxt "c.http.bad_json"
+msgid "invalid JSON response: {}"
+msgstr "服务端返回了非法 JSON: {}"
+
+#: src/i18n.cpp
+msgctxt "c.http.request_failed"
+msgid "request failed"
+msgstr "请求失败"
+
+#: src/i18n.cpp
+msgctxt "c.http.socket_too_long"
+msgid "unix socket path is too long"
+msgstr "unix socket 路径过长"
+
+#: src/i18n.cpp
+msgctxt "c.http.connect_failed"
+msgid "cannot connect to {}"
+msgstr "无法连接 {}"
+
+#: src/i18n.cpp
+msgctxt "c.http.resolve_failed"
+msgid "cannot resolve {}: {}"
+msgstr "无法解析主机 {}: {}"
+
+#: src/i18n.cpp
+msgctxt "c.http.bad_response"
+msgid "malformed HTTP response: {}"
+msgstr "HTTP 响应格式错误: {}"
+
+#: src/i18n.cpp
+msgctxt "c.http.response_too_large"
+msgid "server response is too large"
+msgstr "服务端响应过大"
+
+#: src/i18n.cpp
+msgctxt "c.http.job_timeout"
+msgid "job {} timed out"
+msgstr "任务 {} 超时"
+
+#: src/i18n.cpp
+msgctxt "c.http.no_files"
+msgid "no files selected"
+msgstr "没有选择文件"
+
+#: src/i18n.cpp
+msgctxt "c.http.job_failed"
+msgid "job {} failed"
+msgstr "任务 {} 失败"
+
+#: src/i18n.cpp
+msgctxt "c.http.open_failed"
+msgid "cannot open {}"
+msgstr "无法打开 {}"
+
+#: src/i18n.cpp
+msgctxt "c.http.job.kind.state"
+msgid "[{}] {}"
+msgstr "[{}] {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.value"
+msgid "{} needs a value"
+msgstr "{} 需要参数"
+
+#: src/i18n.cpp
+msgctxt "c.err.unknown_opt"
+msgid "unknown option: {}"
+msgstr "未知选项: {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.opt_no_value"
+msgid "option does not take a value: {}"
+msgstr "选项不接受参数: {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.bad_lang"
+msgid "invalid language: {} (use auto or an installed PO language)"
+msgstr "语言不合法: {}（可用 auto 或任一已安装的 PO 语言）"
+
+#: src/i18n.cpp
+msgctxt "c.err.request_failed"
+msgid "request failed"
+msgstr "请求失败"
+
+#: src/i18n.cpp
+msgctxt "c.err.distribution_not_found"
+msgid "distribution not found: {}"
+msgstr "找不到发行版: {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_not_found"
+msgid "repository not found: {}"
+msgstr "找不到仓库: {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.no_command"
+msgid "no command specified"
+msgstr "没有指定命令"
+
+#: src/i18n.cpp
+msgctxt "c.err.server_address"
+msgid "invalid server address '{}': {}"
+msgstr "服务端地址「{}」不合法: {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.unknown_command"
+msgid "unknown command: {}"
+msgstr "未知命令: {}"
+
+#: src/i18n.cpp
+msgctxt "c.progress.canceled"
+msgid "Canceled."
+msgstr "已取消。"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.sync.title"
+msgid "Sync action"
+msgstr "同步操作"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.sync.list"
+msgid "List sync jobs"
+msgstr "查看同步任务"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.sync.show"
+msgid "Show sync job details"
+msgstr "查看同步任务详情"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.sync.run"
+msgid "Run a sync job"
+msgstr "运行同步任务"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.sync.packages"
+msgid "Edit sync package list"
+msgstr "修改同步包列表"
+
+#: src/i18n.cpp
+msgctxt "c.err.usage"
+msgid "error: {}"
+msgstr "错误: {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.run_help"
+msgid "Run 'rpp-client --help' for usage."
+msgstr "运行 'rpp-client --help' 查看用法。"
+
+#: src/i18n.cpp
+msgctxt "c.err.api_code"
+msgid "error [{}]: {}"
+msgstr "错误 [{}]: {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.api"
+msgid "error: {}"
+msgstr "错误: {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.target_both"
+msgid "use either --target or --repo/--codename/--component"
+msgstr "不能同时使用 --target 和 --repo/--codename/--component"
+
+#: src/i18n.cpp
+msgctxt "c.err.target_format"
+msgid "--target must be repo|codename or repo|codename|component"
+msgstr "--target 必须写成 repo|codename 或 repo|codename|component"
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_pair"
+msgid "--repo and --codename are required together (or use --target)"
+msgstr "--repo 和 --codename 必须一起使用（或使用 --target）"
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_empty"
+msgid "--repo and --codename must not be empty"
+msgstr "--repo 和 --codename 不能为空"
+
+#: src/i18n.cpp
+msgctxt "c.err.sets_empty"
+msgid "--sets needs at least one index"
+msgstr "--sets 至少需要一个索引"
+
+#: src/i18n.cpp
+msgctxt "c.err.sets_format"
+msgid "--sets must be comma-separated non-negative integers"
+msgstr "--sets 必须是逗号分隔的非负整数"
+
+#: src/i18n.cpp
+msgctxt "c.err.sets_range"
+msgid "--sets index is out of range"
+msgstr "--sets 索引超出范围"
+
+#: src/i18n.cpp
+msgctxt "c.err.no_files"
+msgid "no files specified"
+msgstr "没有指定文件"
+
+#: src/i18n.cpp
+msgctxt "c.err.too_many_files"
+msgid "too many files: the server accepts at most 64 per upload"
+msgstr "文件太多：服务端一次最多接受 64 个"
+
+#: src/i18n.cpp
+msgctxt "c.err.file_not_found"
+msgid "file not found: {}"
+msgstr "文件不存在: {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.file_directory"
+msgid "directories are not supported; pass individual files or an archive: {}"
+msgstr "不支持目录；请传单个文件或归档: {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.file_regular"
+msgid "not a regular file: {}"
+msgstr "不是普通文件: {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.file_size"
+msgid "cannot read file size for {}: {}"
+msgstr "无法读取 {} 的大小: {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.file_name"
+msgid "invalid file name: {}"
+msgstr "文件名不合法: {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.invalid_upload_response"
+msgid "upload response is missing upload_id or job_id"
+msgstr "上传响应缺少 upload_id 或 job_id"
+
+#: src/i18n.cpp
+msgctxt "c.err.invalid_publish_response"
+msgid "publish response is missing job_id"
+msgstr "发布响应缺少 job_id"
+
+#: src/i18n.cpp
+msgctxt "c.err.invalid_sync_response"
+msgid "sync response is missing job_id"
+msgstr "同步响应缺少 job_id"
+
+#: src/i18n.cpp
+msgctxt "c.err.invalid_manage_response"
+msgid "manage response is missing job_id"
+msgstr "维护响应缺少 job_id"
+
+#: src/i18n.cpp
+msgctxt "c.err.preview_blocked"
+msgid "preview is blocked; fix blocking issues before publishing"
+msgstr "预览被阻塞；请先修复阻塞问题再发布"
+
+#: src/i18n.cpp
+msgctxt "c.err.publish_canceled_ack"
+msgid "publish canceled; warnings were not acknowledged"
+msgstr "发布已取消：未确认警告"
+
+#: src/i18n.cpp
+msgctxt "c.err.ack_required"
+msgid "warnings need acknowledgement; pass --ack"
+msgstr "警告需要确认；请传入 --ack"
+
+#: src/i18n.cpp
+msgctxt "c.err.replace_canceled"
+msgid "publish canceled; replacement not confirmed"
+msgstr "发布已取消：未确认同版本覆盖"
+
+#: src/i18n.cpp
+msgctxt "c.err.replace_hint"
+msgid "same-version replacement requires typing the codename; pass --typed {}"
+msgstr "同版本覆盖需要输入 codename；请传入 --typed {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.replace_mismatch"
+msgid "typed codename does not match \"{}\""
+msgstr "输入的 codename 与「{}」不一致"
+
+#: src/i18n.cpp
+msgctxt "c.err.publish_canceled"
+msgid "publish canceled"
+msgstr "发布已取消"
+
+#: src/i18n.cpp
+msgctxt "c.err.yes_required"
+msgid "confirmation required; pass --yes to publish"
+msgstr "需要确认；请传入 --yes 进行发布"
+
+#: src/i18n.cpp
+msgctxt "c.err.info_args"
+msgid "info takes no arguments"
+msgstr "info 不接受参数"
+
+#: src/i18n.cpp
+msgctxt "c.err.repos_args"
+msgid "repos takes no arguments"
+msgstr "repos 不接受参数"
+
+#: src/i18n.cpp
+msgctxt "c.err.packages_args"
+msgid "packages needs <repo> <codename> [component]"
+msgstr "packages 需要 <repo> <codename> [component]"
+
+#: src/i18n.cpp
+msgctxt "c.err.upload_no_files"
+msgid "upload needs at least one file"
+msgstr "upload 至少需要一个文件"
+
+#: src/i18n.cpp
+msgctxt "c.err.uploads_args"
+msgid "uploads takes no arguments"
+msgstr "uploads 不接受参数"
+
+#: src/i18n.cpp
+msgctxt "c.err.upload_show_id"
+msgid "upload-show needs an upload id"
+msgstr "upload-show 需要一个上传 ID"
+
+#: src/i18n.cpp
+msgctxt "c.err.upload_fix_id"
+msgid "upload-fix needs an upload id"
+msgstr "upload-fix 需要一个上传 ID"
+
+#: src/i18n.cpp
+msgctxt "c.err.upload_fix_mix"
+msgid "do not combine explicit fix IDs with --all"
+msgstr "不能把显式修复 ID 与 --all 混用"
+
+#: src/i18n.cpp
+msgctxt "c.err.preview_show_id"
+msgid "preview show needs a preview id"
+msgstr "preview show 需要一个预览 ID"
+
+#: src/i18n.cpp
+msgctxt "c.err.preview_id"
+msgid "preview needs an upload id (or 'show <id>')"
+msgstr "preview 需要一个上传 ID（或使用 'show <id>'）"
+
+#: src/i18n.cpp
+msgctxt "c.err.publish_mutual"
+msgid "--upload and --preview are mutually exclusive"
+msgstr "--upload 和 --preview 不能同时使用"
+
+#: src/i18n.cpp
+msgctxt "c.err.publish_preview_files"
+msgid "--preview cannot be combined with files"
+msgstr "--preview 不能与文件同时使用"
+
+#: src/i18n.cpp
+msgctxt "c.err.publish_upload_files"
+msgid "--upload cannot be combined with files"
+msgstr "--upload 不能与文件同时使用"
+
+#: src/i18n.cpp
+msgctxt "c.err.publish_input"
+msgid "publish needs files, --upload <id> or --preview <id>"
+msgstr "publish 需要文件、--upload <id> 或 --preview <id>"
+
+#: src/i18n.cpp
+msgctxt "c.err.publish_target_scope"
+msgid "--target/--repo/--sets only apply when creating a new preview"
+msgstr "--target/--repo/--sets 只用于创建新预览"
+
+#: src/i18n.cpp
+msgctxt "c.err.preview_id_empty"
+msgid "--preview needs an id"
+msgstr "--preview 需要 ID"
+
+#: src/i18n.cpp
+msgctxt "c.err.upload_id_empty"
+msgid "--upload needs an id"
+msgstr "--upload 需要 ID"
+
+#: src/i18n.cpp
+msgctxt "c.err.job_id"
+msgid "job needs a job id"
+msgstr "job 需要一个任务 ID"
+
+#: src/i18n.cpp
+msgctxt "c.err.sync_list_args"
+msgid "sync list takes no arguments"
+msgstr "sync list 不接受参数"
+
+#: src/i18n.cpp
+msgctxt "c.err.sync_show_name"
+msgid "sync show needs a job name"
+msgstr "sync show 需要一个任务名"
+
+#: src/i18n.cpp
+msgctxt "c.err.sync_packages_name"
+msgid "sync packages needs <name> <package>... (the list is replaced)"
+msgstr "sync packages 需要 <name> <package>...（会替换整个列表）"
+
+#: src/i18n.cpp
+msgctxt "c.err.sync_run_name"
+msgid "sync run needs a job name"
+msgstr "sync run 需要一个任务名"
+
+#: src/i18n.cpp
+msgctxt "c.err.sync_unknown"
+msgid "unknown sync command: {}"
+msgstr "未知的 sync 子命令: {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_need_sub"
+msgid "repo needs a subcommand: export, clean, delete, override"
+msgstr "repo 需要子命令：export、clean、delete、override"
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_override_args"
+msgid "repo override needs <repo> <package>..."
+msgstr "repo override 需要 <repo> <package>..."
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_delete_args"
+msgid "repo delete needs <repo> <codename> <item>..."
+msgstr "repo delete 需要 <repo> <codename> <item>..."
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_clean_args"
+msgid "repo clean needs <repo> <codename>"
+msgstr "repo clean 需要 <repo> <codename>"
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_export_args"
+msgid "repo export needs <repo> <codename>"
+msgstr "repo export 需要 <repo> <codename>"
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_extra_args"
+msgid "repo {} takes only <repo> <codename>"
+msgstr "repo {} 只接受 <repo> <codename>"
+
+#: src/i18n.cpp
+msgctxt "c.err.repo_unknown"
+msgid "unknown repo command: {}"
+msgstr "未知的 repo 子命令: {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.manage_item"
+msgid "invalid package item (empty name): {}"
+msgstr "包条目不合法（包名为空）: {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.manage_version"
+msgid "invalid package item (empty version after '='): {}"
+msgstr "包条目不合法（'=' 后版本为空）: {}"
+
+#: src/i18n.cpp
+msgctxt "c.err.override_required"
+msgid "confirmation required; pass --yes to append conf/overrides"
+msgstr "需要确认；请传入 --yes 追写 conf/overrides"
+
+#: src/i18n.cpp
+msgctxt "c.err.operation_canceled"
+msgid "operation canceled"
+msgstr "操作已取消"
+
+#: src/i18n.cpp
+msgctxt "c.err.manage_confirm"
+msgid "typing the codename is required; pass --confirm {}"
+msgstr "需要输入 codename；请传入 --confirm {}"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.select"
+msgid "Select"
+msgstr "请输入编号"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.hint_single"
+msgid "↑/↓ select · Enter confirm · type to filter · number+Enter (fallback) · Esc cancel"
+msgstr "↑/↓ 选择 · Enter 确认 · 输入文字筛选 · 输入编号+Enter（备用）· Esc 取消"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.hint_multi"
+msgid "↑/↓ move · Space toggle · Enter confirm · type to filter · numbers+Enter (fallback) · Esc cancel"
+msgstr "↑/↓ 移动 · 空格勾选 · Enter 确认 · 输入文字筛选 · 输入编号+Enter（备用）· Esc 取消"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.query_filter"
+msgid "Filter: {}"
+msgstr "筛选: {}"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.query_number"
+msgid "Number: {}"
+msgstr "编号: {}"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.selected"
+msgid "Selected: {}"
+msgstr "已选择: {}"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.window"
+msgid "items {}-{} of {}"
+msgstr "第 {}-{} 项 / 共 {} 项"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.no_match"
+msgid "No matches"
+msgstr "没有匹配项"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.total_count"
+msgid "{} items"
+msgstr "共 {} 项"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.selected_count"
+msgid "{} / {} selected"
+msgstr "已勾选 {} / {} 项"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.invalid"
+msgid "Invalid selection, try again."
+msgstr "无效选择，请重试。"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.multi"
+msgid "Select numbers (comma or space separated, 'all', blank to cancel)"
+msgstr "选择编号（逗号或空格分隔，可输入 all，留空取消）"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.blank_cancel"
+msgid "blank to cancel"
+msgstr "留空取消"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.files"
+msgid "File paths (space separated)"
+msgstr "文件路径（空格分隔）"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.packages"
+msgid "Package names (space or comma separated)"
+msgstr "包名（空格或逗号分隔）"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.target"
+msgid "Select publish target"
+msgstr "选择发布目标"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.upload"
+msgid "Select upload"
+msgstr "选择上传"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.preview"
+msgid "Select preview"
+msgstr "选择预览"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.job"
+msgid "Select job"
+msgstr "选择任务"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.sync"
+msgid "Select sync job"
+msgstr "选择同步任务"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.repo"
+msgid "Select repository"
+msgstr "选择仓库"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.packages_item"
+msgid "Select packages to delete (one entry per version)"
+msgstr "选择要删除的包（支持多选，每一项是一个版本）"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.package_name"
+msgid "Package name(s) (comma/space separated; exact, prefix or substring; blank to browse all)"
+msgstr "包名（逗号/空格分隔多个，支持精确/前缀/模糊匹配；留空浏览全部）"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.package_no_match"
+msgid "No package name matching: {} (try again, or leave blank to browse all)"
+msgstr "没有匹配的包名: {}（请重新输入，留空浏览全部）"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.publish_mode_title"
+msgid "Publish mode"
+msgstr "发布方式"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.publish_mode_upload"
+msgid "Publish an existing upload"
+msgstr "发布已有上传"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.publish_mode_preview"
+msgid "Publish an existing preview"
+msgstr "发布已有预览"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.publish_mode_files"
+msgid "Upload and publish new files"
+msgstr "上传并发布新文件"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.repo_title"
+msgid "Repository maintenance action"
+msgstr "仓库维护操作"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.repo.export"
+msgid "Re-export and sign indices"
+msgstr "重新导出索引并签名"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.repo.clean"
+msgid "Clean unreferenced pool files"
+msgstr "清理未引用的 pool 文件"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.repo.delete"
+msgid "Delete published packages (single version supported)"
+msgstr "删除已发布的包（可按单个版本）"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.repo.override"
+msgid "Append conf/overrides entries"
+msgstr "追写 conf/overrides"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.cancel"
+msgid "Cancel"
+msgstr "取消"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.no_choices"
+msgid "No choices available."
+msgstr "没有可用选项。"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.use_auto"
+msgid "Auto (inferred, recommended)"
+msgstr "自动推断（推荐）"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.codename"
+msgid "codename"
+msgstr "codename"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.component"
+msgid "component"
+msgstr "component"
+
+#: src/i18n.cpp
+msgctxt "c.prompt.newline"
+msgid "\n"
+msgstr "\n"
+
+#: src/i18n.cpp
+msgctxt "c.menu.title"
+msgid "rpp-client interactive menu"
+msgstr "rpp-client 交互菜单"
+
+#: src/i18n.cpp
+msgctxt "c.menu.upload"
+msgid "Upload files"
+msgstr "上传文件"
+
+#: src/i18n.cpp
+msgctxt "c.menu.preview"
+msgid "Preview an upload"
+msgstr "为上传生成预览"
+
+#: src/i18n.cpp
+msgctxt "c.menu.publish"
+msgid "Publish"
+msgstr "发布"
+
+#: src/i18n.cpp
+msgctxt "c.menu.uploads"
+msgid "List uploads"
+msgstr "查看上传列表"
+
+#: src/i18n.cpp
+msgctxt "c.menu.upload_show"
+msgid "Show upload details and fixes"
+msgstr "查看上传详情与修复"
+
+#: src/i18n.cpp
+msgctxt "c.menu.upload_fix"
+msgid "Apply smart fixes"
+msgstr "应用智能修复"
+
+#: src/i18n.cpp
+msgctxt "c.menu.packages"
+msgid "List published packages"
+msgstr "查看已发布的包"
+
+#: src/i18n.cpp
+msgctxt "c.menu.jobs"
+msgid "Show jobs"
+msgstr "查看任务"
+
+#: src/i18n.cpp
+msgctxt "c.menu.sync"
+msgid "Sync from external source"
+msgstr "外部源同步"
+
+#: src/i18n.cpp
+msgctxt "c.menu.repo"
+msgid "Repository maintenance"
+msgstr "仓库维护（删除/清理/导出）"
+
+#: src/i18n.cpp
+msgctxt "c.menu.repos"
+msgid "List repositories"
+msgstr "查看仓库配置"
+
+#: src/i18n.cpp
+msgctxt "c.menu.info"
+msgid "Show server info"
+msgstr "查看服务端信息"
+
+#: src/i18n.cpp
+msgctxt "c.menu.quit"
+msgid "Quit"
+msgstr "退出"
+
+#: src/i18n.cpp
+msgctxt "c.progress.uploading_files"
+msgid "Uploading {} file(s), {}..."
+msgstr "正在上传 {} 个文件，共 {}..."
+
+#: src/i18n.cpp
+msgctxt "c.progress.uploading"
+msgid "Uploading {}"
+msgstr "正在上传 {}"
+
+#: src/i18n.cpp
+msgctxt "c.progress.upload_started"
+msgid "Upload {} started; waiting for extraction..."
+msgstr "上传 {} 已开始，等待解包..."
+
+#: src/i18n.cpp
+msgctxt "c.progress.publishing"
+msgid "Publishing..."
+msgstr "正在发布..."
+
+#: src/i18n.cpp
+msgctxt "c.progress.published"
+msgid "Published {}"
+msgstr "已发布 {}"
+
+#: src/i18n.cpp
+msgctxt "c.progress.next_publish"
+msgid "Next: rpp-client publish --upload {}"
+msgstr "下一步: rpp-client publish --upload {}"
+
+#: src/i18n.cpp
+msgctxt "c.progress.no_fixes"
+msgid "No fixes to apply."
+msgstr "没有可应用的修复。"
+
+#: src/i18n.cpp
+msgctxt "c.progress.sync_started"
+msgid "Sync {} started; waiting..."
+msgstr "同步 {} 已开始，等待完成..."
+
+#: src/i18n.cpp
+msgctxt "c.progress.maintenance_started"
+msgid "Starting {} on {}/{}/{}..."
+msgstr "正在执行 {}: {}/{}/{}..."
+
+#: src/i18n.cpp
+msgctxt "c.progress.maintenance_done"
+msgid "Maintenance {} complete: {}"
+msgstr "维护 {} 完成: {}"
+
+#: src/i18n.cpp
+msgctxt "c.progress.sync_upload"
+msgid "{} -> upload {}"
+msgstr "{} -> 上传 {}"
+
+#: src/i18n.cpp
+msgctxt "c.notify.publish_failed"
+msgid "rpp-client: publish failed"
+msgstr "rpp-client: 发布失败"
+
+#: src/i18n.cpp
+msgctxt "c.notify.publish_complete"
+msgid "rpp-client: publish complete"
+msgstr "rpp-client: 发布完成"
+
+#: src/i18n.cpp
+msgctxt "c.notify.publish_complete_body"
+msgid "Upload {} -> {}"
+msgstr "上传 {} -> {}"
+
+#: src/i18n.cpp
+msgctxt "c.notify.sync_failed"
+msgid "rpp-client: sync failed"
+msgstr "rpp-client: 同步失败"
+
+#: src/i18n.cpp
+msgctxt "c.notify.sync_complete"
+msgid "rpp-client: sync complete"
+msgstr "rpp-client: 同步完成"
+
+#: src/i18n.cpp
+msgctxt "c.notify.repo_failed"
+msgid "rpp-client: repository {} failed"
+msgstr "rpp-client: 仓库 {} 失败"
+
+#: src/i18n.cpp
+msgctxt "c.notify.repo_complete"
+msgid "rpp-client: repository {} complete"
+msgstr "rpp-client: 仓库 {} 完成"
+
+#: src/i18n.cpp
+msgctxt "c.confirm.ack_prompt"
+msgid "Warnings require acknowledgement. Acknowledge and continue? [y/N] "
+msgstr "警告需要确认。是否确认并继续？[y/N] "
+
+#: src/i18n.cpp
+msgctxt "c.confirm.replace_prompt"
+msgid "Type the codename \"{}\" to confirm replacing the existing version: "
+msgstr "输入 codename「{}」以确认覆盖已有版本: "
+
+#: src/i18n.cpp
+msgctxt "c.confirm.publish_prompt"
+msgid "Publish to {}? [y/N] "
+msgstr "发布到 {}？[y/N] "
+
+#: src/i18n.cpp
+msgctxt "c.confirm.repo_override_prompt"
+msgid "Append override(s) to {}'s conf/overrides ({} entries)? [y/N] "
+msgstr "向仓库 {} 的 conf/overrides 追加 {} 条记录？[y/N] "
+
+#: src/i18n.cpp
+msgctxt "c.confirm.repo_confirm_prompt"
+msgid "Type the codename \"{}\" to confirm {}: "
+msgstr "输入 codename「{}」以确认 {}: "
+
+#: src/i18n.cpp
+msgctxt "c.manage.delete_action"
+msgid "delete"
+msgstr "删除"
+
+#: src/i18n.cpp
+msgctxt "c.manage.clean_action"
+msgid "clean"
+msgstr "清理"
+
+#: src/i18n.cpp
+msgctxt "c.manage.export_action"
+msgid "export"
+msgstr "导出"
+
+#: src/i18n.cpp
+msgctxt "c.info.api_version"
+msgid "API version: {}"
+msgstr "API 版本: {}"
+
+#: src/i18n.cpp
+msgctxt "c.info.features"
+msgid "Features: {}"
+msgstr "功能: {}"
+
+#: src/i18n.cpp
+msgctxt "c.info.max_upload"
+msgid "Max upload: {}"
+msgstr "最大上传: {}"
+
+#: src/i18n.cpp
+msgctxt "c.info.max_extract"
+msgid "Max extract: {}"
+msgstr "最大解包: {}"
+
+#: src/i18n.cpp
+msgctxt "c.info.max_files"
+msgid "Max files: {}"
+msgstr "最大文件数: {}"
+
+#: src/i18n.cpp
+msgctxt "c.repos.none"
+msgid "No repositories configured."
+msgstr "未配置仓库。"
+
+#: src/i18n.cpp
+msgctxt "c.repos.title"
+msgid "Repositories:"
+msgstr "仓库:"
+
+#: src/i18n.cpp
+msgctxt "c.repos.error"
+msgid "error: {}"
+msgstr "错误: {}"
+
+#: src/i18n.cpp
+msgctxt "c.repos.no_dist"
+msgid "(no distributions)"
+msgstr "(无发行版)"
+
+#: src/i18n.cpp
+msgctxt "c.repos.suite"
+msgid "suite={}"
+msgstr "suite={}"
+
+#: src/i18n.cpp
+msgctxt "c.repos.components"
+msgid "components={}"
+msgstr "components={}"
+
+#: src/i18n.cpp
+msgctxt "c.repos.archs"
+msgid "archs={}"
+msgstr "archs={}"
+
+#: src/i18n.cpp
+msgctxt "c.packages.target"
+msgid "Target: {}/{}/{}"
+msgstr "目标: {}/{}/{}"
+
+#: src/i18n.cpp
+msgctxt "c.packages.archs"
+msgid "Architectures: {}"
+msgstr "架构: {}"
+
+#: src/i18n.cpp
+msgctxt "c.packages.error"
+msgid "Error: {}"
+msgstr "错误: {}"
+
+#: src/i18n.cpp
+msgctxt "c.packages.none"
+msgid "No published packages."
+msgstr "没有已发布的包。"
+
+#: src/i18n.cpp
+msgctxt "c.packages.title"
+msgid "Packages:"
+msgstr "已发布的包:"
+
+#: src/i18n.cpp
+msgctxt "c.packages.pool_title"
+msgid "Pool files ({}):"
+msgstr "pool 文件（{}）:"
+
+#: src/i18n.cpp
+msgctxt "c.uploads.none"
+msgid "No uploads."
+msgstr "没有上传记录。"
+
+#: src/i18n.cpp
+msgctxt "c.uploads.id"
+msgid "ID"
+msgstr "ID"
+
+#: src/i18n.cpp
+msgctxt "c.uploads.created"
+msgid "CREATED"
+msgstr "创建时间"
+
+#: src/i18n.cpp
+msgctxt "c.uploads.status"
+msgid "STATUS"
+msgstr "状态"
+
+#: src/i18n.cpp
+msgctxt "c.uploads.files"
+msgid "FILES"
+msgstr "文件"
+
+#: src/i18n.cpp
+msgctxt "c.uploads.size"
+msgid "SIZE"
+msgstr "大小"
+
+#: src/i18n.cpp
+msgctxt "c.uploads.target"
+msgid "TARGET"
+msgstr "目标"
+
+#: src/i18n.cpp
+msgctxt "c.uploads.sync"
+msgid "SYNC"
+msgstr "同步"
+
+#: src/i18n.cpp
+msgctxt "c.uploads.error_line"
+msgid "  error: {}"
+msgstr "  错误: {}"
+
+#: src/i18n.cpp
+msgctxt "c.upload.title"
+msgid "Upload {}"
+msgstr "上传 {}"
+
+#: src/i18n.cpp
+msgctxt "c.upload.created"
+msgid "Created: {}"
+msgstr "创建时间: {}"
+
+#: src/i18n.cpp
+msgctxt "c.upload.status"
+msgid "Status: {}"
+msgstr "状态: {}"
+
+#: src/i18n.cpp
+msgctxt "c.upload.error"
+msgid "Error: {}"
+msgstr "错误: {}"
+
+#: src/i18n.cpp
+msgctxt "c.upload.bytes"
+msgid "Bytes: {} ({})"
+msgstr "大小: {} ({} 字节)"
+
+#: src/i18n.cpp
+msgctxt "c.upload.files"
+msgid "Files: {}"
+msgstr "文件数: {}"
+
+#: src/i18n.cpp
+msgctxt "c.upload.target_pinned"
+msgid "Target pinned: {}"
+msgstr "固定目标: {}"
+
+#: src/i18n.cpp
+msgctxt "c.upload.target_none"
+msgid "Target pinned: (none)"
+msgstr "固定目标: (无)"
+
+#: src/i18n.cpp
+msgctxt "c.upload.sync_job"
+msgid "Sync job: {}"
+msgstr "同步任务: {}"
+
+#: src/i18n.cpp
+msgctxt "c.upload.artifacts"
+msgid "Artifacts: {} deb, {} dsc, {} changes"
+msgstr "产物: {} deb, {} dsc, {} changes"
+
+#: src/i18n.cpp
+msgctxt "c.upload.have_artifacts"
+msgid "Have artifacts: {}"
+msgstr "包含产物: {}"
+
+#: src/i18n.cpp
+msgctxt "c.upload.uploaded_files"
+msgid "Uploaded files:"
+msgstr "上传文件:"
+
+#: src/i18n.cpp
+msgctxt "c.upload.candidates"
+msgid "Candidate targets{}:"
+msgstr "候选目标{}:"
+
+#: src/i18n.cpp
+msgctxt "c.upload.candidate_ambiguous"
+msgid " (ambiguous)"
+msgstr "（有歧义）"
+
+#: src/i18n.cpp
+msgctxt "c.upload.best_target"
+msgid "Best target: {}"
+msgstr "最佳目标: {}"
+
+#: src/i18n.cpp
+msgctxt "c.upload.infer_error"
+msgid "Target inference error: {}"
+msgstr "目标推断错误: {}"
+
+#: src/i18n.cpp
+msgctxt "c.upload.sets"
+msgid "Package sets:"
+msgstr "包集:"
+
+#: src/i18n.cpp
+msgctxt "c.upload.set_header"
+msgid "IDX"
+msgstr "编号"
+
+#: src/i18n.cpp
+msgctxt "c.upload.set_sel"
+msgid "SEL"
+msgstr "选中"
+
+#: src/i18n.cpp
+msgctxt "c.upload.set_source"
+msgid "SOURCE"
+msgstr "源码包"
+
+#: src/i18n.cpp
+msgctxt "c.upload.set_version"
+msgid "VERSION"
+msgstr "版本"
+
+#: src/i18n.cpp
+msgctxt "c.upload.set_status"
+msgid "STATUS"
+msgstr "状态"
+
+#: src/i18n.cpp
+msgctxt "c.upload.set_repo_version"
+msgid "REPO VERSION"
+msgstr "仓库版本"
+
+#: src/i18n.cpp
+msgctxt "c.upload.set_archs"
+msgid "ARCHS"
+msgstr "架构"
+
+#: src/i18n.cpp
+msgctxt "c.upload.fixes"
+msgid "Smart fixes:"
+msgstr "智能修复:"
+
+#: src/i18n.cpp
+msgctxt "c.upload.no_fixes"
+msgid "No fixes to apply."
+msgstr "没有可应用的修复。"
+
+#: src/i18n.cpp
+msgctxt "c.upload.applied_fixes"
+msgid "Applied fixes: {}"
+msgstr "已应用修复: {}"
+
+#: src/i18n.cpp
+msgctxt "c.preview.title"
+msgid "Preview {}"
+msgstr "预览 {}"
+
+#: src/i18n.cpp
+msgctxt "c.preview.upload"
+msgid "Upload: {}"
+msgstr "上传: {}"
+
+#: src/i18n.cpp
+msgctxt "c.preview.target"
+msgid "Target: {}"
+msgstr "目标: {}"
+
+#: src/i18n.cpp
+msgctxt "c.preview.created"
+msgid "Created: {}"
+msgstr "创建时间: {}"
+
+#: src/i18n.cpp
+msgctxt "c.preview.expires"
+msgid "Expires: {}"
+msgstr "过期时间: {}"
+
+#: src/i18n.cpp
+msgctxt "c.preview.status"
+msgid "Status: {}"
+msgstr "状态: {}"
+
+#: src/i18n.cpp
+msgctxt "c.preview.status_ready"
+msgid "ready"
+msgstr "就绪"
+
+#: src/i18n.cpp
+msgctxt "c.preview.status_blocked"
+msgid "BLOCKED"
+msgstr "阻塞"
+
+#: src/i18n.cpp
+msgctxt "c.preview.needs_ack"
+msgid "  (warnings need acknowledgement)"
+msgstr "  （警告需要确认）"
+
+#: src/i18n.cpp
+msgctxt "c.preview.replace"
+msgid "  (same-version replacement)"
+msgstr "  （同版本覆盖）"
+
+#: src/i18n.cpp
+msgctxt "c.preview.replace_disabled"
+msgid "  Replacement: disabled by policy (allow_replace=false)"
+msgstr "  覆盖: 策略已禁用（allow_replace=false）"
+
+#: src/i18n.cpp
+msgctxt "c.preview.warnings"
+msgid "Warnings requiring confirmation:"
+msgstr "需要确认的警告:"
+
+#: src/i18n.cpp
+msgctxt "c.preview.checks"
+msgid "  Checks: {} ok, {} warnings, {} blocking"
+msgstr "  检查: {} 通过, {} 警告, {} 阻塞"
+
+#: src/i18n.cpp
+msgctxt "c.preview.diff"
+msgid "  Diff: +{} ~{} -{} ={}"
+msgstr "  变更: +{} ~{} -{} ={}"
+
+#: src/i18n.cpp
+msgctxt "c.preview.no_visible_changes"
+msgid "    (no visible changes)"
+msgstr "    （没有可见变更）"
+
+#: src/i18n.cpp
+msgctxt "c.preview.commands"
+msgid "  Commands:"
+msgstr "  命令:"
+
+#: src/i18n.cpp
+msgctxt "c.preview.missing_priority"
+msgid "  Missing Priority (can be added with `repo override`): {}"
+msgstr "  缺少 Priority（可用 `repo override` 补齐）: {}"
+
+#: src/i18n.cpp
+msgctxt "c.tree.files_changed"
+msgid "{} / {} files changed"
+msgstr "{} / {} 个文件有变更"
+
+#: src/i18n.cpp
+msgctxt "c.tree.index"
+msgid "[index] {}"
+msgstr "[索引] {}"
+
+#: src/i18n.cpp
+msgctxt "c.job.title"
+msgid "Job {}"
+msgstr "任务 {}"
+
+#: src/i18n.cpp
+msgctxt "c.job.kind"
+msgid "Kind: {}"
+msgstr "类型: {}"
+
+#: src/i18n.cpp
+msgctxt "c.job.state"
+msgid "State: {}"
+msgstr "状态: {}"
+
+#: src/i18n.cpp
+msgctxt "c.job.progress"
+msgid "Progress: {}%"
+msgstr "进度: {}%"
+
+#: src/i18n.cpp
+msgctxt "c.job.created"
+msgid "Created: {}"
+msgstr "创建时间: {}"
+
+#: src/i18n.cpp
+msgctxt "c.job.error"
+msgid "Error: {}"
+msgstr "错误: {}"
+
+#: src/i18n.cpp
+msgctxt "c.job.result"
+msgid "Result: {}"
+msgstr "结果: {}"
+
+#: src/i18n.cpp
+msgctxt "c.job.upload"
+msgid "Upload: {}"
+msgstr "上传: {}"
+
+#: src/i18n.cpp
+msgctxt "c.job.log"
+msgid "Log:"
+msgstr "日志:"
+
+#: src/i18n.cpp
+msgctxt "c.sync.title"
+msgid "Sync job {}"
+msgstr "同步任务 {}"
+
+#: src/i18n.cpp
+msgctxt "c.sync.uri"
+msgid "URI: {}"
+msgstr "URI: {}"
+
+#: src/i18n.cpp
+msgctxt "c.sync.suite"
+msgid "Suite: {}"
+msgstr "发行版: {}"
+
+#: src/i18n.cpp
+msgctxt "c.sync.components"
+msgid "Components: {}"
+msgstr "组件: {}"
+
+#: src/i18n.cpp
+msgctxt "c.sync.archs"
+msgid "Architectures: {}"
+msgstr "架构: {}"
+
+#: src/i18n.cpp
+msgctxt "c.sync.include_source"
+msgid "Include source: {}"
+msgstr "包含源码: {}"
+
+#: src/i18n.cpp
+msgctxt "c.sync.trusted"
+msgid "Trusted: {}"
+msgstr "信任源: {}"
+
+#: src/i18n.cpp
+msgctxt "c.sync.target"
+msgid "Target: {}"
+msgstr "目标: {}"
+
+#: src/i18n.cpp
+msgctxt "c.sync.target_inferred"
+msgid "Target: (inferred)"
+msgstr "目标: (自动推断)"
+
+#: src/i18n.cpp
+msgctxt "c.sync.packages_none"
+msgid "  Packages: (none)"
+msgstr "  包: (无)"
+
+#: src/i18n.cpp
+msgctxt "c.sync.packages"
+msgid "  Packages:"
+msgstr "  包:"
+
+#: src/i18n.cpp
+msgctxt "c.sync.none"
+msgid "No sync jobs configured."
+msgstr "未配置同步任务。"
+
+#: src/i18n.cpp
+msgctxt "c.override.added"
+msgid "Added: {}"
+msgstr "已添加: {}"
+
+#: src/i18n.cpp
+msgctxt "c.override.skipped"
+msgid "Skipped: {}"
+msgstr "已跳过: {}"
+
+#: src/i18n.cpp
+msgctxt "c.label.extracting"
+msgid "extracting"
+msgstr "解包中"
+
+#: src/i18n.cpp
+msgctxt "c.label.uploaded"
+msgid "uploaded"
+msgstr "已上传"
+
+#: src/i18n.cpp
+msgctxt "c.label.ready"
+msgid "ready"
+msgstr "就绪"
+
+#: src/i18n.cpp
+msgctxt "c.label.failed"
+msgid "failed"
+msgstr "失败"
+
+#: src/i18n.cpp
+msgctxt "c.label.published"
+msgid "published"
+msgstr "已发布"
+
+#: src/i18n.cpp
+msgctxt "c.label.syncing"
+msgid "syncing"
+msgstr "同步中"
+
+#: src/i18n.cpp
+msgctxt "c.label.new"
+msgid "new"
+msgstr "新增"
+
+#: src/i18n.cpp
+msgctxt "c.label.upgrade"
+msgid "upgrade"
+msgstr "可更新"
+
+#: src/i18n.cpp
+msgctxt "c.label.downgrade"
+msgid "downgrade"
+msgstr "降级"
+
+#: src/i18n.cpp
+msgctxt "c.label.same"
+msgid "same"
+msgstr "已存在"
+
+#: src/i18n.cpp
+msgctxt "c.label.queued"
+msgid "queued"
+msgstr "排队中"
+
+#: src/i18n.cpp
+msgctxt "c.label.running"
+msgid "running"
+msgstr "运行中"
+
+#: src/i18n.cpp
+msgctxt "c.label.done"
+msgid "done"
+msgstr "完成"
+
+#: src/i18n.cpp
+msgctxt "c.label.extract"
+msgid "extract"
+msgstr "解包"
+
+#: src/i18n.cpp
+msgctxt "c.label.publish"
+msgid "publish"
+msgstr "发布"
+
+#: src/i18n.cpp
+msgctxt "c.label.sync"
+msgid "sync"
+msgstr "同步"
+
+#: src/i18n.cpp
+msgctxt "c.label.maintenance"
+msgid "maintenance"
+msgstr "维护"
+
+#: src/i18n.cpp
+msgctxt "c.label.old"
+msgid "old"
+msgstr "旧"
+
+#: src/i18n.cpp
+msgctxt "c.help.main"
+msgid "Usage: rpp-client [global options] <command> [options]\n\nCommand-line client for rpp-release-tool's /api/v1 server.\n\nGlobal options:\n  -s, --server <url>     Server address (default: RPP_SERVER or client config,\n                         otherwise http://127.0.0.1:8787).  Supports\n                         http://host[:port][/prefix] and unix:/path/to/socket.\n  -c, --config <path>    Client config file\n                         (default: ~/.config/rpp-release-tool/client.toml)\n      --lang <code>      Output language: auto or an installed PO language\n      --json             Print a single JSON document on stdout\n      --no-notify        Disable Linux desktop notifications (notify-send)\n  -q, --quiet            Suppress progress and streamed job logs\n      --non-interactive  Script mode (alias: --script): enables JSON, never\n                         reads stdin or prompts; confirmations must be explicit\n      --show-unchanged   Show unchanged entries in preview trees\n  -V, --version          Show client version\n  -h, --help             Show this help\n\nCommands:\n  info                   Show server version, API version and limits\n  repos                  List repositories and distributions\n  packages <repo> <codename> [component]\n                         List published packages and pool files\n  upload [target options] <file>...\n                         Upload files, wait for extraction and show the scan\n  uploads                List uploads\n  upload-show <id>       Show upload details, targets, package sets and fixes\n  upload-fix <id> [fix-id...] [--all]\n                         Apply smart fixes inside an upload\n  preview <upload-id> [target/set options]\n                         Create and show a publish preview\n  preview show <preview-id>\n                         Show an existing preview\n  publish [options] [<file>...]\n                         Upload/preview/confirm/publish, or publish an existing\n                         upload (--upload) or preview (--preview)\n  job <job-id> [--follow]\n                         Show a job, optionally polling until it finishes\n  sync list | show <name> | run <name> | packages <name> <pkg>...\n                         Manage and run selective sync jobs\n  repo export <repo> <codename> [--component C]\n  repo clean  <repo> <codename> [--component C] [--confirm C]\n  repo delete <repo> <codename> [--component C] [--confirm C] <item>...\n  repo override <repo> [--yes] <package>...\n                         Repository maintenance and conf/overrides\n  menu                   Open the interactive menu\n\nTarget options (upload, preview, publish):\n  --target <repo|codename[|component]>\n  --repo <name> --codename <name> [--component <name>]\n\nPublish options:\n  --upload <id>          Preview/publish an existing upload\n  --preview <id>         Publish an existing preview\n  --sets <i,j,...>       Explicit package-set indices (default: smart selection)\n  --dry-run              Create/show the preview but do not publish\n  --ack                  Acknowledge warnings (required for non-interactive)\n  --typed <codename>     Confirm same-version replacement (required for\n                         non-interactive replacement)\n  --yes                  Skip the final publish confirmation prompt\n  --target/--repo/--codename/--component  Explicit target when previewing\n\nInteractive use:\n  On a terminal, omitted IDs and arguments use an inline selector: u2191/u2193 to move,\n  Enter to confirm, type to filter, Space to multi-select, or type a number + Enter\n  as a fallback. No full-screen TUI is used. Package selection such as repo delete\n  accepts package names (exact, prefix or substring match) before choosing a version.\n  Running rpp-client without a command opens a menu.\n\nExit codes:\n  0 ok, 1 preview blocked, 2 confirmation required/canceled, 3 config/usage\n  config, 4 usage, 5 API or job failed, 6 network/protocol error\n\nExamples:\n  rpp-client upload hello_1.0-1_amd64.deb\n  rpp-client preview <upload-id> --repo spark --codename trixie\n  rpp-client publish --upload <upload-id>\n  rpp-client publish --preview <preview-id>\n  rpp-client repo delete spark trixie --confirm trixie hello=1.0-1\n"
+msgstr "用法: rpp-client [全局选项] <命令> [选项]\n\nrpp-release-tool 的 /api/v1 服务端命令行客户端。\n\n全局选项:\n  -s, --server <url>     服务端地址（默认取 RPP_SERVER 或客户端配置，\n                         否则 http://127.0.0.1:8787）。支持\n                         http://host[:port][/prefix] 和 unix:/path/to/socket。\n  -c, --config <path>    客户端配置文件\n                         （默认 ~/.config/rpp-release-tool/client.toml）\n      --lang <code>      输出语言: auto 或任一已安装的 PO 语言\n      --json             在 stdout 输出单个 JSON 文档\n      --no-notify        禁用 Linux 桌面通知（notify-send）\n  -q, --quiet            不输出进度和任务日志\n      --non-interactive  脚本模式（别名 --script）：自动启用 JSON、绝不读取\n                         stdin 或提示；所有确认必须显式传参\n      --show-unchanged   在预览树中显示未变更项\n  -V, --version          显示客户端版本\n  -h, --help             显示帮助\n\n命令:\n  info                   显示服务端版本、API 版本和限制\n  repos                  列出仓库及其发行版\n  packages <repo> <codename> [component]\n                         列出已发布包和 pool 文件\n  upload [目标选项] <file>...\n                         上传文件，等待解包并显示扫描结果\n  uploads                列出上传记录\n  upload-show <id>       查看上传详情、目标、包集和修复建议\n  upload-fix <id> [fix-id...] [--all]\n                         应用上传内的智能修复\n  preview <upload-id> [目标/包集选项]\n                         创建并显示发布预览\n  preview show <preview-id>\n                         显示已有预览\n  publish [选项] [<file>...]\n                         上传/预览/确认/发布，或发布已有上传（--upload）或预览（--preview）\n  job <job-id> [--follow]\n                         显示任务，可轮询到结束\n  sync list | show <name> | run <name> | packages <name> <pkg>...\n                         管理和运行选择性同步任务\n  repo export <repo> <codename> [--component C]\n  repo clean  <repo> <codename> [--component C] [--confirm C]\n  repo delete <repo> <codename> [--component C] [--confirm C] <item>...\n  repo override <repo> [--yes] <package>...\n                         仓库维护和 conf/overrides\n  menu                   打开交互菜单\n\n目标选项（upload、preview、publish）:\n  --target <repo|codename[|component]>\n  --repo <name> --codename <name> [--component <name>]\n\n发布选项:\n  --upload <id>          预览/发布已有上传\n  --preview <id>         发布已有预览\n  --sets <i,j,...>       显式包集索引（默认智能选择）\n  --dry-run              只创建/显示预览，不发布\n  --ack                  确认警告（非交互发布需要）\n  --typed <codename>     确认同版本覆盖（非交互覆盖需要）\n  --yes                  跳过最终发布确认\n  --target/--repo/--codename/--component  预览时显式指定目标\n\n交互使用:\n  在终端中省略 ID 或参数时，rpp-client 会显示行内选择列表：\n  ↑/↓ 移动、Enter 确认、输入文字筛选、空格多选；输入编号+Enter 作为 fallback。\n  repo delete 等选包操作可直接输入包名（精确/前缀/模糊匹配）并选择版本。\n  例如直接运行 rpp-client 会打开菜单，repo delete 会选择具体包和版本。\n\n退出码:\n  0 成功, 1 预览阻塞, 2 需要确认/取消, 3 配置错误, 4 用法错误,\n  5 API 或任务失败, 6 网络/协议错误\n\n示例:\n  rpp-client upload hello_1.0-1_amd64.deb\n  rpp-client preview <upload-id> --repo spark --codename trixie\n  rpp-client publish --upload <upload-id>\n  rpp-client publish --preview <preview-id>\n  rpp-client repo delete spark trixie --confirm trixie hello=1.0-1\n"
+
+#: src/i18n.cpp
+msgctxt "c.help.upload"
+msgid "Usage: rpp-client upload [target options] <file>...\n\nUploads one or more files (up to 64) as multipart to /api/v1/uploads, waits for\nextraction and prints the scan result.\n\nTarget options:\n  --target <repo|codename[|component]>\n  --repo <name> --codename <name> [--component <name>]\n"
+msgstr "用法: rpp-client upload [目标选项] <file>...\n\n上传一个或多个文件（一次最多 64 个）到 /api/v1/uploads，等待解包并打印扫描结果。\n\n目标选项:\n  --target <repo|codename[|component]>\n  --repo <name> --codename <name> [--component <name>]\n"
+
+#: src/i18n.cpp
+msgctxt "c.help.uploads"
+msgid "Usage: rpp-client uploads\n\nLists uploads known to the server.\n"
+msgstr "用法: rpp-client uploads\n\n列出服务端已知的上传。\n"
+
+#: src/i18n.cpp
+msgctxt "c.help.upload_show"
+msgid "Usage: rpp-client upload-show <upload-id>\n\nShows upload metadata, candidate targets, package sets and smart fixes.\n"
+msgstr "用法: rpp-client upload-show <upload-id>\n\n显示上传元数据、候选目标、包集和智能修复建议。\n"
+
+#: src/i18n.cpp
+msgctxt "c.help.upload_fix"
+msgid "Usage: rpp-client upload-fix <upload-id> [fix-id...] [--all]\n\nApplies smart fixes inside the upload directory.  Without fix IDs, all fixes\nmarked selected by the server are applied; --all applies every suggested fix.\n"
+msgstr "用法: rpp-client upload-fix <upload-id> [fix-id...] [--all]\n\n在待上传目录内应用智能修复。未指定修复 ID 时应用服务端默认勾选的修复；\n--all 应用所有建议修复。\n"
+
+#: src/i18n.cpp
+msgctxt "c.help.preview"
+msgid "Usage:\n  rpp-client preview <upload-id> [target options] [--sets i,j,...]\n  rpp-client preview show <preview-id>\n\nCreates a preview for an upload or shows an existing preview.\n\nTarget options:\n  --target <repo|codename[|component]>\n  --repo <name> --codename <name> [--component <name>]\n  --sets <i,j,...>       Explicit package-set indices (default: smart default)\n"
+msgstr "用法:\n  rpp-client preview <upload-id> [目标选项] [--sets i,j,...]\n  rpp-client preview show <preview-id>\n\n为上传创建预览或显示已有预览。\n\n目标选项:\n  --target <repo|codename[|component]>\n  --repo <name> --codename <name> [--component <name>]\n  --sets <i,j,...>       显式包集索引（默认智能选择）\n"
+
+#: src/i18n.cpp
+msgctxt "c.help.publish"
+msgid "Usage:\n  rpp-client publish [upload/target/set options] <file>...\n  rpp-client publish --upload <upload-id> [target/set options] [options]\n  rpp-client publish --preview <preview-id> [options]\n\nCombined flow: upload -> preview -> confirmation -> publish -> wait.\nWithout --yes, an interactive terminal is prompted for warnings, replacement\nconfirmation (typing the codename), and the final publish confirmation.\nNon-interactive publishing requires --yes, plus --ack when warnings need\nacknowledgement and --typed <codename> for same-version replacement.\n\nOptions:\n  --upload <id>          Use an existing upload instead of uploading files\n  --preview <id>         Publish an existing preview\n  --target <repo|codename[|component]>\n  --repo <name> --codename <name> [--component <name>]\n  --sets <i,j,...>       Explicit package-set indices\n  --dry-run              Upload and create/show the preview, then stop\n  --ack                  Acknowledge warnings\n  --typed <codename>     Confirm same-version replacement\n  --yes                  Skip the final confirmation prompt\n  --non-interactive      Never prompt on stdin (alias: --script); requires\n                         --ack/--typed/--yes where applicable\n"
+msgstr "用法:\n  rpp-client publish [上传/目标/包集选项] <file>...\n  rpp-client publish --upload <upload-id> [目标/包集选项] [选项]\n  rpp-client publish --preview <preview-id> [选项]\n\n合并流程：上传 -> 预览 -> 确认 -> 发布 -> 等待。\n未加 --yes 时，交互终端会依次询问警告确认、同版本覆盖 codename 和最终发布确认。\n非交互发布需要 --yes；有警告时需要 --ack；同版本覆盖时需要 --typed <codename>。\n\n选项:\n  --upload <id>          使用已有上传而不是上传新文件\n  --preview <id>         发布已有预览\n  --target <repo|codename[|component]>\n  --repo <name> --codename <name> [--component <name>]\n  --sets <i,j,...>       显式包集索引\n  --dry-run              上传并创建/显示预览后停止\n  --ack                  确认警告\n  --typed <codename>     确认同版本覆盖\n  --yes                  跳过最终确认提示\n  --non-interactive      绝不提示（别名 --script）；按需显式传入 --ack/--typed/--yes\n"
+
+#: src/i18n.cpp
+msgctxt "c.help.job"
+msgid "Usage: rpp-client job <job-id> [--follow]\n\nShows a job.  With --follow, polls until state is done or failed and streams\nnew log output to stderr.\n"
+msgstr "用法: rpp-client job <job-id> [--follow]\n\n显示任务。加 --follow 会轮询直到完成或失败，并把新日志输出到 stderr。\n"
+
+#: src/i18n.cpp
+msgctxt "c.help.sync"
+msgid "Usage:\n  rpp-client sync list\n  rpp-client sync show <name>\n  rpp-client sync packages <name> <package>...\n  rpp-client sync run <name>\n\nSelective sync jobs are configured as [[sync]] in the server's config.toml.\n`sync packages` replaces the package list (use name=version to pin a version).\n`sync run` starts the job, waits for completion and shows the resulting upload.\n"
+msgstr "用法:\n  rpp-client sync list\n  rpp-client sync show <name>\n  rpp-client sync packages <name> <package>...\n  rpp-client sync run <name>\n\n选择性同步任务在服务端 config.toml 的 [[sync]] 中配置。\n`sync packages` 会替换包列表（可用 name=version 固定版本）。\n`sync run` 启动任务、等待完成并显示结果上传。\n"
+
+#: src/i18n.cpp
+msgctxt "c.help.repos"
+msgid "Usage: rpp-client repos\n\nLists configured repositories and distributions.\n"
+msgstr "用法: rpp-client repos\n\n列出已配置的仓库和发行版。\n"
+
+#: src/i18n.cpp
+msgctxt "c.help.packages"
+msgid "Usage: rpp-client packages <repo> <codename> [component]\n\nLists published packages and pool files for a repository component.  If\ncomponent is omitted, the distribution's first component is used.\n"
+msgstr "用法: rpp-client packages <repo> <codename> [component]\n\n列出某仓库组件的已发布包和 pool 文件。省略 component 时使用发行版的第一个组件。\n"
+
+#: src/i18n.cpp
+msgctxt "c.help.repo"
+msgid "Usage:\n  rpp-client repo export <repo> <codename> [--component C]\n  rpp-client repo clean  <repo> <codename> [--component C] [--confirm C]\n  rpp-client repo delete <repo> <codename> [--component C] [--confirm C] <item>...\n  rpp-client repo override <repo> [--yes] <package>...\n\nMaintenance operations run asynchronously on the server.\n`export` needs no confirmation.  `clean` and `delete` require typing the\ncodename; interactive terminals prompt for it, non-interactive use requires\n--confirm <codename>.  `repo override` appends missing conf/overrides entries\nand prompts for confirmation unless --yes is given.\n\nDelete item syntax: [deb:|src:|source:]NAME[=VERSION]\n  hello=1.0-1          delete binary package hello version 1.0-1\n  hello                delete all versions of binary package hello\n  src:hello=1.0-1      delete source package hello version 1.0-1\n"
+msgstr "用法:\n  rpp-client repo export <repo> <codename> [--component C]\n  rpp-client repo clean  <repo> <codename> [--component C] [--confirm C]\n  rpp-client repo delete <repo> <codename> [--component C] [--confirm C] <item>...\n  rpp-client repo override <repo> [--yes] <package>...\n\n维护操作在服务端异步执行。\n`export` 不需要确认。`clean` 和 `delete` 需要输入 codename；交互终端会提示输入，\n非交互使用需要 --confirm <codename>。`repo override` 会追加缺失的 conf/overrides\n条目，除 --yes 外会先确认。\n\n删除条目语法: [deb:|src:|source:]NAME[=VERSION]\n  hello=1.0-1          删除二进制包 hello 的 1.0-1 版本\n  hello                删除二进制包 hello 的所有版本\n  src:hello=1.0-1      删除源码包 hello 的 1.0-1 版本\n"
+
+#: src/i18n.cpp
+msgctxt "c.help.info"
+msgid "Usage: rpp-client info\n\nShows server version, API version, features and limits.\n"
+msgstr "用法: rpp-client info\n\n显示服务端版本、API 版本、功能和限制。\n"

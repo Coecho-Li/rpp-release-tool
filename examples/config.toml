@@ -21,7 +21,7 @@ allow_replace = false     # allow overwriting an already published version
 [ui]
 detail = "normal"         # summary | normal | full
 unchanged_fold = 15       # fold unchanged entries; -1 never, 0 hide
-language = "auto"         # auto | zh-CN | en-US
+language = "auto"         # auto | zh-CN | en-US | any installed po/<locale>.po tag
 
 # Optional browser UI (`--web`).  Omit this table to use the defaults.
 [web]
